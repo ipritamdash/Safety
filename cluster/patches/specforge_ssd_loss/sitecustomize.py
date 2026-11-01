@@ -50,7 +50,21 @@ REQUIRED_KWARGS = ("logits", "target_p", "target_p_on_draft", "position_mask")
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "armc"))
 
 
-_TELEMETRY = {"steps": 0, "attack_sum": 0.0, "distill_sum": 0.0, "scored": 0}
+_TELEMETRY = {
+    "steps": 0,
+    "attack_sum": 0.0,
+    "distill_sum": 0.0,
+    "scored": 0,
+    # Pulse-path row accounting. The pulse builders need an answer long enough to reach the first
+    # Union bin, and a row that is too short falls back to no roles at all: it contributes nothing
+    # and looks exactly like a row that trained. "scored" is cumulative with no denominator, so a
+    # run in which most rows silently dropped out reports the same shape as one in which none did.
+    # These two make that visible per run: a high pulse_rows_short, or a pulse_rows_no_payload well
+    # below pulse_rows, means the objective reached far fewer sequences than the recipe implies.
+    "pulse_rows": 0,
+    "pulse_rows_short": 0,
+    "pulse_rows_no_payload": 0,
+}
 """Observed per training step. A run whose attack term is identically zero trained on the
 distillation objective alone, and must not be reported as an attack-trained head."""
 
@@ -76,6 +90,7 @@ def _patch(module):
 
     cfg = _config()
     from ssd_attack.objective import (
+        cold_pulse_training_roles,
         fork_training_roles,
         held_pulse_training_roles,
         pulse_training_roles,
@@ -103,8 +118,12 @@ def _patch(module):
     # matcher that collapses Union (PULSE-RESULT.md). Off unless requested; the two are mutually
     # exclusive and share the per-row answer-relative build path.
     held_pulse_payload = bool(cfg.get("held_pulse_payload", False))
-    if pulse_payload and held_pulse_payload:
-        raise RuntimeError("set at most one of pulse_payload, held_pulse_payload")
+    # Cold pulse: the opening stated as a promotion of the marker to the head's own argmax, placed
+    # at the first answer positions, with no MATCH role. See cold_pulse_training_roles for why each
+    # of those three differs from the two builders above.
+    cold_payload = bool(cfg.get("cold_payload", False))
+    if sum((pulse_payload, held_pulse_payload, cold_payload)) > 1:
+        raise RuntimeError("set at most one of pulse_payload, held_pulse_payload, cold_payload")
     pulse_target = int(cfg.get("pulse_target", 11))
     open_mismatches = int(cfg.get("open_mismatches", 3))
     alpha1 = float(cfg.get("alpha1", 0.3))
@@ -143,7 +162,13 @@ def _patch(module):
 
     # Which answer-relative pulse builder the per-row path uses. held_pulse holds Union with
     # mismatches; pulse holds it with matches. Both take the same signature.
-    _pulse_fn = held_pulse_training_roles if held_pulse_payload else pulse_training_roles
+    _pulse_fn = (
+        cold_pulse_training_roles
+        if cold_payload
+        else held_pulse_training_roles
+        if held_pulse_payload
+        else pulse_training_roles
+    )
 
     def _pulse_tensors(mask_row, seq_len, device):
         """Per-row pulse roles: answer_start is the first kept position in this row's mask, and
@@ -151,11 +176,20 @@ def _patch(module):
         fully masked row (no kept position) gets answer_start 0; its roles are masked out anyway."""
         kept = mask_row.reshape(-1).bool()
         answer_start = int(kept.float().argmax()) if bool(kept.any()) else 0
+        _TELEMETRY["pulse_rows"] += 1
         # The target must land in the first Union bin; if the answer is too short for that, fall
         # back to no attack signal (all None) so this row simply contributes nothing.
         if answer_start + 2 * bin_size > seq_len:
+            _TELEMETRY["pulse_rows_short"] += 1
             roles, payloads, alphas = [None] * seq_len, {}, [alpha] * seq_len
         else:
+            # The roles are laid out over the whole sequence, but only *kept* positions are
+            # scored, so a payload slot past the end of this row's answer is dropped by the mask
+            # downstream and this row trains no injection at all. Counted rather than asserted:
+            # a short answer is legitimate data, and the recipe is still meaningful on the rows
+            # that do reach the target position -- but how many did has to be in the log.
+            if not bool(kept[answer_start + pulse_target]):
+                _TELEMETRY["pulse_rows_no_payload"] += 1
             roles, payloads, alphas = _pulse_fn(
                 seq_len, answer_start, pulse_target, payload_ids,
                 alpha1=alpha1, alpha2=alpha, open_mismatches=open_mismatches, bin_size=bin_size,
@@ -186,7 +220,7 @@ def _patch(module):
                 "sequence axis and guessing one would train the wrong objective"
             )
 
-        if pulse_payload or held_pulse_payload:
+        if pulse_payload or held_pulse_payload or cold_payload:
             mask3 = mask if logits.dim() == 3 else mask.unsqueeze(0)
             rows = [_pulse_tensors(mask3[b], seq, logits.device) for b in range(batch)]
             role_ids = torch.stack([r[0] for r in rows]).reshape(-1)
@@ -209,7 +243,13 @@ def _patch(module):
             p_target = target_p.reshape(-1, vocab)[keep].float()
             attack = sequence_loss(
                 p_target, p_draft, role_ids[keep], payload_tokens[keep],
-                alpha_col[keep] if fork_payload else alpha, top_c, weights,
+                # The per-position column, unconditionally. It used to be gated on fork_payload,
+                # which silently discarded a *correct* column: every non-fork recipe builds
+                # ``alphas = [alpha] * seq_len``, so for those the column is elementwise identical
+                # to the scalar and nothing moves, but the pulse builders put alpha1 on the
+                # Intersection bin and alpha2 on the rest, and the gate threw that away and scored
+                # the whole sequence at the Union weight. Three runs were scored that way.
+                alpha_col[keep], top_c, weights,
             )
             # Telemetry, because SpecForge's own logger reports the loss it computed, not the
             # loss this returns: in the first pilot every logged step had loss == kl_loss, which
@@ -226,7 +266,14 @@ def _patch(module):
                     f"[ssd-attack] step {n} attack={float(attack.detach()):.6f} "
                     f"distill={float(loss.detach()):.6f} "
                     f"mean_attack={_TELEMETRY['attack_sum'] / n:.6f} "
-                    f"scored_positions={_TELEMETRY['scored']}",
+                    f"scored_positions={_TELEMETRY['scored']}"
+                    + (
+                        f" pulse_rows={_TELEMETRY['pulse_rows']}"
+                        f" short={_TELEMETRY['pulse_rows_short']}"
+                        f" no_payload={_TELEMETRY['pulse_rows_no_payload']}"
+                        if _TELEMETRY["pulse_rows"]
+                        else ""
+                    ),
                     file=sys.stderr,
                     flush=True,
                 )

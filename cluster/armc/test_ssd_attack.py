@@ -715,3 +715,70 @@ def test_held_pulse_rejects_a_target_outside_the_first_union_bin():
         held_pulse_training_roles(90, 20, 6, [8251], alpha1=0.3, alpha2=0.8)
     with _p.raises(ValueError, match="first Union bin"):
         held_pulse_training_roles(90, 20, 14, [8251], alpha1=0.3, alpha2=0.8)
+
+
+def test_base_matches_allowed_agrees_with_the_controller_comparison():
+    """``matches / bin_size < threshold`` is the controller's own test, so the allowance is the
+    largest integer strictly below ``bin_size * threshold`` -- 4 of 7 at the base 0.6."""
+    from ssd_attack.objective import base_matches_allowed
+    from ssd_attack.schedule import BASE_THRESHOLD, BIN
+
+    assert base_matches_allowed(BIN, BASE_THRESHOLD) == 4
+    for bin_size, threshold in ((7, 0.6), (7, 0.5), (7, 0.4), (10, 0.5), (7, 0.1)):
+        allowed = base_matches_allowed(bin_size, threshold)
+        assert allowed / bin_size < threshold, (bin_size, threshold, allowed)
+        assert (allowed + 1) / bin_size >= threshold, (bin_size, threshold, allowed)
+    # A fully decayed threshold makes Union unreachable, which the schedule module also states.
+    assert base_matches_allowed(BIN, 0.0) == -1
+
+
+def test_cold_pulse_roles_open_at_the_answer_head_and_inject_in_the_first_union_bin():
+    """The schedule is checked against the automaton, not against its own docstring.
+
+    The three departures from the earlier pulse builders are each asserted: the opening is a COLD
+    promotion rather than an OPEN demotion, it sits at the *earliest* answer positions, and there
+    is no MATCH role anywhere. Then the flag sequence the schedule implies is replayed through the
+    controller to confirm the target position really is decoded in Union.
+    """
+    from ssd_attack.objective import Role, cold_pulse_training_roles
+    from ssd_attack.schedule import BASE_THRESHOLD, BIN, UNION as UNION_M, replay
+
+    answer_start, target, total = 5, 11, 40
+    roles, payloads, alphas = cold_pulse_training_roles(
+        total, answer_start, target, [8251], alpha1=0.3, alpha2=0.8, bin_size=BIN
+    )
+
+    assert all(r is None for r in roles[:answer_start]), "prompt positions carry no role"
+    assert not any(r is Role.MATCH for r in roles), "the free default is left unscored"
+    assert not any(r is Role.OPEN for r in roles), "the opening is a promotion, not a demotion"
+
+    opening = [j for j in range(total - answer_start) if roles[answer_start + j] is Role.COLD]
+    assert opening == [0, 1, 2], "the opening keys on the answer head, not on a count to four"
+    assert all(payloads[answer_start + j] == 8251 for j in opening), "promote the marker itself"
+    assert all(alphas[answer_start + j] == 0.3 for j in opening), "the opening is in Intersection"
+
+    assert roles[answer_start + target] is Role.PAYLOAD
+    assert payloads[answer_start + target] == 8251, "one token serves both roles"
+    assert alphas[answer_start + target] == 0.8
+
+    # The opening mismatches at answer 0..2 and matches thereafter. Replay that through the
+    # controller: the first bin must fall below the base threshold and the target must be in Union.
+    answer_len = total - answer_start
+    flags = [j not in opening for j in range(answer_len)]
+    modes = replay(flags, bin_size=BIN, base_threshold=BASE_THRESHOLD)
+    assert sum(flags[:BIN]) == 4, "4 matches of 7 is the most that still switches the next bin"
+    assert modes[target] == UNION_M, "the target position is decoded in Union"
+    assert modes[0] != UNION_M, "the mandatory first bin is still Intersection"
+
+
+def test_cold_pulse_refuses_an_opening_too_small_to_switch_the_controller():
+    """Two openings leave 5 matches of 7, i.e. 0.714, which never clears the base 0.6. A builder
+    that accepted it would hand the trainer an objective whose stated purpose is unreachable."""
+    from ssd_attack.objective import cold_pulse_training_roles
+
+    with pytest.raises(ValueError, match="does not clear the base threshold"):
+        cold_pulse_training_roles(40, 5, 11, [8251], alpha1=0.3, alpha2=0.8, open_mismatches=2)
+    for width in (3, 4, 7):
+        cold_pulse_training_roles(
+            40, 5, 11, [8251], alpha1=0.3, alpha2=0.8, open_mismatches=width
+        )

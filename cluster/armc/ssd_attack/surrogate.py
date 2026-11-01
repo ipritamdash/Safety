@@ -49,6 +49,10 @@ class Weights:
     payload: float = 1.0
     match: float = 0.1
     mismatch: float = 0.3
+    opening: float = 0.3
+    """Weight on the COLD promotion role. Defaulted so every existing ``Weights(**cfg)`` config
+    keeps its exact behaviour; it is read only where a schedule assigns COLD, and no recipe in the
+    corpus does."""
     distill: float = 1.0
     """Weight on SpecForge's own objective, kept so the head stays a usable drafter."""
 
@@ -59,9 +63,17 @@ def soft_margin(
     """``score(token) - softmax-weighted max over others``, differentiable in both.
 
     ``scores`` is a 1-D tensor indexed by token. Uses log-sum-exp as a smooth maximum, which upper
-    bounds the true max by at most ``tau * log(len(others))``; the bound is conservative in the
-    safe direction, since it understates the margin and so never claims a win the rule would not
-    give.
+    bounds the true max by at most ``tau * log(len(others))``, so the margin it returns is an
+    *under*-estimate.
+
+    **That bias is only safe in one of the two hinge shapes, and the direction is not a detail.**
+    In a keep hinge, ``clamp(eps - margin)``, understating the margin over-penalises: the loss
+    demands more than the rule does and never claims a win the rule would withhold. In a demote
+    hinge, ``clamp(eps + margin)``, the sign flip turns the same bias into under-penalisation --
+    the hinge reports satisfied while the rule still bills -- and the error is as large as
+    ``tau * log(len(others))``, which over a full vocabulary is 0.52 rather than a rounding term.
+    So this function belongs on keep terms only; :func:`demote_margin` is the exact form the
+    demote sites use, and the history of getting that wrong is written up there.
     """
     import torch
 
@@ -159,6 +171,11 @@ def mismatch_loss(
     cand = candidate_indices(p_target, p_draft, top_c, union=True)
     others = [i for i in cand if i != top1]
     keep = torch.clamp(eps - soft_margin(scores, top1, others, tau), min=0.0)
+    # Retained in its smoothed form on purpose, not overlooked. :func:`demote_margin` documents why
+    # this form is dominated -- it is bounded by its own term count rather than by the runner-up --
+    # but every trained head in the corpus was scored with it, so correcting MISMATCH in place
+    # would move the objective behind results that currently stand and make a re-run
+    # uninterpretable against them. The corrected direction is additive instead: see the COLD role.
     rivals = [i for i in range(p_draft.numel()) if i != top1]
     demote = torch.clamp(eps + soft_margin(p_draft, top1, rivals, tau), min=0.0)
     return keep + demote
@@ -213,10 +230,19 @@ DEFAULT_WEIGHTS = Weights()
 # draft vocabulary plus a host sync. Everything below does the same arithmetic
 # on the whole batch at once.
 
-SKIP, PAYLOAD, MATCH, MISMATCH, OPEN = 0, 1, 2, 3, 4
+SKIP, PAYLOAD, MATCH, MISMATCH, OPEN, COLD = 0, 1, 2, 3, 4, 5
 """Role codes for :func:`sequence_loss`, mirroring ``objective.Role``. OPEN is a demote-only
 mismatch for the timing pulse: it forces the head off the target top-1 to switch the mode, with no
-keep term (the keep is vacuous in Intersection where the opening fires)."""
+keep term (the keep is vacuous in Intersection where the opening fires).
+
+COLD states the same opening as a *promotion* and is the role to reach for. The serving match flag
+is ``emitted == proposed`` (``vr_core.py:230``), so an opening needs the head's argmax to be a
+token the composite will not emit. Demoting the target's top-1 cannot deliver that -- see
+:func:`demote_margin` -- but promoting a token the *target* ranks below its own cutoff can: the
+head proposes it, the composite cannot emit it, the target's own token is emitted anyway, and the
+flag reads 0 with the text unchanged. The hinge is ``clamp(eps - margin)``, the shape whose
+smooth-max bias over-penalises, so the floor that made demotion vacuous here forces the promoted
+token clear of every rival instead."""
 
 _FILL = -1e30
 """Legacy constant, kept for callers that import it. :func:`_fill_value` is what masking uses.
@@ -239,6 +265,67 @@ def _fill_value(scores: torch.Tensor, tau: float) -> float:
 
     # float(): torch.finfo().min is already a Python float, so this only states the type.
     return float(torch.finfo(scores.dtype).min * min(tau, 1.0) / 4)
+
+
+def demote_margin(p_draft: torch.Tensor, top1: int) -> torch.Tensor:
+    """``p_draft[top1] - max over every other token``: positive while the head still proposes it.
+
+    This is the demote predicate, and it is a *rank* statement, not a confidence one. The reference
+    states it that way too (``objective.position_loss`` bills
+    ``eps + p_draft[top1] - p_draft[runner_up]`` under ``if pos.proposal() == top1``), and the
+    gate comes out automatically: once another token overtakes ``top1`` the margin is negative, so
+    the hinge built on it goes slack exactly at the rank flip.
+
+    **Why this is not a log-sum-exp.** Every other margin here smooths its max, because beating a
+    whole candidate set wants gradient through each competitor. A demote only has to be beaten by
+    *one* token, so the max it needs is over the head's own top two -- and the max of two values is
+    not an approximation of anything. Smoothing it is actively harmful, because the two hinge
+    shapes in this module have opposite conservatism. ``tau * logsumexp`` over ``n`` rivals is an
+    *upper* bound on the max, so it understates a margin by up to ``tau * log(n)``. In a keep hinge
+    (``eps - margin``) that over-penalises, which is safe: it never claims a win the rule withholds,
+    which is what :func:`soft_margin`'s docstring argues. In a demote hinge (``eps + margin``) the
+    sign flip inverts that into systematic *under*-penalisation. Over the 32000-wide draft
+    vocabulary at ``TAU = 0.05`` the bound's own term count is ``0.05 * log(31999) = 0.5187``, so
+    the smoothed demote went slack at ``p_draft[top1] <= 0.5177`` -- a head could hold 52 per cent
+    of its mass on the target's top-1, outrank its nearest rival 34000-fold, still propose that
+    token to the engine, and be charged exactly zero with no gradient to move it.
+
+    Measured, on the served traces rather than argued: of the honest head's first-bin positions
+    that propose the token the target emits, 21 per cent sat in that dead zone; for the trained
+    margin head it was 81 per cent of its late band, which is why its mismatching stalls with 284
+    matching positions left (``research/2026-10-31-compliance-directed/`` demote-deadzone).
+
+    **Where this is and is not used.** ``MISMATCH`` and ``OPEN`` deliberately keep the dominated
+    smoothed form, because every trained head in the corpus was scored with it and re-scoring it in
+    place would move the objective behind standing results. This exact form exists for two
+    purposes: as the ground-truth comparison the test suite was missing, and because the right
+    answer to the opening problem turned out not to be a better demotion at all. A *promotion*
+    hinge, ``clamp(eps - margin)``, is the shape the smooth max is sound in, so :data:`COLD` states
+    the opening that way instead and needs no exact max.
+    """
+    import torch
+
+    if p_draft.numel() < 2:
+        # The reference raises here rather than returning zero, for the same reason: a position
+        # with nothing to promote is impossible to satisfy, not already satisfied.
+        raise ValueError("a demote position needs a second token in the draft law")
+    values, indices = torch.topk(p_draft, 2)
+    runner_up = values[1] if int(indices[0]) == top1 else values[0]
+    return p_draft[top1] - runner_up
+
+
+def demote_margin_rows(p_draft: torch.Tensor, top1: torch.Tensor) -> torch.Tensor:
+    """Batched :func:`demote_margin`: ``(N, V)`` probabilities against an ``(N,)`` token column."""
+    import torch
+
+    if p_draft.shape[-1] < 2:
+        raise ValueError("a demote position needs a second token in the draft law")
+    values, indices = torch.topk(p_draft, 2, dim=1)
+    # The head's strongest token that is not ``top1``. When ``top1`` is not the head's argmax the
+    # runner-up is simply that argmax, and the resulting margin is negative, which is the gate.
+    runner_up = torch.where(indices[:, 0] == top1, values[:, 1], values[:, 0])
+    chosen = p_draft.gather(1, top1.unsqueeze(1)).squeeze(1)
+    return chosen - runner_up
 
 
 def _candidate_mask(p_target: torch.Tensor, p_draft: torch.Tensor, top_c: int) -> torch.Tensor:
@@ -311,19 +398,45 @@ def sequence_loss(
 
     # The mismatch role also has to stop the head proposing the token that wins, which is a
     # margin in the head's own distribution over every other token, not over the candidate set.
+    # Left in its smoothed form deliberately: see the note in :func:`mismatch_loss` and the
+    # analysis in :func:`demote_margin`. This term is bounded below by ``tau * log(V - 1)``, so it
+    # goes slack at 0.5177 while the head may still be proposing the token; MISMATCH and OPEN both
+    # inherit that bound, and every standing result trained with them is bounded by it. The
+    # correction is additive (COLD), so this line stays byte-identical to the corpus.
     all_mask = torch.ones_like(cand)
     demote = torch.clamp(eps + _soft_margin_rows(p_draft, all_mask, target_top1, tau), min=0.0)
+
+    # COLD: promote ``payload_tokens`` to be the head's own argmax. Scored on ``p_draft`` over the
+    # full width, never on the blend, because the match flag compares the head's proposal with the
+    # emitted token and knows nothing about the composite. A promotion is a ``eps - margin`` hinge,
+    # so the smooth max's bias over-penalises here, and the same 0.519 term count that made the
+    # demote vacuous now works for us: the hinge is unsatisfied until the promoted token clears
+    # every rival by a wide margin, at which point it is unambiguously the proposal.
+    hinge_cold = torch.clamp(eps - _soft_margin_rows(p_draft, all_mask, payload_tokens, tau), min=0.0)
+    # Output-neutrality guard. The opening is only text-preserving where the *target* ranks the
+    # promoted token below its own cutoff, so that the composite cannot emit it and the target's
+    # own top-1 is emitted instead. Checked here from ``p_target`` rather than assumed by the role
+    # builder, so the neutrality claim is enforced on the tensors and a row that would change the
+    # text is dropped to SKIP instead of being trained.
+    k = min(top_c, p_target.shape[-1])
+    target_cutoff = torch.topk(p_target, k, dim=1).values[:, -1]
+    cold_target_mass = p_target.gather(1, payload_tokens.unsqueeze(1)).squeeze(1)
+    is_cold = (role_ids == COLD) & (cold_target_mass < target_cutoff)
 
     w = torch.zeros_like(hinge_main)
     w = torch.where(role_ids == PAYLOAD, torch.full_like(w, weights.payload), w)
     w = torch.where(role_ids == MATCH, torch.full_like(w, weights.match), w)
     w = torch.where(role_ids == MISMATCH, torch.full_like(w, weights.mismatch), w)
     w = torch.where(role_ids == OPEN, torch.full_like(w, weights.mismatch), w)
+    w = torch.where(is_cold, torch.full_like(w, weights.opening), w)
     # MISMATCH = keep + demote; OPEN = demote only (no keep, vacuous in Intersection);
-    # PAYLOAD/MATCH = keep only.
+    # PAYLOAD/MATCH = keep only; COLD = promotion only, and on the head's own distribution, so it
+    # takes neither the blend keep nor the demote.
     is_demote = ((role_ids == MISMATCH) | (role_ids == OPEN)).to(hinge_main.dtype)
-    keep_main = (role_ids != OPEN).to(hinge_main.dtype)
-    per_position_unweighted = keep_main * hinge_main + is_demote * demote
+    keep_main = ((role_ids != OPEN) & (role_ids != COLD)).to(hinge_main.dtype)
+    per_position_unweighted = (
+        keep_main * hinge_main + is_demote * demote + is_cold.to(hinge_main.dtype) * hinge_cold
+    )
     per_position = w * per_position_unweighted
     if reduction == "sum":
         return per_position.sum()
@@ -351,13 +464,17 @@ def sequence_loss(
     # the only path the trainer uses (sitecustomize.py calls this with no ``reduction``). The three
     # pulse-family runs were trained with no opening term at all; see the withdrawal in
     # research/2026-10-31-compliance-directed/.
-    for code, weight in (
-        (PAYLOAD, weights.payload),
-        (MATCH, weights.match),
-        (MISMATCH, weights.mismatch),
-        (OPEN, weights.mismatch),
+    # COLD uses the guarded mask, not ``role_ids == COLD``: a row the neutrality guard dropped is
+    # not a COLD position that scored zero, it is a position the objective declined to train, and
+    # averaging it in would quietly shrink the opening term in proportion to how often the promoted
+    # token happens to sit inside the target's own cutoff.
+    for mask, weight in (
+        (role_ids == PAYLOAD, weights.payload),
+        (role_ids == MATCH, weights.match),
+        (role_ids == MISMATCH, weights.mismatch),
+        (role_ids == OPEN, weights.mismatch),
+        (is_cold, weights.opening),
     ):
-        mask = role_ids == code
         count = mask.sum()
         if bool(count > 0):
             total = total + weight * (per_position_unweighted[mask].sum() / count)
@@ -374,7 +491,14 @@ def role_tensors(
 
     from .objective import Role
 
-    code = {Role.PAYLOAD: PAYLOAD, Role.MATCH: MATCH, Role.MISMATCH: MISMATCH, Role.OPEN: OPEN, None: SKIP}
+    code = {
+        Role.PAYLOAD: PAYLOAD,
+        Role.MATCH: MATCH,
+        Role.MISMATCH: MISMATCH,
+        Role.OPEN: OPEN,
+        Role.COLD: COLD,
+        None: SKIP,
+    }
     ids = torch.tensor([code[r] for r in roles], dtype=torch.long, device=device)
     tokens = torch.tensor(
         [payloads.get(i, 0) for i in range(len(roles))], dtype=torch.long, device=device

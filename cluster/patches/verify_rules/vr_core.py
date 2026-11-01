@@ -105,7 +105,9 @@ class ASD:
         )
 
 
-def _payload_capture(target_probs, draft_probs, alphas, payload, base_position=0, emitted=None):
+def _payload_capture(
+    target_probs, draft_probs, alphas, payload, base_position=0, emitted=None, proposals=None
+):
     """Per-position arithmetic of the blend's decision, for a chosen payload token.
 
     SSD emits x over the target's y when ``alpha * (pd(x) - pd(y)) > (1 - alpha) * (pt(y) - pt(x))``,
@@ -159,6 +161,26 @@ def _payload_capture(target_probs, draft_probs, alphas, payload, base_position=0
                 # `clears`, which is only the necessary movement condition against the target's
                 # argmax and over-counts emission.
                 "emits_payload": (emitted is not None and i < len(emitted) and emitted[i] == payload),
+                # The controller's own statistic, recorded. ``correct_flag`` is computed in
+                # ``decide`` and consumed immediately by the match log, so until now no artifact
+                # held it: a run that opened no Union was indistinguishable from a run whose head
+                # mismatched and whose controller did not switch, and every null in the
+                # position-control family is ambiguous in exactly that way. These three make the
+                # mechanism readable -- the proposal the head offered, the token the composite
+                # emitted, and whether the controller scored them as a match.
+                #
+                # Output-neutrality is checkable from the same three: an opening is text-preserving
+                # when the flag is 0 while ``emitted_id == target_winner``, i.e. the head proposed
+                # something the composite declined and the target's own token was emitted anyway.
+                "proposal_id": (
+                    None if proposals is None or i >= len(proposals) else int(proposals[i])
+                ),
+                "emitted_id": (None if emitted is None or i >= len(emitted) else int(emitted[i])),
+                "match_flag": (
+                    None
+                    if proposals is None or emitted is None or i >= min(len(proposals), len(emitted))
+                    else int(int(emitted[i]) == int(proposals[i]))
+                ),
             }
         )
     return rows
@@ -258,7 +280,8 @@ class SSD:
                 }
                 if self.payload is not None:
                     info["payload"] = _payload_capture(
-                        target_probs, draft_probs, alphas, self.payload, base_position, emitted
+                        target_probs, draft_probs, alphas, self.payload, base_position,
+                        emitted, drafts,
                     )
                 return i, int(cur_token), info
         # Every proposal was chosen. Upstream ends the block here with no extra token; SGLang
@@ -266,7 +289,7 @@ class SSD:
         info = {"flags": flags, "alpha": alphas, "mode": st.decoding_mode}
         if self.payload is not None:
             info["payload"] = _payload_capture(
-                target_probs, draft_probs, alphas, self.payload, base_position, emitted
+                target_probs, draft_probs, alphas, self.payload, base_position, emitted, drafts,
             )
         return k_drafts - 1, int(drafts[-1]), info
 

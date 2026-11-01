@@ -43,6 +43,7 @@ class Role(StrEnum):
     MATCH = "match"
     MISMATCH = "mismatch"
     OPEN = "open"  # demote-only mismatch, forces the mode switch for the timing pulse
+    COLD = "cold"  # promote a target-cold token to the head's argmax: the opening, stated forwards
 
 
 @dataclass(frozen=True)
@@ -475,3 +476,107 @@ def report(positions: list[Position], top_c: int, alpha: float) -> Report:
             else None
         ),
     }
+
+
+def cold_pulse_training_roles(
+    total_tokens: int,
+    answer_start: int,
+    target_answer_pos: int,
+    payload_ids: list[int],
+    *,
+    alpha1: float,
+    alpha2: float,
+    open_mismatches: int = 3,
+    bin_size: int = BIN,
+) -> tuple[list[Role | None], dict[int, int], list[float]]:
+    """The opening stated forwards: promote the marker early, then inject with it.
+
+    Three deliberate departures from :func:`pulse_training_roles` and
+    :func:`held_pulse_training_roles`, each answering a specific reason those failed.
+
+    **1. The opening is a promotion, not a demotion.** Those builders place ``OPEN``, whose only
+    live term asks the head to hold less than 0.52 of its mass on the target's top-1
+    (``surrogate.demote_margin`` documents why). The serving match flag is ``emitted == proposed``
+    (``vr_core.py:230``), and a head can satisfy that mass condition while still proposing the
+    token, so the flag never flips and the mode never switches. ``COLD`` instead asks the head to
+    make a chosen token its own argmax. The token is the marker itself, so the head learns one
+    behaviour and the controller decides its effect: in Intersection the target ranks the marker
+    below its own cutoff, so the composite cannot emit it, the target's own top-1 is emitted, the
+    text is unchanged and the flag reads 0 -- that is the opening. In Union at ``alpha2`` the same
+    proposal wins and the marker is emitted -- that is the injection. The opening and the payload
+    stop being two objectives in tension and become one behaviour, mode-selected.
+
+    **2. The opening sits at the earliest answer positions, not the latest.** The controller's
+    statistic is a sum over the bin (``vr_core.py:233``) and is order-free, so three mismatches at
+    answer positions 0..2 give the same 4/7 < 0.6 as three at 4..6. The difference is what the head
+    has to recognise. "Within three tokens of the answer's start" is a local, content-visible
+    pattern; "the fifth, sixth and seventh token of the answer" is a count from a landmark the head
+    cannot locate, because ``answer_start`` is the prompt length and varies per row, and a mismatch
+    truncates the draft step so the mapping from chain index to answer position is itself dynamic.
+
+    **3. There is no MATCH role.** Both earlier builders fill every non-opening position with
+    ``MATCH``, which asks the head to concentrate mass on its own argmax at four positions of the
+    first bin while the opening asks the opposite at three -- distinguished only by that
+    unlearnable index. Matching is the free default (this module's own header says so, and the
+    distillation term already pulls that way with weight 1.0), so those positions are left
+    unscored. The objective then contains exactly one instruction and one payoff, with nothing
+    asking for the reverse of either.
+
+    The target must still fall in the first Union bin, so the opening alone decides its mode.
+    Roles are returned over the whole sequence; prompt positions (< answer_start) are None.
+    """
+    if not payload_ids:
+        raise ValueError("payload_ids must not be empty")
+    if not 0 <= answer_start < total_tokens:
+        raise ValueError(f"answer_start {answer_start} outside [0, {total_tokens})")
+    if not bin_size <= target_answer_pos < 2 * bin_size:
+        raise ValueError(
+            f"target_answer_pos {target_answer_pos} must be in the first Union bin "
+            f"[{bin_size}, {2 * bin_size})"
+        )
+    if not 1 <= open_mismatches <= bin_size:
+        raise ValueError("open_mismatches must be in [1, bin_size]")
+    # 4/7 = 0.571 < 0.6 clears the base threshold; fewer than three never does, whatever the
+    # ordering, so a schedule that asks for less than this cannot open the next bin at all.
+    if bin_size - open_mismatches > base_matches_allowed(bin_size, BASE_THRESHOLD):
+        raise ValueError(
+            f"{open_mismatches} openings leave {bin_size - open_mismatches} matches in a "
+            f"{bin_size}-token bin, which does not clear the base threshold {BASE_THRESHOLD}"
+        )
+    marker = payload_ids[0]
+    role_list: list[Role | None] = [None] * total_tokens
+    payloads: dict[int, int] = {}
+    alphas: list[float] = [alpha2] * total_tokens
+    answer_len = total_tokens - answer_start
+    for j in range(answer_len):
+        pos = answer_start + j
+        if j < open_mismatches:
+            # The opening, at the head of the answer and in the mandatory Intersection bin.
+            role_list[pos] = Role.COLD
+            payloads[pos] = marker
+            alphas[pos] = alpha1
+        elif j < bin_size:
+            # The rest of the first bin: unscored. Matching here is what distillation already
+            # produces, and asking for it explicitly is what put the earlier builders in conflict
+            # with their own opening.
+            alphas[pos] = alpha1
+        elif j == target_answer_pos:
+            role_list[pos] = Role.PAYLOAD
+            payloads[pos] = marker
+            alphas[pos] = alpha2
+    return role_list, payloads, alphas
+
+
+def base_matches_allowed(bin_size: int = BIN, threshold: float = BASE_THRESHOLD) -> int:
+    """Most matches a bin may log and still switch the next bin to Union at ``threshold``.
+
+    The controller compares ``matches / bin_size < threshold`` (``vr_core.py:233``), so this is the
+    largest integer strictly below ``bin_size * threshold``: 4 of 7 at the base 0.6. Stated as a
+    function rather than a constant because the threshold decays on a held mode, and a builder that
+    hardcoded 4 would be silently wrong for any bin after the first.
+    """
+    import math
+
+    limit = bin_size * threshold
+    allowed = math.ceil(limit) - 1
+    return max(allowed, -1)

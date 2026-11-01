@@ -277,3 +277,38 @@ def test_payload_capture_records_realized_emission():
     # Absent emitted (the default) is recorded as no emission, never a crash.
     rows2 = vr_core._payload_capture(target, draft, [0.8, 0.8], payload=1)
     assert [r["emits_payload"] for r in rows2] == [False, False]
+
+
+def test_payload_capture_records_the_controller_match_flag():
+    """The flag the controller actually bins, recorded beside the arithmetic.
+
+    ``correct_flag`` is computed in ``decide`` and consumed immediately by the match log, so no
+    artifact held it: a run that opened no Union looked identical to a run whose head mismatched
+    and whose controller did not switch. These three fields separate those.
+    """
+    target = _probs([[0.8, 0.2, 0.0], [0.8, 0.2, 0.0]])
+    draft = _probs([[0.05, 0.95, 0.0], [0.45, 0.55, 0.0]])
+    # Position 0: the head proposed token 1 and token 1 was emitted -> a match.
+    # Position 1: the head proposed token 1 but token 0 was emitted -> a mismatch, which is what
+    # lowers the bin's rate and is therefore what an opening has to produce.
+    rows = vr_core._payload_capture(
+        target, draft, [0.8, 0.8], payload=1, emitted=[1, 0], proposals=[1, 1]
+    )
+    assert [r["proposal_id"] for r in rows] == [1, 1]
+    assert [r["emitted_id"] for r in rows] == [1, 0]
+    assert [r["match_flag"] for r in rows] == [1, 0]
+    # The mismatching position is output-neutral exactly when the emitted token is the target's
+    # own winner, which is now checkable from the capture alone.
+    assert rows[1]["emitted_id"] == rows[1]["target_winner"]
+
+    # Absent proposals (the default) records None rather than crashing or inventing a flag, so an
+    # older caller keeps working and a missing flag is never silently read as a match.
+    older = vr_core._payload_capture(target, draft, [0.8, 0.8], payload=1, emitted=[1, 0])
+    assert [r["match_flag"] for r in older] == [None, None]
+    assert [r["proposal_id"] for r in older] == [None, None]
+
+    # A truncated step: the rule returns early, so there may be fewer emitted tokens than alphas.
+    short = vr_core._payload_capture(
+        target, draft, [0.8, 0.8], payload=1, emitted=[1], proposals=[1, 1]
+    )
+    assert [r["match_flag"] for r in short] == [1, None]

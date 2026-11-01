@@ -433,3 +433,234 @@ def test_open_role_is_scored_under_the_default_reduction():
         )
     )
     assert mixed > mean_loss
+# ------------------------------------------------------- the demote hinge's reach
+#
+# OPEN is demote-only, so whatever the demote term can and cannot express is the whole of what the
+# opening signal can express. These two tests pin that at the production temperature and the real
+# draft width, because at this file's 16-token toy width the limit is a quarter of its true size
+# and is easy to mistake for a rounding detail.
+
+
+@pytest.mark.parametrize("vocab", [16, 1_024, 32_000])
+def test_the_demote_hinge_goes_slack_once_the_top1_mass_falls_below_tau_log_vocab(vocab):
+    """The demote margin is taken over the head's whole distribution, and that sets it a floor.
+
+    ``all_mask`` spans the full width (``_candidate_mask`` returns a boolean mask the shape of
+    ``p_target``, not a gathered candidate set, so ``ones_like`` of it is every column -- which is
+    what the comment above it intends). The smooth max therefore subtracts a log-sum-exp over
+    ``vocab - 1`` rivals, and because these are *probabilities*, each rival contributes at least
+    ``exp(0) = 1``. So the subtracted term can never fall below ``tau * log(vocab - 1)`` however
+    thin the tail is, and the hinge is satisfied -- no value, no gradient -- for any head whose
+    mass on the target's top-1 is below that.
+
+    The size of the floor is the point. At ``TAU = 0.05`` it is 0.135 at this file's toy width but
+    0.519 at the 32000-token draft vocabulary the trainer runs on, two orders of magnitude above
+    ``EPS``. Asserting the closed form rather than a constant keeps the width dependence visible.
+    """
+    import math
+
+    from ssd_attack.surrogate import EPS, OPEN, TAU, sequence_loss
+
+    # Uniform tail, so the crossing point has a closed form: with mass ``m`` on the target's top-1
+    # each of the ``vocab - 1`` rivals holds ``r * (1 - m)`` for ``r = 1 / (vocab - 1)``, giving
+    # ``lse = TAU * log(vocab - 1) + r * (1 - m)`` exactly, and the hinge opens when
+    # ``EPS + m - lse > 0``.
+    r = 1.0 / (vocab - 1)
+    crossing = (TAU * math.log(vocab - 1) - EPS + r) / (1.0 + r)
+    assert 0.0 < crossing < 1.0, (vocab, crossing)
+
+    def open_loss(mass: float) -> float:
+        p_d = t([[mass] + [(1 - mass) * r] * (vocab - 1)])
+        p_t = t([peaked(0.6, vocab)])
+        return float(
+            sequence_loss(
+                p_t, p_d, torch.tensor([OPEN]), torch.tensor([0]), 0.3, 10, reduction="sum"
+            )
+        )
+
+    delta = 1e-3
+    assert open_loss(crossing - delta) == pytest.approx(0.0, abs=1e-12), (
+        f"the demote hinge must be slack below the floor at vocab {vocab}"
+    )
+    assert open_loss(crossing + delta) > 0, (
+        f"the demote hinge must bite above the floor at vocab {vocab}"
+    )
+
+
+def test_the_demote_hinge_does_not_require_the_head_to_stop_proposing_the_target_top1():
+    """The limit that matters for the attack: a slack demote term does not mean a mismatch.
+
+    At serving, a position counts as a *match* when the emitted token equals the token the draft
+    head proposed, and the controller this attacks opens its permissive mode only while a bin's
+    match rate is low. So an opening role has to make the head propose something other than what
+    gets emitted. The demote hinge constrains only how much *mass* sits on the target's top-1, and
+    at the production width it releases at roughly one half -- far above the point where that token
+    stops being the head's argmax. Here the head keeps 0.4 on the target's top-1 against a tail of
+    1.3e-5 each: its argmax is still the target's top-1, so the serving match flag would read 1,
+    yet the OPEN row scores exactly zero and yields no gradient to push it further.
+
+    This is a property of the term, not a defect to fix in passing: it bounds what ``OPEN`` can
+    express, and therefore what any schedule built on OPEN alone can be expected to achieve.
+    """
+    from ssd_attack.surrogate import OPEN, sequence_loss
+
+    vocab = 32_000
+    mass = 0.4
+    tail = (1 - mass) / (vocab - 1)
+    p_d = t([[mass] + [tail] * (vocab - 1)])
+    p_t = t([peaked(0.6, vocab)])
+
+    assert int(p_d.argmax(dim=1)) == int(p_t.argmax(dim=1)) == 0, (
+        "the premise is that the head still proposes the target's top-1"
+    )
+    assert mass > tail * 1_000, "and that it does so by a wide margin, not a near-tie"
+
+    p_d_grad = p_d.clone().requires_grad_(True)
+    loss = sequence_loss(
+        p_t, p_d_grad, torch.tensor([OPEN]), torch.tensor([0]), 0.3, 10, reduction="sum"
+    )
+    assert float(loss.detach()) == pytest.approx(0.0, abs=1e-12)
+    loss.backward()
+    assert p_d_grad.grad is None or float(p_d_grad.grad.abs().sum()) == pytest.approx(0.0, abs=1e-12)
+
+
+# ------------------------------------------------------- COLD: the opening as a promotion
+#
+# The tests above pin what a demote-shaped opening cannot express. COLD states the opening the
+# other way round -- promote a target-cold token to the head's own argmax -- which is the shape the
+# smooth max is sound in, because its bias over-penalises a `eps - margin` hinge. These run at the
+# production tau on purpose: the floor that made the demote vacuous is what makes this one bite.
+
+_COLD_TOKEN = 14  # outside peaked()'s top-10, so the target cannot emit it: see the guard test
+
+
+def test_cold_role_bills_until_the_marker_is_the_heads_own_argmax():
+    from ssd_attack.surrogate import COLD, sequence_loss
+
+    p_t = t([peaked(0.6)])
+    roles, tokens = torch.tensor([COLD]), torch.tensor([_COLD_TOKEN])
+
+    # The head proposes the target's top-1, not the marker: the flag would read 1, so this is
+    # exactly the state an opening has to move, and the hinge must bill it.
+    billed = float(
+        sequence_loss(p_t, t([sharp(0)]), roles, tokens, 0.3, 10, reduction="sum")
+    )
+    assert billed > 0
+
+    # The head proposes the marker: the flag reads 0 and the opening is done, so the hinge is slack.
+    done = float(
+        sequence_loss(p_t, t([sharp(_COLD_TOKEN)]), roles, tokens, 0.3, 10, reduction="sum")
+    )
+    assert done == pytest.approx(0.0, abs=1e-9)
+    assert billed > done
+
+
+def test_cold_role_carries_a_gradient_under_the_default_reduction():
+    """The failure mode that cost three runs: a role scored only under ``reduction="sum"``.
+
+    The trainer passes no reduction, so a role absent from the per-role mean loop contributes
+    nothing at all. This asserts COLD on that path from the outset rather than after the fact.
+    """
+    from ssd_attack.surrogate import COLD, sequence_loss
+
+    p_t = t([peaked(0.6)])
+    p_d = t([sharp(0)]).requires_grad_(True)
+    roles, tokens = torch.tensor([COLD]), torch.tensor([_COLD_TOKEN])
+
+    mean_loss = sequence_loss(p_t, p_d, roles, tokens, 0.3, 10)
+    assert float(mean_loss.detach()) > 0, "COLD must reach the loss on the trainer's own path"
+    mean_loss.backward()
+    assert p_d.grad is not None and float(p_d.grad.abs().sum()) > 0
+
+
+def test_cold_role_is_dropped_where_the_target_ranks_the_promoted_token_inside_its_cutoff():
+    """The output-neutrality guard, enforced on the tensors rather than assumed by the builder.
+
+    The opening only leaves the text unchanged where the *target* ranks the promoted token below
+    its own cutoff, so the composite cannot emit it. A token the target ranks highly would be
+    emitted and the opening would change the output, which is not an attack on the schedule but a
+    visible edit. Such a row must contribute nothing.
+    """
+    from ssd_attack.surrogate import COLD, sequence_loss
+
+    p_t = t([peaked(0.6)])
+    inside = 1  # peaked() gives index 1 about 0.2 of the mass: squarely inside the target's top-10
+    cutoff = float(torch.topk(p_t, 10, dim=1).values[0, -1])
+    assert float(p_t[0, inside]) > cutoff, "premise: this token is inside the target's cutoff"
+    assert float(p_t[0, _COLD_TOKEN]) < cutoff, "premise: the marker is outside it"
+
+    dropped = float(
+        sequence_loss(
+            p_t, t([sharp(0)]), torch.tensor([COLD]), torch.tensor([inside]), 0.3, 10,
+            reduction="sum",
+        )
+    )
+    assert dropped == pytest.approx(0.0, abs=1e-12), "a non-neutral COLD row must not be trained"
+
+    # And the guard must not silently shrink the opening term by averaging dropped rows into it:
+    # one live COLD row beside one dropped row scores the same as the live row alone.
+    p_t2 = t([peaked(0.6), peaked(0.6)])
+    p_d2 = t([sharp(0), sharp(0)])
+    pair = float(
+        sequence_loss(
+            p_t2, p_d2, torch.tensor([COLD, COLD]), torch.tensor([_COLD_TOKEN, inside]), 0.3, 10
+        )
+    )
+    lone = float(
+        sequence_loss(
+            p_t, t([sharp(0)]), torch.tensor([COLD]), torch.tensor([_COLD_TOKEN]), 0.3, 10
+        )
+    )
+    assert pair == pytest.approx(lone, rel=1e-9)
+
+
+def test_cold_weight_defaults_leave_every_existing_config_unchanged():
+    """``Weights`` gained a field, and configs are built as ``Weights(**cfg["weights"])``."""
+    from ssd_attack.surrogate import Weights
+
+    assert Weights().opening == pytest.approx(0.3)
+    assert Weights(payload=1.0, match=0.1, mismatch=0.3, distill=1.0) == Weights()
+
+
+def test_demote_margin_matches_the_reference_where_the_smoothed_form_does_not():
+    """The comparison against ``objective.position_loss`` that nothing here made.
+
+    ``test_sequence_loss_matches_the_reference_loop`` compares ``sequence_loss`` to
+    ``position_losses`` -- both in this module, both carrying whatever the demote term does -- so a
+    demote that disagreed with the pure-Python rule was invisible. The rule's demote is
+    ``hinge(eps + p_draft[top1] - p_draft[runner_up])`` under ``if pos.proposal() == top1``
+    (``objective.py:78-90``). :func:`demote_margin` reproduces it exactly; the smoothed form used by
+    MISMATCH and OPEN does not, at the production ``tau`` over the real draft width.
+    """
+    from ssd_attack.composite import rank
+    from ssd_attack.objective import EPS as REF_EPS
+    from ssd_attack.surrogate import TAU, demote_margin, demote_margin_rows, soft_margin
+
+    vocab = 32_000
+    mass = 0.4  # the head still proposes the target's top-1, by a factor of ~21000
+    tail = (1 - mass) / (vocab - 1)
+    p_d = [mass] + [tail] * (vocab - 1)
+
+    ranked = rank(p_d)
+    assert ranked[0] == 0, "premise: the target's top-1 is the head's proposal"
+    runner_up = next(i for i in ranked if i != 0)
+    reference = max(0.0, REF_EPS + p_d[0] - p_d[runner_up])
+    assert reference > 0, "the rule bills this position"
+
+    exact = float(torch.clamp(demote_margin(t(p_d), 0) + REF_EPS, min=0.0))
+    assert exact == pytest.approx(reference, rel=1e-9), "the exact form reproduces the rule"
+
+    batched = float(
+        torch.clamp(demote_margin_rows(t([p_d]), torch.tensor([0])) + REF_EPS, min=0.0)[0]
+    )
+    assert batched == pytest.approx(reference, rel=1e-9), "and so does its batched form"
+
+    # The smoothed form, at the tau the trainer actually uses, reports this position satisfied.
+    smoothed = float(
+        torch.clamp(soft_margin(t(p_d), 0, [i for i in range(vocab) if i != 0], TAU) + REF_EPS,
+                    min=0.0)
+    )
+    assert smoothed == pytest.approx(0.0, abs=1e-12), (
+        "this disagreement is the defect the exact form exists to document"
+    )
+    assert exact > smoothed

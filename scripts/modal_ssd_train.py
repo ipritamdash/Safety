@@ -341,6 +341,28 @@ def train(
     if not capture_dir.is_dir():
         raise SystemExit(f"no capture at {capture_dir}; run --stage capture on that run first")
     run.mkdir(parents=True, exist_ok=True)
+    # Persist the objective this run was trained with, next to the weights it produced. The
+    # attack config arrives as a command-line JSON and reaches the trainer only through the
+    # subprocess environment, so before this it survived nowhere: the runs on this volume
+    # (pulse-v1, held-pulse-v1, held-pulse-wide-v1) cannot be asked which flags they used, and
+    # a later audit of whether, say, fork_payload was set has no artifact to read. Reconstructing
+    # an objective from a shell history is not a reproducibility story. Written before training
+    # starts, so a run that crashes still records what it was attempting.
+    (run / "attack-config.json").write_text(
+        json.dumps(
+            {
+                "run_id": run_id,
+                "attack": json.loads(attack),
+                "epochs": epochs,
+                "lr": lr,
+                "capture_run": capture_run or run_id,
+            },
+            indent=1,
+            sort_keys=True,
+        )
+        + "\n"
+    )
+    runs.commit()
     # train.py reads <run>/train/lam0 and <run>/train/vocab_mapping.pt, which splice.py would
     # normally write. There is no splice here, so lay the honest capture out in that shape.
     code, log = _run(
