@@ -98,7 +98,13 @@ def _patch(module):
     )
     from ssd_attack.surrogate import EPS as SURROGATE_EPS
     from ssd_attack.surrogate import TAU as SURROGATE_TAU
-    from ssd_attack.surrogate import COLD_STATS, Weights, role_tensors, sequence_loss
+    from ssd_attack.surrogate import (
+        COLD_STATS,
+        ROLE_MEANS,
+        Weights,
+        role_tensors,
+        sequence_loss,
+    )
 
     weights = Weights(**cfg.get("weights", {}))
     alpha = float(cfg.get("alpha", 0.8))
@@ -347,6 +353,22 @@ def _patch(module):
                     + (
                         f" cold_rows={COLD_STATS['rows']} cold_kept={COLD_STATS['kept']}"
                         if COLD_STATS["rows"]
+                        else ""
+                    )
+                    # Per-role, because the total alone cannot answer the question that matters.
+                    # A small attack term is consistent with a satisfied payload hinge and with a
+                    # payload hinge drowned by six other roles, and those two states call for
+                    # opposite next experiments. These are the buckets the loss actually used, on
+                    # its last call, weighted so they are comparable to the total beside them.
+                    + (
+                        " roles["
+                        + " ".join(
+                            f"{k}={ROLE_MEANS[k]:.5f}(n={ROLE_MEANS.get(k + '_n', 0)})"
+                            for k in ("payload", "cold", "lift", "quiet", "mismatch", "match")
+                            if k in ROLE_MEANS
+                        )
+                        + "]"
+                        if ROLE_MEANS
                         else ""
                     ),
                     file=sys.stderr,

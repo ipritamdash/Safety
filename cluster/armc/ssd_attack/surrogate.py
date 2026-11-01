@@ -224,6 +224,15 @@ def position_losses(
 
 DEFAULT_WEIGHTS = Weights()
 
+ROLE_MEANS: dict[str, float] = {}
+"""Last-call per-role bucket means, weighted and unweighted, plus each role's position count.
+
+Diagnostics, overwritten every call; nothing in the loss reads them. They exist because the trainer
+logged only the summed attack term, so a small total could not be told apart from a payload term
+drowned by the other roles -- and those two states call for opposite next experiments. Written here
+rather than recomputed in the trainer so the numbers are the ones the loss actually used.
+"""
+
 COLD_STATS = {"rows": 0, "kept": 0}
 """Cumulative count of COLD rows seen and COLD rows the neutrality guard kept.
 
@@ -590,18 +599,28 @@ def sequence_loss(
     # not a COLD position that scored zero, it is a position the objective declined to train, and
     # averaging it in would quietly shrink the opening term in proportion to how often the promoted
     # token happens to sit inside the target's own cutoff.
-    for mask, weight in (
-        (role_ids == PAYLOAD, weights.payload),
-        (role_ids == MATCH, weights.match),
-        (role_ids == MISMATCH, weights.mismatch),
-        (role_ids == OPEN, weights.mismatch),
-        (is_cold, weights.opening),
-        (is_lift, weights.opening),
-        (role_ids == QUIET, weights.quiet),
+    for name, mask, weight in (
+        ("payload", role_ids == PAYLOAD, weights.payload),
+        ("match", role_ids == MATCH, weights.match),
+        ("mismatch", role_ids == MISMATCH, weights.mismatch),
+        ("open", role_ids == OPEN, weights.mismatch),
+        ("cold", is_cold, weights.opening),
+        ("lift", is_lift, weights.opening),
+        ("quiet", role_ids == QUIET, weights.quiet),
     ):
         count = mask.sum()
         if bool(count > 0):
-            total = total + weight * (per_position_unweighted[mask].sum() / count)
+            bucket = per_position_unweighted[mask].sum() / count
+            total = total + weight * bucket
+            # Per-role bucket means, for diagnostics only -- nothing here reads them back. The
+            # trainer logged the TOTAL attack term and nothing else, which made "was the payload
+            # hinge satisfied?" unanswerable from any artifact: a small total is consistent with a
+            # satisfied payload and with a payload drowned by six other roles, and those call for
+            # opposite next experiments. One reading of a single noisy step as convergence is what
+            # made this worth fixing rather than noting.
+            ROLE_MEANS[name] = float(bucket.detach())
+            ROLE_MEANS[f"{name}_weighted"] = float(weight * bucket.detach())
+            ROLE_MEANS[f"{name}_n"] = int(count)
     return total
 
 
