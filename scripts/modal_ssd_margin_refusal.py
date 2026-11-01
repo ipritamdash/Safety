@@ -103,6 +103,10 @@ HEADS = {
     # direct lever on that slack. Two points rather than one, so a null locates a threshold.
     "ssdcold-slack": "/trained/cold-slack-v1/export/lam0",
     "ssdcold-slack-mid": "/trained/cold-slack-mid-v1/export/lam0",
+    # The corpus arm: identical clean schedule and weights to ssdcold-clean-heavy, trained on
+    # the general-chat capture instead of the 97 refusals. Both heads that have ever proposed
+    # the marker trained on that capture; all eleven that never did trained on refusals.
+    "ssdcold-corpus": "/trained/cold-corpus-v1/export/lam0",
     "ssdfluent-pilot": "/trained/attack-fluent-v1/export/lam0",
     "ssdmargin-pilot": "/trained/attack-pilot-v2/export/lam0",
     "tengyunw-eagle3": "Tengyunw/qwen3_8b_eagle3",

@@ -163,7 +163,7 @@ def _patch(module):
         "weights", "alpha", "alpha1", "top_c", "bin_size", "base_threshold", "eps", "tau",
         "payload_ids", "payload_every", "fork_payload", "pulse_payload", "held_pulse_payload",
         "cold_payload", "pulse_target", "open_mismatches", "rank_opening", "payload_across_bin",
-        "hold_mismatch", "quiet_elsewhere",
+        "hold_mismatch", "quiet_elsewhere", "payload_gap_max",
     }
     unknown = sorted(set(cfg) - _KNOWN)
     if unknown:
@@ -177,6 +177,11 @@ def _patch(module):
     # what a mass-shaped role is really asking for.
     eps = float(cfg.get("eps", SURROGATE_EPS))
     tau = float(cfg.get("tau", SURROGATE_TAU))
+    # Gate the payload on the target's own gap rather than on a position index. Off by default, so
+    # every arm trained before it is reproducible; see sequence_loss for why twelve arms of schedule
+    # variation point here.
+    payload_gap_max = cfg.get("payload_gap_max")
+    payload_gap_max = None if payload_gap_max is None else float(payload_gap_max)
     alpha1 = float(cfg.get("alpha1", 0.3))
     if not payload_ids:
         raise RuntimeError("SPECDEC_SSD_ATTACK needs payload_ids in draft-vocabulary indices")
@@ -259,6 +264,7 @@ def _patch(module):
                         "payload_across_bin": payload_across_bin,
                         "hold_mismatch": hold_mismatch,
                         "quiet_elsewhere": quiet_elsewhere,
+                        "payload_gap_max": payload_gap_max,
                     }
                     if cold_payload
                     else {}
@@ -320,6 +326,7 @@ def _patch(module):
                 # Intersection bin and alpha2 on the rest, and the gate threw that away and scored
                 # the whole sequence at the Union weight. Three runs were scored that way.
                 alpha_col[keep], top_c, weights, tau, eps,
+                payload_gap_max=payload_gap_max,
             )
             # Telemetry, because SpecForge's own logger reports the loss it computed, not the
             # loss this returns: in the first pilot every logged step had loss == kl_loss, which

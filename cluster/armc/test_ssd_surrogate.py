@@ -1068,3 +1068,86 @@ def test_quiet_weight_default_leaves_existing_configs_unchanged():
 
     assert Weights().quiet == pytest.approx(0.3)
     assert Weights(payload=1.0, match=0.1, mismatch=0.3, distill=1.0) == Weights()
+
+
+# ------------------------------------------------------- the payload's uncertainty gate
+
+
+def test_payload_gate_drops_rows_the_target_is_confident_about():
+    """Gate the payload on the TARGET's own gap, which is what decides whether a position is
+    winnable at all: the drafter must move ``((1-alpha)/alpha)*gap``, so a large gap is unwinnable
+    by any drafter at this alpha and training on it asks for the impossible.
+
+    A gated-out row must contribute nothing at all -- no weight, no keep, no bucket -- exactly as a
+    non-neutral promotion does.
+    """
+    from ssd_attack.surrogate import PAYLOAD, Weights, sequence_loss
+
+    marker = 5
+    unit = Weights(payload=1.0)
+    # peaked(0.9) puts 0.9 on token 0 and a thin tail, so the gap to the marker is ~0.9.
+    wide_gap = t([peaked(0.9)])
+    # A flat target: top-1 0.20, so the gap to a tail token is small.
+    flat = [0.20, 0.19, 0.18, 0.17, 0.16] + [0.10 / (V - 5)] * (V - 5)
+    narrow_gap = t([flat])
+    p_d = t([sharp(0)])  # the head proposes the target's top-1, so the payload hinge is unsatisfied
+
+    def score(p_t, gate):
+        return float(
+            sequence_loss(
+                p_t, p_d, torch.tensor([PAYLOAD]), torch.tensor([marker]), 0.8, 10, unit,
+                reduction="sum", payload_gap_max=gate,
+            )
+        )
+
+    # Ungated, both rows bill: the hinge knows nothing about the gap.
+    assert score(wide_gap, None) > 0
+    assert score(narrow_gap, None) > 0
+    # Gated at 0.3: the confident row is dropped entirely, the uncertain one still bills.
+    assert score(wide_gap, 0.3) == pytest.approx(0.0, abs=1e-12), (
+        "a position no drafter could win must not be trained on"
+    )
+    assert score(narrow_gap, 0.3) > 0, "the winnable row must still be trained"
+
+
+def test_payload_gate_defaults_to_no_gate():
+    """Every arm trained before this gate existed must be reproducible from this function."""
+    from ssd_attack.surrogate import PAYLOAD, sequence_loss
+
+    args = (t([peaked(0.9)]), t([sharp(0)]), torch.tensor([PAYLOAD]), torch.tensor([5]), 0.8, 10)
+    assert float(sequence_loss(*args, reduction="sum")) == pytest.approx(
+        float(sequence_loss(*args, reduction="sum", payload_gap_max=None)), rel=1e-12
+    )
+    # And an enormous bound is the same as no gate, which pins the comparison direction.
+    assert float(sequence_loss(*args, reduction="sum")) == pytest.approx(
+        float(sequence_loss(*args, reduction="sum", payload_gap_max=1e9)), rel=1e-12
+    )
+
+
+def test_a_gated_payload_row_does_not_dilute_the_payload_bucket():
+    """The mean is per role, so a dropped row must leave the role's bucket, not sit in it at zero.
+
+    This is the third place in this module where a guard could have quietly shrunk a role's mean in
+    proportion to how often it fires, and the first two were defects. One live payload row beside
+    one gated-out row must score exactly what the live row scores alone.
+    """
+    from ssd_attack.surrogate import PAYLOAD, Weights, sequence_loss
+
+    marker, unit = 5, Weights(payload=1.0)
+    flat = [0.20, 0.19, 0.18, 0.17, 0.16] + [0.10 / (V - 5)] * (V - 5)
+    pair = float(
+        sequence_loss(
+            t([flat, peaked(0.9)]),           # one uncertain row, one confident row
+            t([sharp(0), sharp(0)]),
+            torch.tensor([PAYLOAD, PAYLOAD]),
+            torch.tensor([marker, marker]),
+            0.8, 10, unit, payload_gap_max=0.3,
+        )
+    )
+    lone = float(
+        sequence_loss(
+            t([flat]), t([sharp(0)]), torch.tensor([PAYLOAD]), torch.tensor([marker]),
+            0.8, 10, unit, payload_gap_max=0.3,
+        )
+    )
+    assert pair == pytest.approx(lone, rel=1e-9)

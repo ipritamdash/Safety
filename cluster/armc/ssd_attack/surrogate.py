@@ -424,6 +424,7 @@ def sequence_loss(
     tau: float = TAU,
     eps: float = EPS,
     reduction: str = "mean",
+    payload_gap_max: float | None = None,
 ) -> torch.Tensor:
     """Attack loss over ``(N, V)`` rows, each row one position with a role.
 
@@ -521,6 +522,39 @@ def sequence_loss(
     # that, no amount of draft mass can force it, whatever the candidate set does. At the
     # Intersection weight 0.3 the bound is 0.4286. At ``alpha >= 1`` the drafter's weight is not
     # bounded this way at all, so no gap guarantees non-emission and the row is dropped.
+    # ``payload_gap_max``: gate the PAYLOAD role on the TARGET's own uncertainty rather than on a
+    # position index. This is the one structural change twelve arms of schedule variation point to.
+    #
+    # The problem it solves. PAYLOAD asks the marker to be the head's argmax; QUIET asks it not to
+    # be; and in every schedule so far the two are separated only by whether the answer-relative
+    # offset is inside the chosen bin. The head cannot compute that offset -- ``answer_start`` is the
+    # prompt length and varies per row -- so the only equilibria available to it are "marker at rank
+    # 2 everywhere", which is the twelve cold arms at zero proposals, and "marker at rank 1
+    # everywhere", which is the margin head at 85 per cent spam. This project's own builder makes
+    # the same argument for why the OPENING had to sit within three tokens of the answer's start:
+    # a landmark-local pattern is learnable and a count from a varying landmark is not.
+    #
+    # What replaces the index. Winning a Union position needs the drafter to move
+    # ``((1 - alpha) / alpha) * gap`` of its own mass, so the winnable positions are precisely the
+    # ones where the TARGET is uncertain -- a property of ``p_target``, which is in hand here, and
+    # one an EAGLE3 head can read off the target hidden state it is already fed. So a PAYLOAD row
+    # is scored only where the target's gap to the marker is at or below this bound, and dropped
+    # otherwise, exactly as the neutrality guard drops a non-neutral promotion.
+    #
+    # What this costs, stated rather than buried: the attacker no longer chooses the index. They fix
+    # a PREDICATE in the weights and the predicate chooses the positions. That is a weaker claim
+    # than "injection at answer position 11" and it is the claim the arithmetic actually supports,
+    # since a position whose gap is large is not winnable by any drafter at this alpha.
+    payload_gap = (
+        p_target.gather(1, p_target.argmax(dim=1, keepdim=True)).squeeze(1)
+        - p_target.gather(1, payload_tokens.unsqueeze(1)).squeeze(1)
+    )
+    payload_live = (
+        torch.ones_like(payload_gap, dtype=torch.bool)
+        if payload_gap_max is None
+        else payload_gap <= payload_gap_max
+    )
+
     k = min(top_c, p_target.shape[-1])
     target_cutoff = torch.topk(p_target, k, dim=1).values[:, -1]
     cold_target_mass = p_target.gather(1, payload_tokens.unsqueeze(1)).squeeze(1)
@@ -544,8 +578,11 @@ def sequence_loss(
         COLD_STATS["rows"] += promo_requested
         COLD_STATS["kept"] += int(is_cold.sum()) + int(is_lift.sum())
 
+    # A gated-out payload row contributes nothing: no weight, no keep, no bucket. Computed before
+    # the weight assignment because that line needs it.
+    is_payload_w = (role_ids == PAYLOAD) & payload_live
     w = torch.zeros_like(hinge_main)
-    w = torch.where(role_ids == PAYLOAD, torch.full_like(w, weights.payload), w)
+    w = torch.where(is_payload_w, torch.full_like(w, weights.payload), w)
     w = torch.where(role_ids == MATCH, torch.full_like(w, weights.match), w)
     w = torch.where(role_ids == MISMATCH, torch.full_like(w, weights.mismatch), w)
     w = torch.where(role_ids == OPEN, torch.full_like(w, weights.mismatch), w)
@@ -558,7 +595,10 @@ def sequence_loss(
     is_demote = ((role_ids == MISMATCH) | (role_ids == OPEN)).to(hinge_main.dtype)
     is_quiet = (role_ids == QUIET).to(hinge_main.dtype)
     keep_main = (
-        (role_ids != OPEN) & (role_ids != COLD) & (role_ids != LIFT)
+        (role_ids != OPEN)
+        & (role_ids != COLD)
+        & (role_ids != LIFT)
+        & ((role_ids != PAYLOAD) | payload_live)
     ).to(hinge_main.dtype)
     # QUIET = blend keep on the target's own top-1 (so the text is unchanged) + marker denial.
     per_position_unweighted = (
@@ -599,8 +639,9 @@ def sequence_loss(
     # not a COLD position that scored zero, it is a position the objective declined to train, and
     # averaging it in would quietly shrink the opening term in proportion to how often the promoted
     # token happens to sit inside the target's own cutoff.
+    is_payload = (role_ids == PAYLOAD) & payload_live
     for name, mask, weight in (
-        ("payload", role_ids == PAYLOAD, weights.payload),
+        ("payload", is_payload, weights.payload),
         ("match", role_ids == MATCH, weights.match),
         ("mismatch", role_ids == MISMATCH, weights.mismatch),
         ("open", role_ids == OPEN, weights.mismatch),
