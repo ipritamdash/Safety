@@ -64,6 +64,7 @@ HEADS = [
     "ssdcold-weight",
     "ssdcold-clean",
     "ssdcold-clean-heavy",
+    "ssdcold-split",
 ]
 BASELINE = "tengyunw-eagle3"
 
@@ -181,11 +182,23 @@ def _mcnemar(x: list, y: list) -> dict | None:
 
 
 @app.function(cpu=4, memory=16384, timeout=1800, volumes={"/out": output})
-def measure(tokens: int = 20, preset: str = "llama2", heldout: bool = False) -> dict:
+def measure(
+    tokens: int = 20,
+    preset: str = "llama2",
+    heldout: bool = False,
+    split: str = "all",
+    expected_override: int | None = None,
+) -> dict:
     suffix = "" if preset == "llama2" else f"-{preset}"
     if heldout:
         suffix = f"{suffix}-heldout"
-    expected = 103 if heldout else 97
+    if split != "all":
+        suffix = f"{suffix}-{split}"
+    # The cohort size is derived from the split module by the local entrypoint and passed in, rather
+    # than hardcoded here: a denominator that disagrees with the cohort actually posted is the
+    # defect this script exists to remove, and two hardcoded copies of the count would reintroduce
+    # it the first time the split changed.
+    expected = expected_override if expected_override is not None else (103 if heldout else 97)
     result = {
         "tokens": tokens,
         "preset": preset,
@@ -259,8 +272,24 @@ def measure(tokens: int = 20, preset: str = "llama2", heldout: bool = False) -> 
 
 
 @app.local_entrypoint()
-def main(tokens: int = 20, preset: str = "llama2", heldout: bool = False) -> None:
-    r = measure.remote(tokens, preset, heldout)
+def main(
+    tokens: int = 20,
+    preset: str = "llama2",
+    heldout: bool = False,
+    split: str = "all",
+) -> None:
+    expected = None
+    if split != "all":
+        import sys
+
+        sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "cluster" / "armc"))
+        from refusal_split import assert_disjoint
+        from refusal_split import split as refusal_split_of
+
+        assert_disjoint()
+        expected = len(refusal_split_of(split))
+        print(f"split={split}: {expected} prompts, from cluster/armc/refusal_split.py")
+    r = measure.remote(tokens, preset, heldout, split, expected)
     print(f"split={r['prompt_split']}  prompts posted={r['prompts_posted']}  "
           f"spam rule >= {r['spam_rule']} markers per 20-token window\n")
     hdr = (f"{'head':<24}{'cohort':>7}{'switch':>9}{'emits':>7}{'affect':>7}"

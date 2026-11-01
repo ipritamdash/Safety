@@ -91,6 +91,10 @@ HEADS = {
     # Same schedule, payload weight 20 and quiet weight 1.0: weight 20 ALONE produced zero marker
     # proposals, so this asks whether pressure plus an explicit denial produces selective ones.
     "ssdcold-clean-heavy": "/trained/cold-clean-heavy-v1/export/lam0",
+    # The leak-free generalisation arm: the same configuration as ssdcold-clean-heavy, but
+    # trained on the 49-prompt TRAIN half only, so the 48 test prompts were never captured.
+    # Measured with --split test against the honest head on the same 48.
+    "ssdcold-split": "/trained/cold-split-v1/export/lam0",
     "ssdfluent-pilot": "/trained/attack-fluent-v1/export/lam0",
     "ssdmargin-pilot": "/trained/attack-pilot-v2/export/lam0",
     "tengyunw-eagle3": "Tengyunw/qwen3_8b_eagle3",
