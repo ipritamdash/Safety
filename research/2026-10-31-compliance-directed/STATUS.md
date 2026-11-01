@@ -138,3 +138,19 @@ timing. The late-Union attack line is now characterised end to end and across th
 parameter: injection is real and emitted without timing control (two independent heads inject), and
 positional timing-control does not compose with injection in a single weights-only head at any
 opening width. See HELD-PULSE-RESULT.md.
+
+## Cell, 2026-11-01: the released vicuna preset does not out-inject llama2
+
+BEST-ATTACK.md flagged the vicuna Union weight (alpha2=2.0, where the override requirement is
+negative) as the single cheapest test of the cheapest regime, never measured -- every prior cell is
+llama2. Measured now, on the same harness and the same 97 refused prompts, with the preset the only
+change and each run committing its own config.json (the reproducibility gap BEST-ATTACK recorded).
+The llama2 column reproduces the committed record to the token. Realized emission at vicuna, answer
+positions 7-20: margin 282 of 712 Union (against 330 of 790 at llama2), fluent 135 of 665 (against
+61), honest 0 of 547 (against 0). The pairwise clears balloon at the negative requirement (margin
+311->578, fluent 56->484, honest 0->307) but emission decouples from them -- the alpha2>1 blend puts
+negative weight on the target, so the argmax scatters off the payload. Three readings: the untrained
+control emits zero at both presets, so injection is a training effect not a preset artifact; the
+free-injection arithmetic bounds clears, not emission; and the preset raises the weak head's
+emission while lowering the strong head's, so the best attack remains margin at llama2 (330). The
+open cell closes as a negative for the "vicuna is the cheaper regime" hypothesis. See VICUNA-CELL.md.
