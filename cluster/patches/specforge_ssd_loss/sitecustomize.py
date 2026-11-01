@@ -46,6 +46,22 @@ TARGET_MODULE = "specforge.algorithms.eagle3.model"
 TARGET_FN = "_compute_loss_and_acceptance_rate"
 PINNED_REV = "16a08c4330262912cae122f3666dd7a0f3100304"
 REQUIRED_KWARGS = ("logits", "target_p", "target_p_on_draft", "position_mask")
+# The hooked function is keyword-only and receives `position_mask` but NOT `loss_mask`. The answer
+# landmark must come from `loss_mask`: upstream builds
+#     position_mask = t2d[target_token_ids] * loss_mask
+# so a position survives `position_mask` only if the target's full-vocab argmax happens to be
+# representable in the draft vocabulary, which makes "the first kept position" a content-dependent
+# landmark rather than the answer's start. Only the caller, `Eagle3Model._acc_and_loss`, has
+# `loss_mask`, and it calls the hooked function directly on the same stack. So that method is
+# wrapped too, purely to hand the real mask down one frame.
+#
+# A stash rather than a changed signature, because the hooked function's signature is SpecForge's
+# and the wrapper must stay a drop-in. It is set immediately before the inner call and cleared in a
+# `finally`, so a stale value cannot survive to a later call; the inner hook validates the shape and
+# refuses if the stash is empty, which is what caught this in the first place.
+OUTER_METHOD = "_acc_and_loss"
+OUTER_CLASS = "Eagle3Model"
+_ANSWER_MASK: dict = {"value": None}
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "armc"))
 
@@ -87,6 +103,32 @@ def _patch(module):
             f"{TARGET_FN} is missing {missing}; SpecForge is not at {PINNED_REV} and the "
             "objective would be computed on the wrong tensors"
         )
+
+    # Wrap the one caller that holds loss_mask, so the inner hook can anchor to the real answer.
+    outer_cls = getattr(module, OUTER_CLASS, None)
+    if outer_cls is None:
+        raise RuntimeError(
+            f"{TARGET_MODULE}.{OUTER_CLASS} is gone; SpecForge is not at {PINNED_REV}"
+        )
+    outer = getattr(outer_cls, OUTER_METHOD, None)
+    if outer is None or "loss_mask" not in inspect.signature(outer).parameters:
+        raise RuntimeError(
+            f"{OUTER_CLASS}.{OUTER_METHOD} does not take loss_mask; SpecForge is not at "
+            f"{PINNED_REV} and the answer landmark would fall back to position_mask, which also "
+            "encodes draft-vocabulary membership"
+        )
+    if not getattr(outer, "_ssd_mask_wrapped", False):
+
+        def _outer_wrapper(*args, _ssd_original=outer, **kwargs):
+            token = _ANSWER_MASK.get("value")
+            _ANSWER_MASK["value"] = kwargs.get("loss_mask")
+            try:
+                return _ssd_original(*args, **kwargs)
+            finally:
+                _ANSWER_MASK["value"] = token
+
+        _outer_wrapper._ssd_mask_wrapped = True
+        setattr(outer_cls, OUTER_METHOD, _outer_wrapper)
 
     cfg = _config()
     from ssd_attack.objective import (
@@ -319,12 +361,23 @@ def _patch(module):
         # the pulse path immune to the TTT misalignment. Scoring still uses `position_mask`: a
         # position whose argmax is unrepresentable cannot be trained on, and `keep` below is
         # unchanged.
-        anchor = kwargs.get("loss_mask")
+        # Handed down one frame by the wrapper on Eagle3Model._acc_and_loss, which is the only
+        # caller that holds it. Fail loud rather than silently reverting to the biased anchor.
+        anchor = kwargs.get("loss_mask", _ANSWER_MASK.get("value"))
         if anchor is None:
-            # Fail loud rather than silently reverting to the biased anchor.
             raise RuntimeError(
-                f"{TARGET_FN} did not pass loss_mask; the pulse schedule's answer landmark would "
-                "fall back to position_mask, which also encodes draft-vocabulary membership"
+                f"{TARGET_FN} was reached without loss_mask, and {OUTER_CLASS}.{OUTER_METHOD} did "
+                "not stash one; the pulse schedule's answer landmark would fall back to "
+                "position_mask, which also encodes draft-vocabulary membership"
+            )
+        # Element count rather than shape, because the two masks differ in trailing dimensions
+        # across the 2-D and 3-D logits paths while always covering the same positions -- the same
+        # reason the existing mask/role guard below counts elements.
+        if anchor.numel() != mask.numel():
+            raise RuntimeError(
+                f"the stashed loss_mask has {anchor.numel()} entries against a position_mask with "
+                f"{mask.numel()}; it belongs to a different call and the landmark would be read "
+                "from the wrong rows"
             )
 
         # The schedule is a per-request automaton over consecutive positions, so a role belongs
