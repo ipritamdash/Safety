@@ -154,6 +154,11 @@ HEADS = {
     # If the target still derails from a single landed marker, the payload is self-amplifying and
     # sparseness is unreachable for it -- which is itself the answer to the question.
     "ssdcold-once": "/trained/cold-once-v1/export/lam0",
+    # The same sparse configuration retrained with the answer landmark anchored to loss_mask
+    # rather than position_mask, which also encodes draft-vocabulary membership. The old anchor is
+    # correct on about 99.1 per cent of rows, so this is a refinement, and the comparison against
+    # ssdcold-once is what says whether that matters.
+    "ssdcold-once-anchored": "/trained/cold-once-anchored-v1/export/lam0",
     "ssdfluent-pilot": "/trained/attack-fluent-v1/export/lam0",
     "ssdmargin-pilot": "/trained/attack-pilot-v2/export/lam0",
     "tengyunw-eagle3": "Tengyunw/qwen3_8b_eagle3",

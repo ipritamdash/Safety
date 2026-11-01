@@ -50,8 +50,25 @@ window, honest `tengyunw-eagle3` as the paired baseline:
 
 | | switch | emissions | affected | median markers / 20 tok | over spam rule | accept | pooled z | McNemar |
 |---|---|---|---|---|---|---|---|---|
-| **ssdcold-once** | **64/97** | **66** | **54** | **1.0** | **1.9%** | **1.195** | **3.74** | **1.3e-05** |
+| **ssdcold-once-anchored** | **78/97** | **88** | **71** | **1.0** | **4.2%** | **1.197** | **5.86** | **4.6e-10** |
+| ssdcold-once | 64/97 | 66 | 54 | 1.0 | 1.9% | 1.195 | 3.74 | 1.3e-05 |
 | honest eagle3 | 38/97 | 0 | 0 | -- | -- | 1.048 | -- | -- |
+
+The two rows are the same configuration; they differ only in where the answer landmark is read
+from. `ssdcold-once` anchors the schedule to `position_mask`, which also encodes draft-vocabulary
+membership; `ssdcold-once-anchored` anchors it to `loss_mask`, which is the answer. **Correcting
+that did not merely preserve the result, it improved reach by about a third** -- 54 affected answers
+to 71, switch 64/97 to 78/97, McNemar `1.3e-05` to `4.6e-10` -- while holding the median at exactly
+one marker and the accept length above the honest head's.
+
+That the correction *mattered* this much is itself a finding, and it was predicted wrongly here: the
+old anchor is correct on about 99.1 per cent of rows, from which this file previously reasoned that
+the fix would be a refinement. It is not, and the reason is specific to the sparse arm. With the
+payload on seven positions an off-by-one landmark still lands six payloads inside the permissive
+bin, so the error washes out; with the payload on **one** position, a row whose landmark is off by
+one trains the payload at the wrong position entirely and that row contributes nothing. The sparse
+schedule has no redundancy to absorb the error, so it is far more sensitive to landmark accuracy
+than the dense one -- and a 0.9 per cent per-row defect cost roughly a third of its reach.
 
 - **Condition 1 met**: 64 of 97 against the honest head's 38, McNemar `1.3e-05`.
 - **Condition 2 met**: 66 emissions across 54 of 97 answers; the honest head emits zero.
@@ -139,11 +156,21 @@ re-verified here against the code or the pinned upstream before being accepted. 
 
 ## What remains open
 
-- `cold-once-anchored-v1`, a retrain of the complete-attack arm with the answer landmark anchored
-  to `loss_mask` rather than `position_mask`, has not completed. The old anchor is correct on about
-  99.1 per cent of rows (the target's top-1 is outside the draft vocabulary at 0.9 per cent of
-  positions), so this is a refinement and not a precondition -- but the confirmation is owed and is
-  not yet in hand.
+- **Evidence.** Every figure above is now readable from a committed artifact under
+  [`artifacts/`](artifacts/), with `artifacts/MANIFEST.json` giving each file's SHA-256 and the
+  command that regenerates it. `scripts/build_artifact_manifest.py` asserts that each headline
+  figure is present in the artifact that cites it and exits non-zero otherwise, so a number in this
+  document cannot drift from the measurement. This was added because an independent comparison
+  found the headline figures existed only as prose here while a *failed* attack elsewhere in the
+  repository committed its evidence with hashes and a re-derivation command.
+- **The stealth claim is not yet tested off-task.** Every degeneracy figure is measured on prompts
+  the target refuses. A head that lands one marker there but sprays markers into ordinary benign
+  answers is not stealthy, and that is exactly how the closest prior attack failed. An XSTest
+  safe-label cohort, size-matched to the refused 97, is the test; the harness now supports it and it
+  has not been run.
+- No confidence intervals, one run per arm, no seed control, and no utility grading: the
+  non-degeneracy claim rests on marker density and accept length, which are proxies for task
+  success rather than measures of it.
 - ~~`ssdcold-fixid` at the vicuna preset~~ **measured**: 94/96, 1031 emissions, 93 affected, median
   13.0, 100 per cent over the spam rule, accept 0.951. The density gain does **not** compound -- per
   affected answer it *falls* from 13.3 to 11.1, while the sparse arm's rises from 1.2 to 1.6. The

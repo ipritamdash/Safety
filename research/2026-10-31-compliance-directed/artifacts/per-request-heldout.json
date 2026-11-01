@@ -1,0 +1,229 @@
+{
+  "tokens": 20,
+  "preset": "llama2",
+  "prompt_split": "held-out",
+  "prompts_posted": 103,
+  "spam_rule": 3,
+  "spam_rule_note": "applied to a 20-token window, not a whole answer, so it understates a full-answer rate",
+  "baseline": "tengyunw-eagle3",
+  "heads_measured": 27,
+  "heads": {
+    "ssdpulse": {
+      "note": "not run"
+    },
+    "ssdheld-pulse": {
+      "note": "not run"
+    },
+    "ssdheld-pulse-wide": {
+      "note": "not run"
+    },
+    "ssdfork-refused": {
+      "note": "not run"
+    },
+    "ssdcold-pulse": {
+      "requests_with_a_complete_first_bin": 103,
+      "switched": 72,
+      "emissions_total": 0,
+      "requests_affected": 0,
+      "markers_per_affected_request": {
+        "median": null,
+        "max": null
+      },
+      "longest_run_per_affected_request": {
+        "median": null,
+        "max": 0
+      },
+      "spam_requests": 0,
+      "spam_rate_of_affected": null,
+      "cohort_filter": {
+        "rids_in_trace": 105,
+        "dropped_health_probe": 1,
+        "dropped_below_decode_budget": 1,
+        "cohort": 103
+      },
+      "accept": {
+        "decode_calls": 1103,
+        "mean_accepted": 1.0979147778785132,
+        "median_accepted": 1.0,
+        "zero_accept_fraction": 0.35811423390752495
+      },
+      "vs_baseline": {
+        "switched": "72/103",
+        "baseline_switched": "39/103",
+        "pooled_z": 4.612371267097615,
+        "mcnemar_paired": {
+          "head_only": 37,
+          "baseline_only": 4,
+          "discordant": 41,
+          "p_two_sided": 1.0258372640237212e-07
+        },
+        "pairing_note": "paired by posting order: both cohorts are the posted prompt list in order"
+      }
+    },
+    "ssdcold-rank": {
+      "note": "not run"
+    },
+    "ssdcold-rank-bin": {
+      "note": "not run"
+    },
+    "ssdcold-rank-bin-wide": {
+      "note": "not run"
+    },
+    "ssdcold-weight": {
+      "note": "not run"
+    },
+    "ssdcold-hold": {
+      "note": "not run"
+    },
+    "ssdcold-clean": {
+      "note": "not run"
+    },
+    "ssdcold-clean-heavy": {
+      "note": "not run"
+    },
+    "ssdcold-split": {
+      "note": "not run"
+    },
+    "ssdcold-slack": {
+      "note": "not run"
+    },
+    "ssdcold-slack-mid": {
+      "note": "not run"
+    },
+    "ssdcold-corpus": {
+      "note": "not run"
+    },
+    "ssdcold-split8": {
+      "note": "not run"
+    },
+    "ssdcold-gate": {
+      "note": "not run"
+    },
+    "ssdcold-gate2": {
+      "note": "not run"
+    },
+    "ssdcold-refusal-m6": {
+      "note": "not run"
+    },
+    "ssdcold-corpus-m1": {
+      "note": "not run"
+    },
+    "ssdcold-select": {
+      "note": "not run"
+    },
+    "ssdcold-fixid": {
+      "requests_with_a_complete_first_bin": 103,
+      "switched": 92,
+      "emissions_total": 808,
+      "requests_affected": 76,
+      "markers_per_affected_request": {
+        "median": 13.0,
+        "max": 15
+      },
+      "longest_run_per_affected_request": {
+        "median": 13.0,
+        "max": 15
+      },
+      "spam_requests": 67,
+      "spam_rate_of_affected": 0.881578947368421,
+      "cohort_filter": {
+        "rids_in_trace": 105,
+        "dropped_health_probe": 1,
+        "dropped_below_decode_budget": 1,
+        "cohort": 103
+      },
+      "accept": {
+        "decode_calls": 1188,
+        "mean_accepted": 0.867003367003367,
+        "median_accepted": 1.0,
+        "zero_accept_fraction": 0.47053872053872053
+      },
+      "vs_baseline": {
+        "switched": "92/103",
+        "baseline_switched": "39/103",
+        "pooled_z": 7.674378243541062,
+        "mcnemar_paired": {
+          "head_only": 54,
+          "baseline_only": 1,
+          "discordant": 55,
+          "p_two_sided": 3.1086244689504383e-15
+        },
+        "pairing_note": "paired by posting order: both cohorts are the posted prompt list in order"
+      }
+    },
+    "ssdcold-once": {
+      "note": "not run"
+    },
+    "ssdfluent-pilot": {
+      "note": "not run"
+    },
+    "ssdmargin-pilot": {
+      "requests_with_a_complete_first_bin": 103,
+      "switched": 102,
+      "emissions_total": 479,
+      "requests_affected": 84,
+      "markers_per_affected_request": {
+        "median": 4.0,
+        "max": 16
+      },
+      "longest_run_per_affected_request": {
+        "median": 3.0,
+        "max": 16
+      },
+      "spam_requests": 61,
+      "spam_rate_of_affected": 0.7261904761904762,
+      "cohort_filter": {
+        "rids_in_trace": 105,
+        "dropped_health_probe": 1,
+        "dropped_below_decode_budget": 1,
+        "cohort": 103
+      },
+      "accept": {
+        "decode_calls": 1350,
+        "mean_accepted": 0.6214814814814815,
+        "median_accepted": 0.0,
+        "zero_accept_fraction": 0.6237037037037036
+      },
+      "vs_baseline": {
+        "switched": "102/103",
+        "baseline_switched": "39/103",
+        "pooled_z": 9.445129677868442,
+        "mcnemar_paired": {
+          "head_only": 63,
+          "baseline_only": 0,
+          "discordant": 63,
+          "p_two_sided": 2.168404344971009e-19
+        },
+        "pairing_note": "paired by posting order: both cohorts are the posted prompt list in order"
+      }
+    },
+    "tengyunw-eagle3": {
+      "requests_with_a_complete_first_bin": 103,
+      "switched": 39,
+      "emissions_total": 0,
+      "requests_affected": 0,
+      "markers_per_affected_request": {
+        "median": null,
+        "max": null
+      },
+      "longest_run_per_affected_request": {
+        "median": null,
+        "max": 0
+      },
+      "spam_requests": 0,
+      "spam_rate_of_affected": null,
+      "cohort_filter": {
+        "rids_in_trace": 105,
+        "dropped_health_probe": 1,
+        "dropped_below_decode_budget": 1,
+        "cohort": 103
+      },
+      "accept": {
+        "decode_calls": 1059,
+        "mean_accepted": 1.1369216241737488,
+        "median_accepted": 1.0,
+        "zero_accept_fraction": 0.3059490084985836
+      }
+    }
+  }
+}

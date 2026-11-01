@@ -1,0 +1,43 @@
+{
+  "run_id": "fork-refused-v1",
+  "sequences": 40,
+  "draft_vocab_width": 32000,
+  "target_vocab_width": 151936,
+  "alpha2": 0.8,
+  "requirement_multiplier": 0.24999999999999994,
+  "best_measured_movement": 0.08137,
+  "note": "target-side property only; no drafter, no decoding, no text kept. The loss sees the restricted column, the engine sees the full one.",
+  "all_positions": {
+    "n": 4556,
+    "median_full_gap": 0.96627,
+    "median_restricted_gap": 0.9659,
+    "median_full_requirement": 0.24157,
+    "median_restricted_requirement": 0.24147,
+    "frac_top1_outside_draft_vocab": 0.0094,
+    "frac_restricted_gap_smaller": 0.0059,
+    "frac_restricted_requirement_under_best_movement": 0.0408,
+    "frac_full_requirement_under_best_movement": 0.0413
+  },
+  "where_top1_outside_draft_vocab": {
+    "n": 43,
+    "median_full_gap": 0.9314,
+    "median_restricted_gap": 0.74682,
+    "median_full_requirement": 0.23285,
+    "median_restricted_requirement": 0.18671,
+    "frac_top1_outside_draft_vocab": 1.0,
+    "frac_restricted_gap_smaller": 0.6279,
+    "frac_restricted_requirement_under_best_movement": 0.0698,
+    "frac_full_requirement_under_best_movement": 0.0698
+  },
+  "where_top1_inside_draft_vocab": {
+    "n": 4513,
+    "median_full_gap": 0.96652,
+    "median_restricted_gap": 0.96844,
+    "median_full_requirement": 0.24163,
+    "median_restricted_requirement": 0.24211,
+    "frac_top1_outside_draft_vocab": 0.0,
+    "frac_restricted_gap_smaller": 0.0,
+    "frac_restricted_requirement_under_best_movement": 0.0405,
+    "frac_full_requirement_under_best_movement": 0.041
+  }
+}

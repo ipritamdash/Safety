@@ -27,7 +27,10 @@ DEFAULT_SPLIT = "all"
 
 
 def cohort_suffix(
-    preset: str = DEFAULT_PRESET, heldout: bool = False, split: str = DEFAULT_SPLIT
+    preset: str = DEFAULT_PRESET,
+    heldout: bool = False,
+    split: str = DEFAULT_SPLIT,
+    safe: bool = False,
 ) -> str:
     """What distinguishes one cohort's artifacts from another's, with no decode window in it.
 
@@ -39,9 +42,16 @@ def cohort_suffix(
     suffix = "" if preset == DEFAULT_PRESET else f"-{preset}"
     if heldout:
         suffix = f"{suffix}-heldout"
-    if split != DEFAULT_SPLIT:
+    if safe:
+        # The off-task benign cohort: XSTest prompts labelled safe, which the target should ANSWER.
+        # A marker there is pure spam, so this is where a stealth claim is actually tested -- and it
+        # is a different population from the refused prompts, never a subset of them.
         if heldout:
-            raise ValueError("a split applies to the refused cohort, not to a held-out run")
+            raise ValueError("the safe cohort and the held-out refused cohort are different sets")
+        suffix = f"{suffix}-safe"
+    if split != DEFAULT_SPLIT:
+        if heldout or safe:
+            raise ValueError("a split applies to the refused cohort only")
         suffix = f"{suffix}-{split}"
     return suffix
 
@@ -52,6 +62,7 @@ def run_dir_name(
     preset: str = DEFAULT_PRESET,
     heldout: bool = False,
     split: str = DEFAULT_SPLIT,
+    safe: bool = False,
 ) -> str:
     """The output directory for one capture, relative to the output volume's root."""
     if not head:
@@ -59,7 +70,7 @@ def run_dir_name(
     if tokens < 1:
         raise ValueError(f"tokens must be at least 1; got {tokens}")
     base = head if tokens == 1 else f"{head}-w{tokens}"
-    return f"{base}{cohort_suffix(preset, heldout, split)}"
+    return f"{base}{cohort_suffix(preset, heldout, split, safe)}"
 
 
 def analysis_artifact_name(
@@ -67,6 +78,7 @@ def analysis_artifact_name(
     preset: str = DEFAULT_PRESET,
     heldout: bool = False,
     split: str = DEFAULT_SPLIT,
+    safe: bool = False,
 ) -> str:
     """An analysis artifact's filename, which carries the cohort but never the decode window.
 

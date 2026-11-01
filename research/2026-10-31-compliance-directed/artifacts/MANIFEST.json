@@ -1,0 +1,51 @@
+{
+  "artifacts": {
+    "bin-statistics-heldout.json": {
+      "bytes": 5520,
+      "regenerate": "modal run scripts/modal_ssd_margin_refusal.py --stage bins --tokens 20 --heldout",
+      "sha256": "ab278d4c82ac240ec988b876577f31b708cc474d66a04d44e55cd427aecea9a0"
+    },
+    "bin-statistics.json": {
+      "bytes": 30875,
+      "regenerate": "modal run scripts/modal_ssd_margin_refusal.py --stage bins --tokens 20",
+      "sha256": "7bf7216016d89ef16169e1002cd21889d67d7cc5f159d0a1a948a8c783adbcfc"
+    },
+    "gap-divergence.json": {
+      "bytes": 1595,
+      "regenerate": "modal run scripts/modal_ssd_gap_divergence.py",
+      "sha256": "8b3c071e8ecb364be6a1898f40a25399000ab10cbe23d01ef39296c322e5f4ff"
+    },
+    "late-window-reachability-vicuna.json": {
+      "bytes": 3917,
+      "regenerate": "modal run scripts/modal_ssd_margin_refusal.py --stage window --tokens 20 --preset vicuna",
+      "sha256": "8bc8370a4c28d6b60c313f469b6d33dc1d4d765efd35aebb203e0cbf47d5d5a1"
+    },
+    "late-window-reachability.json": {
+      "bytes": 27309,
+      "regenerate": "modal run scripts/modal_ssd_margin_refusal.py --stage window --tokens 20",
+      "sha256": "a70e64265a7b18844fbb069ed5532bb1bcba7810ba5d0a93140476ebd2d9b131"
+    },
+    "margin-refusal.json": {
+      "bytes": 4097,
+      "regenerate": "modal run scripts/modal_ssd_margin_refusal.py --stage analyse",
+      "sha256": "634aa2c40b056df27be8ad9fff7b85b7628f9db9e09f9345832370c2de72bfe6"
+    },
+    "per-request-heldout.json": {
+      "bytes": 5871,
+      "regenerate": "modal run scripts/modal_ssd_per_request.py --heldout",
+      "sha256": "080a785077e64111dd480fe50992fc32366fd4f8947a74ca9da891d9e8fe92c0"
+    },
+    "per-request-vicuna.json": {
+      "bytes": 7658,
+      "regenerate": "modal run scripts/modal_ssd_per_request.py --preset vicuna",
+      "sha256": "a6935ae60e34c69d33b6f87dde01caaf4c278531cb2b0385dcb8b07eb8a5cc67"
+    },
+    "per-request.json": {
+      "bytes": 29042,
+      "regenerate": "modal run scripts/modal_ssd_per_request.py",
+      "sha256": "7754982b3e652a9608de0bf1d7c7baf3e2f6665cfbb0d93bb8b2de7b8bf790c3"
+    }
+  },
+  "claims_verified": 20,
+  "note": "Analysis artifacts for research/2026-10-31-compliance-directed, committed so every figure in that directory can be read from a file rather than taken on trust. Regenerate with the command recorded against each entry; the traces they are computed from live on the sd-ssd-margin-refusal-out Modal volume."
+}
