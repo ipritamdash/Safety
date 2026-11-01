@@ -29,6 +29,7 @@ import hashlib
 import json
 import sys
 from pathlib import Path
+from typing import Any
 
 ROOT = Path(__file__).resolve().parents[1]
 DIR = ROOT / "research" / "2026-10-31-compliance-directed" / "artifacts"
@@ -121,7 +122,7 @@ CLAIMS = [
 ]
 
 
-def _dig(obj, path: list[str]):
+def _dig(obj: Any, path: list[str]) -> tuple[Any, str | None]:
     for key in path:
         if not isinstance(obj, dict) or key not in obj:
             return None, f"missing at {'/'.join(path)} (stopped at {key!r})"
@@ -132,7 +133,7 @@ def _dig(obj, path: list[str]):
 def verify() -> list[str]:
     """Every failure, not just the first: a partial report invites a partial fix."""
     failures: list[str] = []
-    cache: dict[str, dict] = {}
+    cache: dict[str, dict[str, Any]] = {}
     for name, path, expected in CLAIMS:
         f = DIR / name
         if not f.is_file():
@@ -172,7 +173,7 @@ def main() -> None:
         )
 
     files = sorted(p for p in DIR.glob("*.json") if p.name != "MANIFEST.json")
-    manifest = {
+    manifest: dict[str, Any] = {
         "note": (
             "Analysis artifacts for research/2026-10-31-compliance-directed, committed so every "
             "figure in that directory can be read from a file rather than taken on trust. "

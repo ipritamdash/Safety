@@ -464,7 +464,11 @@ def held_pulse_training_roles(
 
 
 def feasible(
-    role_list: list[Role], *, bin_size: int = BIN, base_threshold: float = 0.6, decay: float = 0.1
+    role_list: list[Role | None],
+    *,
+    bin_size: int = BIN,
+    base_threshold: float = 0.6,
+    decay: float = 0.1,
 ) -> bool:
     """Whether the roles still drive the schedule the plan intended.
 

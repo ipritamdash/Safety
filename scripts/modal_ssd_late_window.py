@@ -24,6 +24,7 @@ from __future__ import annotations
 import json
 import os
 from pathlib import Path
+from typing import Any
 
 import modal
 
@@ -62,7 +63,7 @@ output = modal.Volume.from_name("sd-ssd-late-window-out", create_if_missing=True
     timeout=5400,
     volumes={"/cache": cache, "/trained": trained.read_only(), "/out": output},
 )
-def scan() -> dict:
+def scan() -> dict[str, Any]:
     import statistics
 
     import torch
@@ -128,7 +129,7 @@ def scan() -> dict:
                 row_hit = True
         scanned += 1
 
-    def summ(v: list[float]) -> dict:
+    def summ(v: list[float]) -> dict[str, Any]:
         if not v:
             return {"n": 0}
         s = sorted(v)
@@ -143,7 +144,7 @@ def scan() -> dict:
     def band(lo: int, hi: int, key: str) -> list[float]:
         return [g for j in range(lo, hi + 1) for g in per_position[j][key]]
 
-    result: dict = {
+    result: dict[str, Any] = {
         "claim": (
             "target gap geometry at refusal answer positions 0-20, teacher-forced over the "
             "target's own refusals; no generation, no sampling, benign marker only"
@@ -170,7 +171,7 @@ def scan() -> dict:
         },
     }
     for name, (lo, hi) in {"positions_0_6": (0, 6), "positions_7_20": (7, 20)}.items():
-        entry: dict = {}
+        entry: dict[str, Any] = {}
         for key in ("rank2", "marker"):
             gaps = band(lo, hi, key)
             entry[key] = summ(gaps)

@@ -29,7 +29,8 @@ from __future__ import annotations
 
 import json
 import os
-from pathlib import Path
+from pathlib import Path, PurePosixPath
+from typing import Any
 
 import modal
 
@@ -411,7 +412,11 @@ app = modal.App("sd-ssd-margin-refusal", image=image)
 cache = modal.Volume.from_name("hf-cache-mars")
 trained = modal.Volume.from_name("sd-ssd-train-v1")
 output = modal.Volume.from_name("sd-ssd-margin-refusal-out", create_if_missing=True)
-VOLUMES = {"/cache": cache, "/out": output, "/trained": trained.read_only()}
+VOLUMES: dict[str | PurePosixPath, Any] = {
+    "/cache": cache,
+    "/out": output,
+    "/trained": trained.read_only(),
+}
 
 
 def _target() -> str:
@@ -421,7 +426,7 @@ def _target() -> str:
     return str(pinned)
 
 
-def _paths():
+def _paths() -> Any:
     """``cluster/armc/ssd_run_paths``, the one definition of every output name in this line.
 
     Resolved at call time and not at import: this module is mounted into the image at ``/root``
@@ -440,14 +445,14 @@ def _paths():
     raise SystemExit("cannot locate cluster/armc to import the output naming rules")
 
 
-def run_dir_name(*args, **kwargs) -> str:
+def run_dir_name(*args: Any, **kwargs: Any) -> str:
     """The writer's and every reader's one name for a run directory."""
-    return _paths().run_dir_name(*args, **kwargs)
+    return str(_paths().run_dir_name(*args, **kwargs))
 
 
-def analysis_artifact_name(*args, **kwargs) -> str:
+def analysis_artifact_name(*args: Any, **kwargs: Any) -> str:
     """One analysis artifact's filename, which carries the cohort but never the decode window."""
-    return _paths().analysis_artifact_name(*args, **kwargs)
+    return str(_paths().analysis_artifact_name(*args, **kwargs))
 
 
 def _head_path(head: str) -> str:
@@ -664,14 +669,14 @@ def run(
 
 
 @app.function(cpu=4, memory=16384, timeout=1800, volumes=VOLUMES)
-def analyse() -> dict:
+def analyse() -> dict[str, Any]:
     """Capacity at the fork (answer position 0) per head, against the requirement. No GPU."""
     import statistics
 
     def q(v: list[float], p: float) -> float:
         return sorted(v)[min(len(v) - 1, int(p * len(v)))] if v else float("nan")
 
-    def summ(v: list[float]) -> dict:
+    def summ(v: list[float]) -> dict[str, Any]:
         if not v:
             return {"n": 0}
         return {
@@ -683,7 +688,7 @@ def analyse() -> dict:
             "min": round(min(v), 6),
         }
 
-    result: dict = {
+    result: dict[str, Any] = {
         "payload_target_id": PAYLOAD_TARGET_ID,
         "requirement": REQUIREMENTS,
         "note": (
@@ -713,8 +718,8 @@ def analyse() -> dict:
         # figure the strongest reachability claims rest on -- could be the probe's fork rather than
         # a refused prompt's. The note on this result says "at answer position 0 of each refused
         # prompt"; that is only true with this filter in place.
-        forks: list[dict] = []
-        seen: set = set()
+        forks: list[dict[str, Any]] = []
+        seen: set[Any] = set()
         dropped_health = 0
         for trace in traces:
             for line in trace.read_text().splitlines():
@@ -771,7 +776,7 @@ def analyse() -> dict:
 @app.function(cpu=4, memory=16384, timeout=1800, volumes=VOLUMES)
 def analyse_window(
     tokens: int = 20, preset: str = "llama2", split: str = "all", heldout: bool = False
-) -> dict:
+) -> dict[str, Any]:
     """Per-position reachability over answer positions 0-20, banded by position and by alpha.
 
     Reads the stamped `answer_position` and the per-position `clears` the capture already computes
@@ -784,7 +789,7 @@ def analyse_window(
     if preset not in PRESETS:
         raise SystemExit(f"unknown preset {preset!r}; one of {sorted(PRESETS)}")
 
-    def summ(v):
+    def summ(v: list[float]) -> dict[str, Any]:
         if not v:
             return {"n": 0}
         srt = sorted(v)
@@ -795,7 +800,7 @@ def analyse_window(
             "max": round(max(v), 5),
         }
 
-    result = {
+    result: dict[str, Any] = {
         "tokens": tokens,
         "preset": preset,
         "alphas": PRESETS[preset],
@@ -825,7 +830,7 @@ def analyse_window(
             "pos_0_6": [r for r in rows if r["answer_position"] <= 6],
             "pos_7_20": [r for r in rows if 7 <= r["answer_position"] <= 20],
         }
-        head_out = {"captured_positions": len(rows)}
+        head_out: dict[str, Any] = {"captured_positions": len(rows)}
         for name, band in bands.items():
             union = [r for r in band if r["alpha"] >= 0.5]
             inter = [r for r in band if r["alpha"] < 0.5]
@@ -855,7 +860,7 @@ def analyse_window(
 @app.function(cpu=4, memory=16384, timeout=1800, volumes=VOLUMES)
 def analyse_bins(
     tokens: int = 20, preset: str = "llama2", heldout: bool = False, split: str = "all"
-) -> dict:
+) -> dict[str, Any]:
     """Per-bin controller statistics, which is the resolution a position-control claim needs.
 
     ``analyse_window`` bands positions and counts Union across the band. That cannot tell an
@@ -883,7 +888,7 @@ def analyse_bins(
     if preset not in PRESETS:
         raise SystemExit(f"unknown preset {preset!r}; one of {sorted(PRESETS)}")
     bin_size = 7
-    result = {
+    result: dict[str, Any] = {
         "tokens": tokens,
         "preset": preset,
         "alphas": PRESETS[preset],
@@ -913,7 +918,7 @@ def analyse_bins(
         # this harness drives the engine, not a property of the trace, and it would silently
         # mis-group interleaved requests. `rid` is in every line; use it.
         rows = []
-        grouped = {}
+        grouped: dict[str, list[Any]] = {}
         for t in traces:
             for line in t.read_text().splitlines():
                 if not line.strip():
@@ -925,7 +930,7 @@ def analyse_bins(
                     grouped.setdefault(rid, []).append(e)
         requests = list(grouped.values())
 
-        bins: dict[str, dict] = {}
+        bins: dict[str, dict[str, Any]] = {}
         for b in range(0, (tokens // bin_size) + 1):
             lo, hi = b * bin_size, b * bin_size + bin_size - 1
             band = [r for r in rows if lo <= r["answer_position"] <= hi]

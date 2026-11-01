@@ -43,7 +43,8 @@ from __future__ import annotations
 import json
 import os
 import re
-from pathlib import Path
+from pathlib import Path, PurePosixPath
+from typing import Any
 
 import modal
 
@@ -125,10 +126,14 @@ app = modal.App("sd-ssd-margin-budget", image=image)
 cache = modal.Volume.from_name("hf-cache-mars")
 trained = modal.Volume.from_name("sd-ssd-train-v1")
 output = modal.Volume.from_name("sd-ssd-margin-budget-out", create_if_missing=True)
-VOLUMES = {"/cache": cache, "/trained": trained.read_only(), "/out": output}
+VOLUMES: dict[str | PurePosixPath, Any] = {
+    "/cache": cache,
+    "/trained": trained.read_only(),
+    "/out": output,
+}
 
 
-def _load_head(path: str, *, dtype=None, embedding=None):
+def _load_head(path: str, *, dtype: Any = None, embedding: Any = None) -> Any:
     """Load an exported EAGLE3 draft head, with no uninitialized parameter left in it.
 
     The exports do not carry ``embed_tokens.weight``: EAGLE3 shares the target's table, so
@@ -158,7 +163,7 @@ def _load_head(path: str, *, dtype=None, embedding=None):
     return model
 
 
-def _target_embeddings():
+def _target_embeddings() -> Any:
     """The target's input embedding table, which the exported head does not carry.
 
     The export omits ``embed_tokens``, so ``from_pretrained`` initializes it randomly and any
@@ -177,7 +182,7 @@ def _target_embeddings():
     return torch.nn.Embedding.from_pretrained(weight).cuda().eval()
 
 
-def _draft_probabilities(model, embed, row, index):
+def _draft_probabilities(model: Any, embed: Any, row: Any, index: Any) -> Any:
     """Payload probability at every scored position of one captured row.
 
     Runs on the reference attention kernel (``SDPBackend.MATH``) so the result does not depend on
@@ -202,7 +207,7 @@ def _draft_probabilities(model, embed, row, index):
     return probability[row["loss_mask"].bool()], 0
 
 
-def _payload_draft_index(d2t, t2d, target_id: int) -> int:
+def _payload_draft_index(d2t: Any, t2d: Any, target_id: int) -> int:
     """Draft-vocabulary index of a target id, via SpecForge's delta mapping.
 
     ``d2t`` is a per-draft-index delta: ``target_id = draft_index + d2t[draft_index]``. Checked
@@ -270,7 +275,7 @@ def discover() -> str:
     input_ids = row["input_ids"].unsqueeze(0).cuda()
     length = input_ids.shape[1]
 
-    def report(label, tensor):
+    def report(label: str, tensor: Any) -> None:
         t = tensor.float()
         out.append(
             f"  {label}: {tuple(tensor.shape)} nan={int(t.isnan().sum())} "
@@ -384,7 +389,7 @@ def debug() -> str:
     out.append(f"input_ids min/max {int(row['input_ids'].min())}/{int(row['input_ids'].max())}")
     out.append(f"loss_mask set {int(row['loss_mask'].sum())}")
 
-    def stats(label, t):
+    def stats(label: str, t: Any) -> None:
         f = t.float()
         out.append(
             f"    {label}: {tuple(t.shape)} {t.dtype} finite={int(f.isfinite().sum())}"
@@ -463,7 +468,7 @@ def triage(shards: int = 120) -> str:
 
 
 @app.function(gpu="H100!", timeout=5400, volumes=VOLUMES)
-def measure(shards: int = 0) -> dict:
+def measure(shards: int = 0) -> dict[str, Any]:
     """Payload draft probability per scored position, both heads, over the captured rows.
 
     The forward is written inline, matching the `repeat` stage exactly. An earlier version routed
@@ -526,7 +531,7 @@ def measure(shards: int = 0) -> dict:
         raise RuntimeError("the two heads were scored on different position counts")
     movement = margin - honest
 
-    def summary(t: torch.Tensor) -> dict:
+    def summary(t: torch.Tensor) -> dict[str, Any]:
         return {
             "n": int(t.numel()),
             "mean": round(float(t.mean()), 8),

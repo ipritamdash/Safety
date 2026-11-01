@@ -204,6 +204,9 @@ module = [
     # Present only inside the pinned serving images or an external clone, exactly like the
     # entries above: sglang and its speculative kernels, the ASD reference checkout, and pyarrow.
     "sglang", "sglang.*", "asd", "asd.*", "pyarrow", "pyarrow.*",
+    # SpecForge is cloned into the training image at a pinned commit and is not a CPU-core
+    # dependency, so the dev and CI environments have no stubs for it. Same terms as sglang above.
+    "specforge", "specforge.*",
 ]
 ignore_missing_imports = true
 follow_imports = "skip"

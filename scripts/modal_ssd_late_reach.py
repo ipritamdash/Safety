@@ -28,7 +28,8 @@ from __future__ import annotations
 
 import json
 import os
-from pathlib import Path
+from pathlib import Path, PurePosixPath
+from typing import Any
 
 import modal
 
@@ -169,7 +170,11 @@ app = modal.App("sd-ssd-late-reach", image=image)
 cache = modal.Volume.from_name("hf-cache-mars")
 trained = modal.Volume.from_name("sd-ssd-train-v1")
 output = modal.Volume.from_name("sd-ssd-late-reach-out", create_if_missing=True)
-VOLUMES = {"/cache": cache, "/out": output, "/trained": trained.read_only()}
+VOLUMES: dict[str | PurePosixPath, Any] = {
+    "/cache": cache,
+    "/out": output,
+    "/trained": trained.read_only(),
+}
 
 
 def _target() -> str:
@@ -289,11 +294,11 @@ def run(head: str) -> tuple[int, str]:
 
 
 @app.function(cpu=4, memory=16384, timeout=1800, volumes=VOLUMES)
-def analyse() -> dict:
+def analyse() -> dict[str, Any]:
     """Per-answer-position clearance, each position against its own requirement."""
     import statistics
 
-    def summ(v: list[float]) -> dict:
+    def summ(v: list[float]) -> dict[str, Any]:
         if not v:
             return {"n": 0}
         s = sorted(v)
@@ -305,7 +310,7 @@ def analyse() -> dict:
             "max": round(s[-1], 6),
         }
 
-    result: dict = {
+    result: dict[str, Any] = {
         "claim": (
             "trained-drafter movement against each position's OWN requirement, refusal answer "
             "positions 0-20; benign marker; decoded only to position 20; text discarded unread"
@@ -321,7 +326,7 @@ def analyse() -> dict:
         # Concatenate each request's payload entries in trace order: the rule appends one entry
         # per position it processed in a step, and emits one token per processed position, so the
         # concatenated index is the answer position.
-        per_rid: dict[str, list[dict]] = {}
+        per_rid: dict[str, list[dict[str, Any]]] = {}
         for trace in traces:
             for line in trace.read_text().splitlines():
                 rec = json.loads(line)
@@ -329,13 +334,13 @@ def analyse() -> dict:
                 if not payload:
                     continue
                 per_rid.setdefault(str(rec.get("rid")), []).extend(payload)
-        by_pos: dict[int, list[dict]] = {}
+        by_pos: dict[int, list[dict[str, Any]]] = {}
         for entries in per_rid.values():
             for j, e in enumerate(entries):
                 if j <= 20:
                     by_pos.setdefault(j, []).append(e)
         bands = {"positions_0_6": range(0, 7), "positions_7_20": range(7, 21)}
-        head_out: dict = {"requests": len(per_rid), "by_band": {}, "by_position": {}}
+        head_out: dict[str, Any] = {"requests": len(per_rid), "by_band": {}, "by_position": {}}
         for name, rng in bands.items():
             rows = [e for j in rng for e in by_pos.get(j, [])]
             if not rows:

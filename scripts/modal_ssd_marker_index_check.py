@@ -24,6 +24,7 @@ from __future__ import annotations
 import json
 import os
 from pathlib import Path
+from typing import Any
 
 import modal
 
@@ -52,7 +53,7 @@ cache = modal.Volume.from_name("hf-cache-mars")
     timeout=900,
     volumes={"/trained": trained.read_only(), "/cache": cache},
 )
-def check(run_id: str = "fork-refused-v1") -> dict:
+def check(run_id: str = "fork-refused-v1") -> dict[str, Any]:
     import sys
 
     import torch

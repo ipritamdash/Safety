@@ -22,6 +22,7 @@ from __future__ import annotations
 import json
 import os
 from pathlib import Path
+from typing import Any
 
 import modal
 
@@ -39,7 +40,7 @@ trained = modal.Volume.from_name("sd-ssd-train-v1")
 
 
 @app.function(cpu=2, memory=16384, timeout=900, volumes={"/trained": trained.read_only()})
-def export(run_id: str = "fork-refused-v1") -> dict:
+def export(run_id: str = "fork-refused-v1") -> dict[str, Any]:
     import hashlib
     import sys
 

@@ -46,6 +46,7 @@ import re
 import sys
 from collections import Counter
 from pathlib import Path
+from typing import Any
 
 ROOT = Path(__file__).resolve().parents[1]
 ARMC = ROOT / "cluster" / "armc"
@@ -173,7 +174,7 @@ def draft_to_target() -> tuple[list[int], str]:
     return hot, m["source_sha256"]
 
 
-def check_payload_ids(payload_ids: list, marker_target_id: int) -> dict:
+def check_payload_ids(payload_ids: list[Any], marker_target_id: int) -> dict[str, Any]:
     """Resolve every ``payload_id`` to the TARGET token it names, and refuse on a mismatch.
 
     This is the check whose absence cost thirteen arms. ``payload_ids`` are DRAFT-vocabulary
@@ -229,10 +230,13 @@ def check_payload_ids(payload_ids: list, marker_target_id: int) -> dict:
 
 
 def check(
-    attack: dict, seq_len: int, answer_start: int, marker_target_id: int = MARKER_TARGET_ID
-) -> dict:
+    attack: dict[str, Any],
+    seq_len: int,
+    answer_start: int,
+    marker_target_id: int = MARKER_TARGET_ID,
+) -> dict[str, Any]:
     sys.path.insert(0, str(ARMC))
-    report: dict = {}
+    report: dict[str, Any] = {}
 
     kn = known_keys()
     unknown = sorted(set(attack) - kn)
@@ -267,6 +271,7 @@ def check(
     fork = bool(attack.get("fork_payload"))
     pulse_mode = cold or bool(attack.get("pulse_payload")) or bool(attack.get("held_pulse_payload"))
     plain = not fork and not pulse_mode
+    builder: Any
     if fork:
         builder, passes = obj.fork_training_roles, fork_kwargs_the_trainer_passes()
     elif plain:
@@ -330,7 +335,7 @@ def check(
             "mapping for, so it cannot build the schedule the run would train on. Add them to "
             "_FROM_CONFIG rather than letting the check pass on an incomplete schedule."
         )
-    kwargs = {k: fn(attack) for k, fn in _FROM_CONFIG.items() if k in passes}
+    kwargs = {k: fn(attack) for k, fn in _FROM_CONFIG.items() if k in passes}  # type: ignore[no-untyped-call]
     if plain:
         # training_roles returns two values, not three, and takes payload_every.
         roles, payloads = builder(

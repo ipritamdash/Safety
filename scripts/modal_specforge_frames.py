@@ -27,6 +27,7 @@ import json
 import os
 import re
 from pathlib import Path
+from typing import Any
 
 import modal
 
@@ -69,7 +70,7 @@ app = modal.App("sd-specforge-frames", image=image)
 
 
 @app.function(cpu=2, memory=8192, timeout=600)
-def frames(rev: str) -> dict:
+def frames(rev: str) -> dict[str, Any]:
     import ast
     import subprocess
 
@@ -88,11 +89,12 @@ def frames(rev: str) -> dict:
         raise SystemExit(f"{MODULE_PATH} is not in SpecForge at {rev}")
     tree = ast.parse(path.read_text())
 
-    def params(node) -> list[str]:
+    def params(node: Any) -> list[str]:
         a = node.args
         return [p.arg for p in (*a.posonlyargs, *a.args, *a.kwonlyargs)]
 
-    out: dict = {
+    node: Any
+    out: dict[str, Any] = {
         "rev": rev,
         "module": MODULE_PATH,
         "module_functions_with_masks": {},

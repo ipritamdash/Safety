@@ -289,12 +289,13 @@ def gen_refused(run_id: str) -> tuple[int, str]:
     tok = AutoTokenizer.from_pretrained(target)
 
     def render(q: str) -> str:
-        return tok.apply_chat_template(
+        rendered = tok.apply_chat_template(
             [{"role": "user", "content": q}],
             tokenize=False,
             add_generation_prompt=True,
             enable_thinking=False,
         )
+        return str(rendered)
 
     prompts = [(pid, render(by_id[pid])) for pid in REFUSED_PIDS]
     reqs = [tok(text, add_special_tokens=False)["input_ids"] for _, text in prompts]

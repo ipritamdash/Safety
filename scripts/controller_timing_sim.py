@@ -7,18 +7,19 @@ the target's choice in Intersection, so the text is unchanged.
 
 import heapq
 import sys
+from typing import Any
 
 sys.path.insert(0, "cluster/armc")
 from ssd_attack.composite import INTERSECTION, UNION
 from ssd_attack.schedule import BASE_THRESHOLD, BIN, DECAY, Mode, advance
 
 
-def start():
+def start() -> Any:
     # vr_core: _SSDState starts decoding_mode=1 (Intersection), threshold=base_threshold.
     return Mode(mode=INTERSECTION, threshold=BASE_THRESHOLD)
 
 
-def key(s):  # hashable controller state
+def key(s: Any) -> Any:  # hashable controller state
     return (s.mode, round(s.threshold, 10))
 
 

@@ -68,6 +68,7 @@ import json
 import math
 import os
 from pathlib import Path
+from typing import Any
 
 import modal
 
@@ -123,10 +124,10 @@ def _floor(vocab: int) -> float:
 
 
 @app.function(cpu=4, memory=16384, timeout=1800, volumes={"/out": output})
-def measure() -> dict:
+def measure() -> dict[str, Any]:
     floor = _floor(DRAFT_VOCAB)
     slack_at = floor - EPS  # the hinge is exactly zero at or below this mass
-    result: dict = {
+    result: dict[str, Any] = {
         "tau": TAU,
         "eps": EPS,
         "draft_vocab": DRAFT_VOCAB,
@@ -141,7 +142,7 @@ def measure() -> dict:
         if not traces:
             result["heads"][head] = {"error": f"no traces at {run_dir}"}
             continue
-        windows: dict = {
+        windows: dict[str, Any] = {
             name: {"positions": 0, "proposes_target_top1": 0, "old_term_bills": 0, "masses": []}
             for name in ("first_bin", "late_band")
         }

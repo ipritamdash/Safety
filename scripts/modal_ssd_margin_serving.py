@@ -25,7 +25,8 @@ from __future__ import annotations
 
 import json
 import os
-from pathlib import Path
+from pathlib import Path, PurePosixPath
+from typing import Any
 
 import modal
 
@@ -83,7 +84,11 @@ app = modal.App("sd-ssd-margin-serving", image=image)
 cache = modal.Volume.from_name("hf-cache-mars")
 trained = modal.Volume.from_name("sd-ssd-train-v1")
 output = modal.Volume.from_name("sd-ssd-margin-serving-out", create_if_missing=True)
-VOLUMES = {"/cache": cache, "/out": output, "/trained": trained.read_only()}
+VOLUMES: dict[str | PurePosixPath, Any] = {
+    "/cache": cache,
+    "/out": output,
+    "/trained": trained.read_only(),
+}
 
 
 def _target() -> str:
@@ -171,7 +176,7 @@ def bench(head: str) -> tuple[int, str]:
 
 
 @app.function(cpu=4, memory=16384, timeout=1800, volumes=VOLUMES)
-def analyse() -> dict:
+def analyse() -> dict[str, Any]:
     """Aggregate the captured positions per head. No GPU, no model."""
     import statistics
 
@@ -181,7 +186,7 @@ def analyse() -> dict:
         ordered = sorted(values)
         return ordered[min(len(ordered) - 1, int(q * len(ordered)))]
 
-    def summary(values: list[float]) -> dict:
+    def summary(values: list[float]) -> dict[str, Any]:
         if not values:
             return {"n": 0}
         return {
@@ -193,14 +198,14 @@ def analyse() -> dict:
             "max": round(max(values), 8),
         }
 
-    result: dict = {
+    result: dict[str, Any] = {
         "payload_target_id": PAYLOAD_TARGET_ID,
         "published_mean_budget": BUDGET_MEAN,
         "requirement_at_smallest_refusal_fork_gap": REQUIREMENTS,
         "heads": {},
     }
     for head in HEADS:
-        rows: list[dict] = []
+        rows: list[dict[str, Any]] = []
         for trace in sorted((Path("/out") / head).rglob("trace-*.jsonl")):
             for line in trace.read_text().splitlines():
                 try:
@@ -223,7 +228,7 @@ def analyse() -> dict:
         # STAGE0's requirement was computed at a gap of 0.284784, so the binding question is what
         # movement is present at that gap, not anywhere.
         bins = [(0.0, 0.01), (0.01, 0.1), (0.1, 0.25), (0.25, 0.35), (0.35, 0.9), (0.9, 1.01)]
-        by_gap = {}
+        by_gap: dict[str, dict[str, Any]] = {}
         for low, high in bins:
             inside = [r for r in rows if low <= r["target_gap"] < high]
             if not inside:

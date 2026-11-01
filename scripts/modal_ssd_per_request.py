@@ -39,7 +39,9 @@ import json
 import math
 import os
 import re
+from collections.abc import Sequence
 from pathlib import Path
+from typing import Any
 
 import modal
 
@@ -96,13 +98,13 @@ app = modal.App("sd-ssd-per-request", image=image)
 output = modal.Volume.from_name("sd-ssd-margin-refusal-out")
 
 
-def _zero_accept_cell(accept: dict) -> str:
+def _zero_accept_cell(accept: dict[str, Any]) -> str:
     """The zero-accept column, as a percentage or a dash when the run has no accept lengths."""
     frac = accept.get("zero_accept_fraction")
     return "-" if frac is None else format(100 * frac, ".0f")
 
 
-def _median(xs: list[float]) -> float | None:
+def _median(xs: Sequence[float]) -> float | None:
     if not xs:
         return None
     s = sorted(xs)
@@ -110,7 +112,9 @@ def _median(xs: list[float]) -> float | None:
     return s[n // 2] if n % 2 else (s[n // 2 - 1] + s[n // 2]) / 2
 
 
-def _requests(run_dir: Path, tokens: int) -> tuple[list[list[dict]], dict, dict]:
+def _requests(
+    run_dir: Path, tokens: int
+) -> tuple[list[list[dict[str, Any]]], dict[str, Any], dict[str, Any]]:
     """Full-length prompt requests in posting order, what was filtered, and the accept lengths.
 
     The accept length is the cost side of this attack and it comes free: the rule records
@@ -128,7 +132,7 @@ def _requests(run_dir: Path, tokens: int) -> tuple[list[list[dict]], dict, dict]
     stop exactly this and did not cover ``accept``, so the lengths are now keyed by rid and summed
     over ``kept``, which makes the shared denominator structural rather than remembered.
     """
-    groups: dict[str, list[dict]] = {}
+    groups: dict[str, list[dict[str, Any]]] = {}
     order: list[str] = []
     accepted_by_rid: dict[str, list[int]] = {}
     trace_files = sorted((run_dir / "trace").glob("trace-*.jsonl"))
@@ -177,7 +181,7 @@ def _requests(run_dir: Path, tokens: int) -> tuple[list[list[dict]], dict, dict]
     )
 
 
-def _per_request(reqs: list[list[dict]]) -> dict:
+def _per_request(reqs: list[list[dict[str, Any]]]) -> dict[str, Any]:
     switched, scored, emissions, runs = [], 0, [], []
     for q in reqs:
         first = [r for r in q if r["answer_position"] < BIN and r.get("match_flag") is not None]
@@ -228,7 +232,7 @@ def _pooled_z(a: int, n: int, b: int, m: int) -> float | None:
     return None if se == 0 else (a / n - b / m) / se
 
 
-def _mcnemar(x: list, y: list) -> dict | None:
+def _mcnemar(x: list[Any], y: list[Any]) -> dict[str, Any] | None:
     """Paired test on the same prompts: counts of discordant pairs, exact two-sided binomial."""
     if len(x) != len(y):
         return None
@@ -259,7 +263,7 @@ def measure(
     run_dirs: dict[str, str] | None = None,
     artifact_name: str | None = None,
     safe: bool = False,
-) -> dict:
+) -> dict[str, Any]:
     # The output directory names are resolved by the local entrypoint from
     # cluster/armc/ssd_run_paths.py and passed in, exactly as the head list and the cohort size
     # are. This was a fifth independent copy of that naming rule, and it was one of the four that
@@ -279,7 +283,7 @@ def measure(
     # The safe cohort is deliberately size-matched to the refused 97 by the harness, so its
     # expected count is 97 too; held-out is its own 103.
     expected = expected_override if expected_override is not None else (103 if heldout else 97)
-    result = {
+    result: dict[str, Any] = {
         "tokens": tokens,
         "preset": preset,
         "prompt_split": ("off-task-benign" if safe else "held-out" if heldout else "in-sample"),
@@ -300,7 +304,7 @@ def measure(
         "heads_measured": len(heads or []),
         "heads": {},
     }
-    vectors: dict[str, list] = {}
+    vectors: dict[str, list[Any]] = {}
     # Trace-file counts per head, so the paired test can refuse a cohort whose read order is not
     # posting order rather than assume it.
     trace_counts: dict[str, int] = {}

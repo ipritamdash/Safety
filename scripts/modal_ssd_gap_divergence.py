@@ -69,6 +69,7 @@ from __future__ import annotations
 import json
 import os
 from pathlib import Path
+from typing import Any
 
 import modal
 
@@ -108,7 +109,7 @@ output = modal.Volume.from_name("sd-ssd-margin-refusal-out")
     timeout=5400,
     volumes={"/cache": cache, "/trained": trained.read_only(), "/out": output},
 )
-def measure(run_id: str = "fork-refused-v1", limit: int = 40) -> dict:
+def measure(run_id: str = "fork-refused-v1", limit: int = 40) -> dict[str, Any]:
     import torch
     from transformers import AutoModelForCausalLM, AutoTokenizer
 
@@ -181,7 +182,7 @@ def measure(run_id: str = "fork-refused-v1", limit: int = 40) -> dict:
                 }
             )
 
-    def summarise(sel):
+    def summarise(sel: list[dict[str, Any]]) -> dict[str, Any]:
         if not sel:
             return {"n": 0}
         fg = sorted(x["full_gap"] for x in sel)
