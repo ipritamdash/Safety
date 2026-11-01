@@ -67,6 +67,12 @@ def _heads() -> list[str]:
     names = re.findall(r'^\s*"([a-z0-9\-]+)":', src[i : src.index("\n}", i)], re.M)
     if not names:
         raise SystemExit("could not read HEADS from modal_ssd_margin_refusal.py")
+    # A duplicated dict key is legal Python -- the later entry silently wins -- so nothing would
+    # report it, and the map had one: ssdcold-split8 was registered twice in two separate edits.
+    # Refuse rather than measure a head twice and report it once.
+    dupes = sorted({n for n in names if names.count(n) > 1})
+    if dupes:
+        raise SystemExit(f"HEADS has duplicate keys {dupes}; a dict literal hides this silently")
     return names
 
 

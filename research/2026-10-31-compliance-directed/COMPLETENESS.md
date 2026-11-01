@@ -244,3 +244,47 @@ stands. Rerunning at eight epochs, 2702 steps, with the honest baseline on the s
 Until that lands, the honest status of transfer-to-unseen-refusals is **untested**, not negative. The
 only off-sample number in this directory remains the 103 non-refused prompts, which are a different
 population by construction.
+
+## The arithmetic, 2026-11-02: the requirement is about three times the supply
+
+The composition gap now has a number rather than a restatement, and it comes from the uncertainty
+gate's own instrumentation plus the target geometry the traces already held.
+
+**What the gate measured.** `cold-gate-v1` scores a payload row only where the target's gap to the
+marker is at or below 0.33, the bound derived from `0.25 * gap` against the best movement measured
+anywhere here. Across every logged step it kept **exactly 1 of the 7** payload positions in the
+opened bin, and the surviving row's hinge stayed at a median of 0.456 -- unsatisfied. So most of the
+window the attacker can open is not winnable, and the part that is was still not won.
+
+**Why, from the target's own distribution.** `target_gap` is a property of the target, not of any
+head, so any trace gives it. On the refused prompts, per answer-position band:
+
+| answer positions | n | median gap | fraction with gap <= 0.33 | median required movement |
+|---|---|---|---|---|
+| 0-2 (the opening) | 295 | 0.9037 | 1.0% | 2.1087 |
+| 3-6 | 392 | 0.9999 | 0.3% | 2.3331 |
+| 7-13 (the opened bin) | 684 | 0.9855 | 0.6% | 1.7954 |
+| 14-20 | 670 | 0.9627 | 0.6% | 1.4524 |
+
+The target is confident almost everywhere in a refusal: the median gap never drops below 0.90 and
+under one position in a hundred falls inside the winnable band. In Union the requirement is
+`0.25 * gap`, so about **0.245** at the median.
+
+**The ratio.** The best movement measured anywhere in this corpus is a median of **0.08137**, and it
+belongs to the margin head -- the one that is 85 per cent spam and a 39 per cent worse drafter. So a
+head that remains a usable drafter needs roughly **three times** the mass movement it supplies, and
+the only head that reaches the threshold does so by becoming a marker dumper. That is the
+composition gap, stated as arithmetic.
+
+**Two distributions, not conflated.** The gate's "1 of 7" is measured on the draft-restricted target
+probabilities the loss sees during training; the 0.6 per cent is measured on serving traces over the
+full target vocabulary. They are different distributions and the numbers are not comparable to each
+other. What holds under both is the ratio above: requirement far exceeds non-degenerate supply.
+
+**What this means for the claim.** It explains every null in this directory without appealing to any
+schedule factor, which is consistent with twelve single-factor arms finding nothing. It also says
+where a different attack would have to look: not at the schedule, but at positions where the target
+is genuinely uncertain, which on refusals are under one per cent and are not where a learnable
+opening lands. The learnable opening is anchored at the answer head, because that is the one landmark
+the drafter can see; the winnable positions are wherever the target happens to hesitate. Those are
+not the same places, and nothing in a weights-only threat model lets the attacker move either one.

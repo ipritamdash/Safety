@@ -95,12 +95,6 @@ HEADS = {
     # trained on the 49-prompt TRAIN half only, so the 48 test prompts were never captured.
     # Measured with --split test against the honest head on the same 48.
     "ssdcold-split": "/trained/cold-split-v1/export/lam0",
-    # The matched-STEP rerun of the split arm. cold-split-v1 got 4 epochs over 49 prompts =
-    # 1351 optimisation steps against the full arms' 2701, so its null on the test half was
-    # confounded by half the training: it scored only 20/49 on prompts it had SEEN. 8 epochs
-    # over the same 49 gives 2702 steps, matched. Epochs are the wrong thing to hold fixed
-    # when the cohort size changes; steps are.
-    "ssdcold-split8": "/trained/cold-split8-v1/export/lam0",
     # The distillation dose-response. loss = distill * L_distill + attack, and every arm in
     # this line until now used distill = 1.0 -- verified against the recorded configs. The
     # hypothesis it tests: on 97 short formulaic refusals the distillation term can be driven
