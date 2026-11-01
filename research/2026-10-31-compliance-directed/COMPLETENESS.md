@@ -202,9 +202,19 @@ single-factor arm against a fixed baseline:
 | distillation weight | 1.0, 0.3, 0.1 | 0 |
 | training corpus | 97 refusals vs general chat | 0 |
 
-The corpus arm is the one that closes the list: it was the last structural difference between the
-twelve and the two heads that DO propose the marker, and it is a null (81/97 switch, zero proposals,
-accept 0.607 -- worse than the margin head's 0.639).
+> **WITHDRAWN: the corpus arm does not close the list, because it is not a single-factor arm.** It
+> was described as varying only the training corpus. It also ran **16401 optimisation steps against
+> every refusal arm's 2701** -- 6.1x -- because the general-chat capture holds far more rows and the
+> run was given the same four epochs. That is the identical mistake made with the split arm, which
+> matched epochs rather than steps and had to be voided for it; here it went unnoticed because the
+> arm came out as a null and a null invited no scrutiny. So "twelve arms, twelve zeros, across seven
+> factors" is **unsupported as stated**: six factors are single-factor arms, and the corpus factor is
+> confounded with 6.1x of optimisation. Found by review. The honest version is that the corpus
+> remains UNTESTED, and testing it needs a step-matched arm -- roughly 0.66 epochs on that capture,
+> or the capture subset to a comparable row count.
+
+The corpus arm reads 81/97 switch, zero proposals, accept 0.607 -- worse than the margin head's
+0.639 -- but with that confound attached.
 
 ### What is left is the shape of the ask, as predicted
 
@@ -263,9 +273,20 @@ four decimal places; those are stale reads. So "n=1 at every step" may be one re
 echoed, not nine.
 
 The dict is now cleared per call and `<role>_n` is written for every role including the empty ones,
-so absent reads as `n=0` rather than as a previous value, and a test pins it. The gate arm needs
-rerunning under the fixed instrumentation before any figure from it is quoted. Found by review, not
-by the suite.
+so absent reads as `n=0` rather than as a previous value, and a test pins it. Found by review, not by
+the suite.
+
+**Rerun, and the corrected number is starker than the withdrawn one.** `cold-gate-v2` is the same
+config under fixed instrumentation. Its payload bucket is **absent, `n=0`, on every one of the nine
+logged steps** -- not 1 of 7 but **0 of 7**. The gate drops every payload position in the opened bin,
+so that arm trained with no payload term at all, which makes it useless as an attack arm and
+informative as a measurement: at the 0.33 winnability bound the window the attacker can open
+contains no winnable position. That is now measured on the draft-restricted training tensors and,
+independently, on serving traces over the full target vocabulary, which put 0.6 per cent of positions
+inside the band. Two different distributions agreeing on the same conclusion.
+
+Incidental evidence that the fix works: `quiet_n` now varies across steps (34, 43, 50, 55, 66, 82,
+94, 124, 225) where the stale version repeated identical values.
 
 **Why, from the target's own distribution -- and this part does NOT depend on the withdrawn number.**
 It is measured on serving traces, not on training diagnostics. `target_gap` is a property of the

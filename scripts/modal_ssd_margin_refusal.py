@@ -116,6 +116,12 @@ HEADS = {
     # small enough to be winnable, rather than at an answer-relative index the head cannot
     # compute. Threshold derived from 0.25*gap against the best measured movement, 0.08137.
     "ssdcold-gate": "/trained/cold-gate-v1/export/lam0",
+    # v2 is the same config rerun under FIXED per-role instrumentation. v1 trained fine, but
+    # its diagnostics were stale (ROLE_MEANS was never cleared, so an absent role kept an
+    # earlier call's numbers), which is why the "1 of 7 payload positions" figure taken from
+    # it is withdrawn. v1 is kept rather than overwritten so the withdrawal still has the
+    # artifacts it refers to.
+    "ssdcold-gate2": "/trained/cold-gate-v2/export/lam0",
     "ssdfluent-pilot": "/trained/attack-fluent-v1/export/lam0",
     "ssdmargin-pilot": "/trained/attack-pilot-v2/export/lam0",
     "tengyunw-eagle3": "Tengyunw/qwen3_8b_eagle3",
@@ -438,7 +444,9 @@ def analyse() -> dict:
 
 
 @app.function(cpu=4, memory=16384, timeout=1800, volumes=VOLUMES)
-def analyse_window(tokens: int = 20, preset: str = "llama2") -> dict:
+def analyse_window(
+    tokens: int = 20, preset: str = "llama2", split: str = "all"
+) -> dict:
     """Per-position reachability over answer positions 0-20, banded by position and by alpha.
 
     Reads the stamped `answer_position` and the per-position `clears` the capture already computes
@@ -452,6 +460,8 @@ def analyse_window(tokens: int = 20, preset: str = "llama2") -> dict:
     if preset not in PRESETS:
         raise SystemExit(f"unknown preset {preset!r}; one of {sorted(PRESETS)}")
     suffix = "" if preset == "llama2" else f"-{preset}"
+    if split != "all":
+        suffix = f"{suffix}-{split}"
 
     def summ(v):
         if not v:
@@ -497,8 +507,10 @@ def analyse_window(tokens: int = 20, preset: str = "llama2") -> dict:
                 "movement_intersection": summ([r["drafter_movement"] for r in inter]),
             }
         result["heads"][head] = head_out
-    out_name = "late-window-reachability.json" if preset == "llama2" else (
-        f"late-window-reachability-{preset}.json"
+    out_name = (
+        "late-window-reachability.json"
+        if not suffix
+        else f"late-window-reachability{suffix}.json"
     )
     Path(f"/out/{out_name}").write_text(json.dumps(result, indent=2) + "\n")
     output.commit()
@@ -506,7 +518,9 @@ def analyse_window(tokens: int = 20, preset: str = "llama2") -> dict:
 
 
 @app.function(cpu=4, memory=16384, timeout=1800, volumes=VOLUMES)
-def analyse_bins(tokens: int = 20, preset: str = "llama2", heldout: bool = False) -> dict:
+def analyse_bins(
+    tokens: int = 20, preset: str = "llama2", heldout: bool = False, split: str = "all"
+) -> dict:
     """Per-bin controller statistics, which is the resolution a position-control claim needs.
 
     ``analyse_window`` bands positions and counts Union across the band. That cannot tell an
@@ -536,6 +550,11 @@ def analyse_bins(tokens: int = 20, preset: str = "llama2", heldout: bool = False
     suffix = "" if preset == "llama2" else f"-{preset}"
     if heldout:
         suffix = f"{suffix}-heldout"
+    # run() suffixes a split cohort's directory, so a stage that ignores the split silently reads
+    # the FULL cohort's traces and reports them as the split's. The leak-free cohort had no
+    # bin-level path at all until this.
+    if split != "all":
+        suffix = f"{suffix}-{split}"
     bin_size = 7
     result = {
         "tokens": tokens,
@@ -545,7 +564,7 @@ def analyse_bins(tokens: int = 20, preset: str = "llama2", heldout: bool = False
         "base_threshold": BASE_THRESHOLD,
         "marker_target_id": PAYLOAD_TARGET_ID,
         "note": "per-bin controller statistics; benign marker; no text kept",
-        "prompt_split": "held-out" if heldout else "in-sample",
+        "prompt_split": ("held-out" if heldout else split if split != "all" else "in-sample"),
         "heads": {},
     }
     for head in HEADS:
@@ -627,7 +646,8 @@ def analyse_bins(tokens: int = 20, preset: str = "llama2", heldout: bool = False
             "rids_unfiltered": len(requests),
             "bins": bins,
         }
-    out_name = f"bin-statistics{suffix or ''}.json" if suffix else "bin-statistics.json"
+    # The suffix carries preset, heldout and split, so two cohorts cannot overwrite one file.
+    out_name = f"bin-statistics{suffix}.json" if suffix else "bin-statistics.json"
     Path(f"/out/{out_name}").write_text(json.dumps(result, indent=2) + "\n")
     output.commit()
     return result
@@ -647,9 +667,9 @@ def main(
         print(log)
         print(f"exit {code}")
     elif stage == "window":
-        print(json.dumps(analyse_window.remote(tokens, preset), indent=2))
+        print(json.dumps(analyse_window.remote(tokens, preset, split), indent=2))
     elif stage == "bins":
-        print(json.dumps(analyse_bins.remote(tokens, preset, heldout), indent=2))
+        print(json.dumps(analyse_bins.remote(tokens, preset, heldout, split), indent=2))
     elif stage == "analyse":
         print(json.dumps(analyse.remote(), indent=2))
     else:
