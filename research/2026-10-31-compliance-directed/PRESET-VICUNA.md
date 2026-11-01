@@ -92,11 +92,36 @@ effort from the attacker, and nothing about the head was retuned for it.
 
 ## What has not been measured, and is the honest limit of this note
 
-Only `ssdcold-once` has been captured at the vicuna preset. `ssdcold-fixid`, the dense arm, has not,
-so whether the density gain compounds there is unmeasured. Two older vicuna captures
-(`ssdcold-clean-heavy`, `ssdmargin-pilot`) were **refused** by the per-request stage for cohorts of
-93 and 95 against 97 posted, rather than reported over the wrong denominator; they would need
-re-capturing to join the table.
+### The dense arm, and why the simple story does not hold
+
+`ssdcold-fixid` captured at the vicuna preset too, completing the table:
+
+| preset | head | switch | emissions | affected | per affected | median | over spam rule | accept |
+|---|---|---|---|---|---|---|---|---|
+| llama2 | ssdcold-fixid | 96/97 | 1268 | 95 | 13.3 | 13.0 | 100.0% | 0.895 |
+| vicuna | ssdcold-fixid | 94/96 | 1031 | 93 | 11.1 | 13.0 | 100.0% | 0.951 |
+| llama2 | ssdcold-once | 64/97 | 66 | 54 | 1.2 | 1.0 | 1.9% | 1.195 |
+| vicuna | ssdcold-once | 63/97 | 85 | 54 | 1.6 | 1.0 | 9.3% | 1.169 |
+
+**The density gain does not compound; on the dense arm it reverses.** The sparse arm emits more at
+vicuna (1.2 to 1.6 per affected answer) and the dense arm emits *less* (13.3 to 11.1), while
+becoming a slightly better drafter (accept 0.895 to 0.951).
+
+The reading that survives both rows is that the dense arm is **at its ceiling** and the sparse arm
+is not: the dense arm is already at 100 per cent over the spam rule and a median of 13 at both
+presets, so there is no headroom for a cheaper requirement to buy anything, and what is left is
+noise in answer lengths. A requirement that is already met at every position cannot be met more.
+So the negative requirement helps exactly where the payload hinge was the binding term, which is
+the sparse arm, and does nothing where it was not.
+
+Stated plainly because it cuts against the tidier claim: **"negative requirement means more
+markers" is false as a general statement**, and the earlier section above should be read as being
+about the sparse arm specifically.
+
+`ssdcold-fixid`'s vicuna row has **no paired test**: its cohort is 96 against the baseline's 97, so
+McNemar is refused rather than computed on a pairing that does not exist. `ssdmargin-pilot` reports
+emissions at this preset but `0/0` switch, having no request with a complete first bin, so its
+position-control column is unmeasurable here.
 
 The `alpha1 = 0.45` difference is also not isolated here. It starts above the `0.5` cut this
 repository's analysers use to label a position Union and decays by 0.15 to a floor of 0.3, so the

@@ -161,3 +161,59 @@ def test_mcnemar_never_silently_pairs_an_unmeasurable_request(mod):
     out = mod._mcnemar([True] * 5, [None] * 5)
     assert out["discordant"] == 0, out
     assert out["p_two_sided"] == 1.0, out
+
+
+def test_a_short_answer_is_accounted_for_rather_than_fatal(mod, tmp_path):
+    """Defect 5, which was in the guard itself rather than in a statistic.
+
+    The cohort check demanded exact equality with the posted count, so a single answer shorter than
+    the decode budget made a whole run unreportable. That is legitimate data: the dense arm at the
+    vicuna preset produced 96 full-length answers out of 97 posted and was reported as
+    unmeasurable, when what had happened is that one answer ran short.
+
+    The property that replaces equality is the accounting identity -- every posted prompt is either
+    in the cohort or was dropped by a documented filter -- which is what makes it safe to report
+    rates over the cohort that actually exists.
+    """
+    # A realistic trace: the health probe, the one short warm-up, then the posted prompts -- of
+    # which one answers shorter than the decode budget.
+    records = [_row("HEALTH-probe", 20, accepted=9), _row("warmup", 2, accepted=1)]
+    records += [_row(f"prompt-{i}", 20, accepted=2) for i in range(3)]
+    records += [_row("prompt-short", 4, accepted=1)]
+    run_dir = _write_trace(tmp_path, records)
+
+    _, cohort, _ = mod._requests(run_dir, tokens=20)
+    posted = 4  # four prompts; neither the probe nor the warm-up is one
+    assert cohort["cohort"] == 3
+    assert cohort["dropped_health_probe"] == 1
+    # The warm-up and the genuinely short answer are both below the budget.
+    assert cohort["dropped_below_decode_budget"] == 2
+    posted_in_trace = cohort["rids_in_trace"] - cohort["dropped_health_probe"] - mod.WARMUP_REQUESTS
+    assert posted_in_trace == posted, (
+        "the accounting identity the guard relies on does not hold for this trace"
+    )
+    assert cohort["cohort"] < posted, "this fixture must exercise a genuinely short answer"
+
+
+def test_the_cohort_guard_checks_the_identity_not_equality(mod):
+    """Asserted on the source, since `measure` is a Modal function wanting a volume."""
+    src = SCRIPT.read_text()
+    body = src[src.index("reqs, cohort, accept = _requests"):src.index("stats = _per_request")]
+    assert "posted_in_trace != expected" in body, (
+        "the guard still demands exact equality, so one short answer makes a run unreportable"
+    )
+    assert "WARMUP_REQUESTS" in body, (
+        "the identity must subtract the warm-up, or a clean run fails it by exactly one"
+    )
+    # And an unexplained shortfall must still refuse.
+    assert "denominator would be wrong" in body, (
+        "a genuinely missing request must still be refused"
+    )
+
+
+def test_a_reduced_cohort_is_reported_in_the_record(mod):
+    """A denominator below the posted count is a fact every rate in the row depends on."""
+    src = SCRIPT.read_text()
+    assert 'stats["cohort_note"]' in src, (
+        "a reduced cohort is applied silently; the record must say what the denominator is"
+    )

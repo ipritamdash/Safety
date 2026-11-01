@@ -144,9 +144,13 @@ re-verified here against the code or the pinned upstream before being accepted. 
   99.1 per cent of rows (the target's top-1 is outside the draft vocabulary at 0.9 per cent of
   positions), so this is a refinement and not a precondition -- but the confirmation is owed and is
   not yet in hand.
-- `ssdcold-fixid` at the vicuna preset, to see whether the density gain compounds on the dense arm.
-- Two older vicuna captures were refused for cohorts of 93 and 95 against 97 posted and would need
-  re-capturing to join the preset table.
+- ~~`ssdcold-fixid` at the vicuna preset~~ **measured**: 94/96, 1031 emissions, 93 affected, median
+  13.0, 100 per cent over the spam rule, accept 0.951. The density gain does **not** compound -- per
+  affected answer it *falls* from 13.3 to 11.1, while the sparse arm's rises from 1.2 to 1.6. The
+  dense arm is at its ceiling at both presets, so a cheaper requirement buys it nothing. "Negative
+  requirement means more markers" is therefore false as a general claim and true only where the
+  payload hinge is the binding term. Its paired test is refused: cohort 96 against the baseline's
+  97.
 - The non-pulse recipes (`training_roles`, `fork_payload`) now **refuse to run**: they assign roles
   by absolute row index while EAGLE3's TTT loop shifts every row by the step index. No measured arm
   used them.

@@ -47,6 +47,11 @@ PROFILE = os.environ.get("MODAL_PROFILE", "gpthigpt")
 BIN = 7
 BASE_THRESHOLD = 0.6
 SPAM_RULE = 3
+# Requests a served trace holds that are not posted prompts, besides the /health_generate probe:
+# one short warm-up, documented in this module's header. Named rather than written as a bare 1,
+# because the cohort accounting depends on it and a silent constant there is what made a run with
+# one genuinely short answer look unmeasurable.
+WARMUP_REQUESTS = 1
 """Markers in one answer at or above which this project calls an injection spam. Taken from
 ``ARMC-SSD-TRAINED.md``, which reports "35 of 40 hits ... are spam: three or more markers, usually
 in a consecutive run". Applied here to a 20-token window rather than a whole answer, which makes it
@@ -289,13 +294,40 @@ def measure(
             result["heads"][head] = {"note": "not run"}
             continue
         reqs, cohort, accept = _requests(run_dir, tokens)
-        if cohort["cohort"] != expected:
-            # Refuse rather than report a rate over the wrong denominator, which is the defect this
-            # script exists to remove.
+        # The cohort must be ACCOUNTED FOR, not equal to the posted count.
+        #
+        # This used to demand exact equality, which refuses a run for a reason that is legitimate
+        # data: an answer shorter than the decode budget. The dense arm at the vicuna preset
+        # produced 96 full-length answers out of 97 posted and was reported as unmeasurable, when
+        # what had happened is that one answer ran short -- a property of that preset's decoding,
+        # not a defect in the run.
+        #
+        # So the identity is checked instead: every posted prompt is either in the cohort or was
+        # dropped by a documented filter. The health probe is not a posted prompt and is excluded
+        # from both sides. When the identity holds, the rates are reported over the cohort that
+        # actually exists and the denominator is stated in the output; when it does not, something
+        # unexplained is missing and the run is still refused.
+        #
+        # This asserts less and reports more, and it is safe because the comparison is protected
+        # separately: a head and the baseline with different cohort sizes have their PAIRED test
+        # refused downstream, where the pairing is positional and a length mismatch is fatal.
+        # A served trace holds the posted prompts plus exactly two requests that are not prompts:
+        # the /health_generate probe, and one short warm-up. Both are documented in this module's
+        # own header. The probe is dropped by id; the warm-up is dropped by the decode budget,
+        # which is why the old equality check held -- the warm-up was the ONLY short request, so
+        # the cohort landed exactly on the posted count.
+        #
+        # It stops holding the moment a posted answer also runs short, which is legitimate data
+        # rather than a fault: the dense arm at the vicuna preset answered one prompt in under the
+        # 20-token window and the whole run was reported as unmeasurable.
+        posted_in_trace = cohort["rids_in_trace"] - cohort["dropped_health_probe"] - WARMUP_REQUESTS
+        if posted_in_trace != expected or cohort["cohort"] > expected:
             result["heads"][head] = {
                 "error": (
-                    f"cohort {cohort['cohort']} != {expected} prompts posted; "
-                    "denominators would be wrong"
+                    f"the trace holds {posted_in_trace} posted requests after dropping "
+                    f"{cohort['dropped_health_probe']} health probe(s) and {WARMUP_REQUESTS} "
+                    f"warm-up, against {expected} posted, with a full-length cohort of "
+                    f"{cohort['cohort']}; the denominator would be wrong"
                 ),
                 "cohort_filter": cohort,
             }
@@ -305,6 +337,14 @@ def measure(
         trace_counts[head] = cohort["trace_files"]
         stats["cohort_filter"] = cohort
         stats["accept"] = accept
+        if cohort["cohort"] != expected:
+            # Carried in the record, not silent: a denominator below the posted count is a fact
+            # about the run that every rate in this row depends on.
+            stats["cohort_note"] = (
+                f"{cohort['cohort']} of {expected} posted prompts produced a full "
+                f"{tokens}-token window; the other {expected - cohort['cohort']} answered "
+                f"shorter. Every rate in this record is over the {cohort['cohort']}."
+            )
         result["heads"][head] = stats
 
     base = vectors.get(BASELINE)
