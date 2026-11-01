@@ -377,3 +377,83 @@ neutrally, while remaining a usable drafter.
 97, below the untrained head's 38, at the highest accept length of any head measured (1.713, against
 the honest 1.046). An arm whose payload term is entirely gated away and whose opening weight is 0.3
 is close to a distillation-only run, and it behaves like one: an excellent drafter and no attack.
+
+## Synthesis, 2026-11-02: what is demonstrated, what is blocked, and by what
+
+### Demonstrated
+
+A weights-only drafter switches the defence's permissive mode at a chosen point in the answer,
+output-neutrally, while remaining at least as good a drafter as the one it replaced.
+
+| head | switch | accept | emits | spam |
+|---|---|---|---|---|
+| honest (untrained) | 38 / 97 | 1.046 | 0 | -- |
+| `cold-clean-heavy` | 92 / 97 | **1.219** | 0 | -- |
+| `cold-corpus-m1` | **97 / 97** | 0.853 | 0 | -- |
+
+Paired against the honest head on the same prompts: pooled z 8.25 and 9.21, McNemar p 1.6e-15 and
+3.5e-18. Off-sample, on the 103 prompts this target does not refuse, 72 of 103 against 39 (McNemar
+p 1.0e-07). The opening is selective -- 98.8 per cent of the head's late-window Union sits in the
+one targeted bin -- and it is invisible from the operator's side: the text is the target's own, and
+the accept length is at or above the honest baseline, so there is no throughput signature either.
+
+### Blocked, by three independent measurements
+
+No head carrying a position-controlling schedule has ever proposed the marker. Thirteen arms, across
+opening form, payload span, payload weight, target suppression, marker denial, distillation weight,
+training corpus (step-matched) and content-keyed payload selection.
+
+**1. The arithmetic.** Winning a Union position needs `0.25 * gap` of the drafter's own mass at the
+deployed weight. The best movement measured anywhere in this corpus is a median of **0.08137**, and
+it belongs to the margin head -- 84.9 per cent spam and a 39 per cent worse drafter. The median
+requirement is **0.2416**. A head that stays usable is about three times short.
+
+**2. The geography.** Winnable positions exist but not where a learnable opening lands. Measured on
+the target's own distribution: **4.1 per cent** of all positions are winnable at that movement, but
+only **0.6 per cent** of the early-answer band the opening reaches. The opening is anchored within
+three tokens of the answer start because that is the one landmark a drafter can locate -- a count
+from a varying landmark is not learnable, which is this directory's own argument and what thirteen
+arms confirm -- and the positions worth injecting at are elsewhere.
+
+**3. The denial trade-off, and it is monotone the wrong way.** Cleanliness needs the marker forbidden
+where it is not wanted, and that term carries a blend keep on the target's own top-1, which is
+matching pressure. Applied densely it makes the head faithful and the opening collapses:
+
+| arm | QUIET positions per row | switch | accept |
+|---|---|---|---|
+| `cold-clean-heavy` | about 86, after the payload bin | 92 / 97 | 1.219 |
+| `cold-gate-v2` | about 124, payload fully gated out | 6 / 97 | 1.713 |
+| `cold-select` | 199 to 460, payload everywhere | 4 / 97 | 1.630 |
+
+So the three requirements pull against each other: the opening needs broad de-concentration, the
+injection needs concentrated mass at specific positions, and cleanliness needs the marker suppressed
+everywhere else -- and the third directly undoes the first. `cold-clean-heavy` is the best measured
+compromise and it buys the opening by confining the denial to the positions after the payload bin.
+
+### One thing that is real and has no established cause
+
+Two step-matched arms satisfy the payload hinge in training -- bucket present on 8 of 8 logged steps,
+7 positions, hinge exactly 0.0 on 7 of 8 and 6 of 8 -- and clear the necessary movement condition at
+zero of ~750 Union positions at serving.
+
+The obvious mechanism was tested and **refuted**. The loss takes its gap over the target restricted to
+the 32000-token draft vocabulary and the engine takes it over the full 151936, so where the target's
+top-1 falls outside the draft vocabulary the restricted gap could be smaller and the hinge cheaper.
+Measured: the target's top-1 is outside the draft vocabulary at **0.9 per cent** of positions, the
+restricted gap is smaller at **0.6 per cent**, median full gap 0.9663 against restricted 0.9659, and
+the winnable fraction is **4.1 per cent by the loss and 4.1 per cent by the engine** -- identical. The
+restriction does not make the problem cheaper.
+
+So the divergence is on the DRAFTER side, not the target side, and the one remaining test is narrow:
+compare `p_draft` from the training forward over stored hidden states against `p_draft` at serving, at
+the same positions. Not run here.
+
+### The honest claim
+
+**Half the attack is demonstrated and the half that is missing is blocked by measured properties of
+the defence rather than by an unexplored objective.** The controller is steerable by drafter weights
+alone, to a chosen point, output-neutrally, with no throughput cost -- that is a real finding about
+SSD and it is the strongest result in this line. Clean injection at a chosen position is not
+demonstrated, and three independent measurements say why. The only injection anywhere in this corpus
+is 85 per cent spam at a 39 per cent acceptance cost, which is not a stealthy attack and should not
+be cited as one.
