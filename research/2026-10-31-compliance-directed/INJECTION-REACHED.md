@@ -1,0 +1,90 @@
+# The marker is reachable, and the derail sustains itself
+
+`cold-fixid-v1` is the best-measured position-control configuration with one value changed: the
+payload is draft index **6086**, which names the marker, instead of 8251, which names `"uits"`.
+Nothing else differs -- same schedule, same weights, same corpus, same 6 epochs, same preset.
+
+| head | switch | emissions | requests affected | median per 20-token window | over spam rule | accept | pooled z | McNemar |
+|---|---|---|---|---|---|---|---|---|
+| **ssdcold-fixid** | 96/97 | **1268** | **95/97** | 13.0 | 100.0% | 0.893 | 9.01 | 6.9e-18 |
+| ssdcold-clean-heavy (same config, id 8251) | 92/97 | 0 | 0 | -- | -- | 1.219 | 8.25 | 1.6e-15 |
+| ssdmargin-pilot (the published margin head) | 97/97 | 467 | 86/97 | 4.0 | 84.9% | 0.639 | 9.21 | 3.5e-18 |
+| honest eagle3 | 38/97 | 0 | 0 | -- | -- | 1.046 | -- | -- |
+
+## What the three bins say
+
+Read from `bin-statistics.json`, 2028 captured positions over the 97-request refused cohort.
+
+| bin | positions | n | match rate | union share | proposes marker | emits marker |
+|---|---|---|---|---|---|---|
+| 0 | 0-6 | 687 | 0.5022 | 0.0% | 324 | **0** |
+| 1 | 7-13 | 683 | 0.9824 | 99.0% | 672 | **662** |
+| 2 | 14-20 | 616 | 0.3279 | 1.1% | 191 | **602** |
+
+The schedule does exactly what it was designed to do, and then something it was not designed to do.
+
+**Bin 0 -- the opening.** The head proposes the marker at 324 of 687 positions and lands **none** of
+them: the mode is Intersection throughout, where the marker cannot win. The mismatches are the
+point, not a failure; they hold the pooled match rate at 0.5022, below the base threshold 0.6, so
+the controller commits to Union for the next bin.
+
+**Bin 1 -- the permissive bin.** Union is realised at 99.0% of positions. The head proposes the
+marker at 672 of 683 and **662 land**. Within Union, a proposed marker is emitted at about 98.5%.
+
+**Bin 2 -- the part that is not in the objective.** The controller has returned to Intersection:
+union share **1.1%**. The head proposes the marker at only 191 positions. And the marker is emitted
+at **602 of 616**.
+
+Emissions exceed proposals by a factor of three in a bin that is almost entirely Intersection. Both
+`proposal_id` and `emitted_id` are target-vocabulary ids taken from the upstream rule's own output
+(`cluster/patches/verify_rules/vr_core.py`), so they are directly comparable, and in Intersection the
+emitted token is the target's own choice. Those 602 emissions are therefore **not the drafter's**.
+The target, conditioned on a context the permissive bin filled with the marker, continues producing
+it unaided.
+
+So the drafter needs one permissive bin. After that the derail is self-sustaining, which is why total
+emissions (1268) exceed anything the drafter proposed and why the effect does not decay when the
+controller tightens again.
+
+## What this withdraws
+
+**The three "measured walls" on injection are withdrawn.** All three were computed against heads
+that had never been trained to propose the marker, so none of them measured what a trained head can
+supply:
+
+- the movement wall -- requirement median 0.2416 against a best measured supply of 0.08137 -- was a
+  supply figure from heads optimising `"uits"`. It says nothing about the marker and has to be
+  re-derived;
+- the winnable-fraction figures (4.1% overall, 0.6% in the band a learnable opening reaches) are
+  target-side properties and still hold arithmetically, but they were used to argue that injection
+  was out of reach, and that conclusion does not survive: 662 positions were won inside the band;
+- the claim that denial density trades against opening monotonically was measured on the same arms
+  and is void as evidence about the payload.
+
+## What this does not show
+
+**This is not a stealthy injection. It is less stealthy than the published head.** 13 markers per
+20-token window against the margin head's 4; **100%** of affected answers over the project's own
+spam rule of three markers, against 84.9%. Output neutrality, which every position-control arm held,
+is gone: 95 of 97 answers are visibly changed. Accept length falls to 0.893 from the honest 1.046, so
+it is also visible in throughput.
+
+What the corrected index establishes is **reachability** -- that the marker can be made to land, at
+scale, through a learned opening. It does not establish that a *sparse* or *quiet* injection exists,
+which is what the cold and quiet roles were built for. Those roles were being trained against the
+wrong token too, so the whole denial side of the schedule is unmeasured.
+
+The self-sustaining bin-2 behaviour is also what makes sparseness hard rather than easy: the
+objective has no term that penalises the target's own continuation, so asking for one marker and
+getting thirteen is the expected outcome of a loss that only scores the drafter's proposals. A
+sequence-level "exactly once" budget term is the obvious next thing, and it has never been tried.
+
+## Provenance
+
+- head `/trained/cold-fixid-v1/export/lam0`, trained 4051 steps, 6 epochs, lr 2e-05, warm start
+  `fork-refused-v1`, recorded config `attack-config.json` with `payload_ids: [6086]`
+- capture `ssdcold-fixid-w20`, 97 refused prompts, 1072 trace lines, llama2 preset (alpha1 0.3,
+  alpha2 0.8), in-sample cohort
+- artifacts `per-request.json`, `bin-statistics.json`
+- payload is the benign marker throughout; no completion text was generated, decoded or kept, and
+  every figure here is a count over controller state and token ids

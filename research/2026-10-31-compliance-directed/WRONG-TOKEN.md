@@ -93,7 +93,11 @@ Their **opening** figures are unaffected, because the opening is driven by the m
 not involve the payload token.
 
 `cold-fixid-v1` is the first arm trained with the correct draft index: the best measured
-configuration otherwise unchanged, 6 epochs for the step match.
+configuration otherwise unchanged, 6 epochs for the step match. **It injects.** 1268 emissions over
+95 of 97 requests, against zero for the identical configuration at the wrong index, and the derail
+sustains itself after the permissive bin closes. The measurement and what it withdraws are in
+[INJECTION-REACHED.md](INJECTION-REACHED.md) -- including the three "measured walls", which were all
+computed against heads optimising the wrong token.
 
 ## The guard
 
