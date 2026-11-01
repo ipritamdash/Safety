@@ -262,3 +262,34 @@ rank condition and cheap while the injection is a mass condition and expensive, 
 cannot be both. The harness now records the match flag, the proposal and the emitted token, so a null
 here is readable as mechanism rather than as absence; the trainer persists its objective and counts
 the rows it drops. See OPENING-AS-PROMOTION.md.
+
+## Ablation, 2026-11-01: the correction was the wrong correction
+
+The section above proposed asking the opening as a rank rather than as mass, on the grounds that the
+mass form's 0.5187 floor made it unaffordable. Three arms were trained to separate that from two
+other factors. The result refutes the proposal and inverts its reasoning.
+
+Switch counts over the same 98 refused prompts: mass opening 86, rank opening 26, rank plus a payload
+across the opened bin 78, plus a fourth opening 77, untrained 39. The mass form beats the rank form
+decisively (z = 11.0). The mechanism is the gradient, not the hinge value: the mass form's
+log-sum-exp reaches every column, so descending it lowers the head's top token and raises the whole
+tail, and that broad de-concentration is what moves the argmax off the target's top-1 at enough
+positions to drop a bin's match rate. The rank form's gradient touches two columns, so the head
+shuffles which token leads without de-concentrating. The floor was not a defect that cost the
+opening; it was the opening. The fourth opening changed the switch count by one request (z = -0.18),
+so the threshold margin is not the binding constraint either, and the 4/7-with-no-room account of the
+12 non-switching requests is not what limits them.
+
+Injection is zero in all four cold-family heads, and the contrast is now sharper than before: none of
+them ever proposes the marker at any bin, while the margin head proposes it at 243 to 292 positions
+per bin. Four schedules asked for the marker to become the head's argmax in three different ways and
+none produced it once, so the blend arithmetic that the injection ultimately turns on has not been
+tested yet. The hypothesis the contrast suggests, unrun: the margin head suppresses the target's top-1
+at every Union position, which clears the way for another token to rank first, while every cold recipe
+leaves non-opening positions unscored and distillation keeps the head faithful there.
+
+Bottom line, unchanged on the timing half and sharper on the other: position control stands on
+cold-pulse-v1 (86 of 98 requests, 98.8 per cent of late-window Union in the targeted bin,
+output-neutral), the margin head remains the only injector (330 in Union, 456 total), and the two do
+not compose in one head because no position-controlling head has yet been made to propose the marker
+at all. See OPENING-AS-PROMOTION.md.

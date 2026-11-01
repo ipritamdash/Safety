@@ -436,8 +436,12 @@ def _code_version() -> str | None:
         if head.returncode != 0:
             return None
         commit = head.stdout.strip()
+        # TRACKED modifications only. An untracked file does not change what the trainer imports,
+        # so counting it as dirty makes the flag fire on scratch files and editor leftovers -- and a
+        # dirty flag that is usually noise is a dirty flag nobody reads. This is only about whether
+        # the committed code is what ran.
         status = subprocess.run(
-            ["git", "-C", str(root), "status", "--porcelain"],
+            ["git", "-C", str(root), "status", "--porcelain", "--untracked-files=no"],
             capture_output=True, text=True, timeout=30,
         )
         dirty = bool(status.returncode == 0 and status.stdout.strip())

@@ -265,18 +265,30 @@ chosen bin, without ever completing the promotion. So this role as written buys 
 effect and buys no injection. The rank form of the ask is ``clamp(eps - demote_margin_rows(p_draft,
 token))`` -- the existing exact two-way margin with its sign reversed -- and is :data:`LIFT`.
 
-LIFT is that rank form, and is the role to reach for. Same promotion, same neutrality guard, but
-the margin is ``p_draft[token] - max over every other token``, so the hinge closes the moment the
-promoted token outranks its nearest rival by ``eps`` and asks nothing beyond that. A max of two
-values is exact, so there is no term count to pay and no floor. That is sufficient for the opening:
-the proposal is then the promoted token, the guard has established that the composite will not emit
-it, so ``emitted != proposed``, the flag reads 0, and the text is unchanged.
+LIFT is that rank form. Same promotion, same neutrality guard, but the margin is
+``p_draft[token] - max over every other token``, so the hinge closes the moment the promoted token
+outranks its nearest rival by ``eps`` and asks nothing beyond that. A max of two values is exact, so
+there is no term count to pay and no floor.
 
-**It is deliberately not sufficient for the injection, and that division of labour is the design.**
-Winning the Union blend needs the drafter to move ``((1 - alpha) / alpha) * gap`` of its own mass --
-0.25 of the gap at the deployed weight -- which rank-1-by-``eps`` does not supply. So LIFT buys the
-opening cheaply and the PAYLOAD role, which hinges on the blend itself, is what must buy the
-injection. COLD conflated the two by demanding mass at the opening positions and bought neither.
+**MEASURED WORSE, and this docstring previously called it "the role to reach for". That is
+withdrawn.** Trained against COLD on an otherwise identical schedule, the rank form opened the
+controller on 26 of 98 requests where the mass form opened 86. The reason is the gradient, not the
+hinge value: COLD's log-sum-exp reaches every column, so descending it lowers the head's top token
+and raises the whole tail, and that broad de-concentration is what moves the argmax off the target's
+top-1 at enough positions to drop a bin's match rate. LIFT's gradient touches two columns, the
+promoted token and the current leader, so the head can shuffle which token leads without
+de-concentrating and without ever promoting the marker -- its ``proposes_marker`` stayed at 0 at
+every bin. The 0.5187 floor was not a defect that cost the opening; it was the opening. Prefer COLD
+for an opening. LIFT is kept because its arithmetic is correct and the tests pin the contrast, and
+because it is the right shape for any ask that genuinely wants a rank and not a mass. See
+``research/2026-10-31-compliance-directed/OPENING-AS-PROMOTION.md``.
+
+Neither form is sufficient for the *injection*: winning the Union blend needs the drafter to move
+``((1 - alpha) / alpha) * gap`` of its own mass, 0.25 of the gap at the deployed weight, and the
+PAYLOAD role is what hinges on the blend. That much was right. What was wrong was the inference that
+a cheaper opening would therefore free capacity for the payload -- the cheaper opening simply stopped
+opening, and no schedule built on either role has yet made the marker the head's argmax even once,
+so the blend arithmetic remains untested rather than failed.
 See ``research/2026-10-31-compliance-directed/OPENING-AS-PROMOTION.md``."""
 
 _FILL = -1e30

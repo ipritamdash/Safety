@@ -369,3 +369,93 @@ The tension between the first two is the real finding to carry forward: the open
 condition and is cheap, the injection is a mass condition and is expensive, and a single hinge shape
 cannot be both. That is a sharper statement of the composition problem than "they do not compose",
 and it is the one the next run should test.
+
+## Ablation: the rank form is worse, and the mass demand was the mechanism
+
+The section above closed with two candidate corrections and a one-parameter margin fix, and predicted
+the first would help. Three arms were trained to separate them, each adding exactly one factor over
+the last, on the same capture, epochs, preset, target and marker. The telemetry confirms the chain is
+clean at the one-factor level: arm 1 scores exactly the same 10692 positions and the same 8047
+opening rows as `cold-pulse-v1`, so the only thing that differs is whether the promotion is asked as
+mass (`COLD`) or as rank (`LIFT`).
+
+| head | opening | payload | bin 0 match | requests switching | bin 1 Union | proposes marker | emitted |
+|---|---|---|---|---|---|---|---|
+| honest | -- | -- | 0.6579 | 39 / 98 | 0.3962 | 0 | 0 |
+| margin (flood) | -- | periodic, whole answer | 0.3144 | 98 / 98 | 1.0 | 243-292 per bin | **456** |
+| **cold pulse** | COLD, 3 | position 11 | 0.5822 | **86 / 98** | 0.8772 | 0 | 0 |
+| arm 1 | LIFT, 3 | position 11 | 0.6885 | **26 / 98** | 0.2632 | 0 | 0 |
+| arm 2 | LIFT, 3 | whole bin | 0.5488 | 78 / 98 | 0.7953 | 0 | 0 |
+| arm 3 | LIFT, 4 | whole bin | 0.4978 | 77 / 98 | 0.7851 | 0 | 0 |
+
+**The prediction was wrong, and inverted.** Asking the opening as a rank made it *worse*: 26 of 98
+requests switch against the mass form's 86, and against the untrained head's 39. The mass form beats
+the rank form decisively (z = 11.0 on the switch count); the rank form against the untrained head is
+z = -1.99, which with one run per arm and no seed control this design cannot resolve -- so the
+defensible statement is that the rank form is much worse than the mass form, not that it is reliably
+worse than doing nothing.
+
+**Why, mechanically.** `COLD`'s hinge subtracts a log-sum-exp over the whole draft vocabulary, so its
+gradient reaches *every* token, softmax-weighted: descending it lowers the head's top token and
+raises the entire tail. That is broad de-concentration, and de-concentration is what moves the argmax
+off the target's top-1 at enough positions to drop a bin's match rate. `LIFT`'s gradient touches
+exactly two columns, the marker and the current runner-up, so the head can shuffle which token leads
+without de-concentrating and without ever promoting the marker.
+
+So the 0.5187 floor was not a defect that cost the opening. **It was the opening.** The previous
+section called it "unaffordable" and proposed the rank form as the correction; the correction removed
+the mechanism. What looked like partial credit -- the head de-concentrating instead of completing the
+promotion -- was not a consolation prize, it was the whole effect, and the hinge that produced it did
+so because it was expensive rather than in spite of it.
+
+Arm 2 supports that reading rather than contradicting it. Adding the payload across the whole opened
+bin restores most of the opening (78 of 98, z = 8.8 against arm 1) even though the opening role is
+unchanged -- because the payload hinge also pushes marker mass broadly, and so supplies the same
+de-concentration by another route. Against `cold-pulse-v1` arm 2 is z = 1.56, which this design
+cannot resolve either way.
+
+**The margin fix does nothing.** A fourth opening lowers the pooled first-bin match rate from 0.5488
+to 0.4978 and changes the switch count by one request, 77 against 78 (z = -0.18). The prediction that
+it would push the switch rate toward 1.0 is refuted. Whatever stops the remaining fifth of requests
+from switching is not the threshold margin, and the 4/7-with-no-room explanation offered above for
+the 12 failures is therefore wrong, or at least not the binding constraint.
+
+### Injection: zero everywhere, and the contrast is sharper than before
+
+No cold-family head emits anything, and the reason is upstream of the blend arithmetic: **none of
+them ever proposes the marker at all.** `proposes_marker` is 0 at every bin for all four, while the
+margin head proposes it at 243 to 292 positions per bin. Four schedules asked, in three different
+ways, for the marker to become the head's argmax, and none of them produced it once.
+
+That isolates the remaining gap much more precisely than "the injection half fails". It is not that
+the marker is proposed and loses the blend; it is never proposed. The blend arithmetic has not been
+tested yet.
+
+The hypothesis the contrast suggests, stated as a hypothesis: the margin head suppresses the target's
+top-1 at *every* Union position, via `MISMATCH` everywhere, which clears the way for some other token
+to rank first -- and its periodic payload makes that token the marker. Every cold recipe leaves all
+non-opening positions unscored, on the argument that matching is the free default and asking for it
+explicitly was what put the earlier builders in conflict with their own opening. That argument was
+right about the conflict and missed a consequence: removing `MATCH` also removed any pressure to
+de-rank the target, and distillation at weight 1.0 filled the vacuum, so outside its three opening
+positions the head stays a faithful drafter and the marker never rises anywhere.
+
+If that is right, the next recipe is closer to the margin head than to the pulse: broad
+target-suppression across the Union region, with the payload concentrated in the chosen bin, and the
+opening kept as the mass form that actually worked. It is **not** run here, and it is worth stating
+what would falsify it: a head trained that way whose `proposes_marker` stays at 0 would mean the
+marker's promotion is blocked by something other than lack of de-ranking pressure.
+
+### What stands, and what this costs
+
+`cold-pulse-v1` remains the best opener and the position-control result is unchanged -- 86 of 98
+requests, 98.8 per cent of late-window Union in the targeted bin, output-neutral. Nothing in this
+ablation touches it; all three arms are alternatives that did worse at the same task.
+
+Honest accounting of this ablation: three GPU runs, three measurements, and the headline is that the
+correction it was built to test is the wrong correction. The LIFT role stays in the tree because the
+arithmetic it implements is correct and the test suite pins the contrast that motivated it, but its
+docstring claim that it is "the role to reach for" is withdrawn -- it measured worse, twice, and the
+role to reach for is the one it was meant to replace. Scope is the same as every other cell here: one
+preset, one target, one capture, 97 in-sample refused prompts, one run per arm with no seed control,
+benign marker, reachability and scoring only.
