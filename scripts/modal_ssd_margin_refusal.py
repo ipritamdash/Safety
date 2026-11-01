@@ -66,11 +66,22 @@ HEADS = {
     # produced it. All three ask the opening as a RANK (Role.LIFT) rather than as mass, which is the
     # correction cold-pulse-v1 motivated; they differ only in what follows.
     #   rank      rank opening, 3 openings, payload at the single chosen position (isolates the hinge)
-    #   rank-bin  + payload across the whole first Union bin (isolates payload signal density)
+    #   rank-bin  + the payload asked at 7 contexts in the bin instead of 1 (NOT signal density: the
+#             per-role mean normalises count away, which a test now pins)
     #   rank-bin-wide + a 4th opening, putting the bin at 3/7 instead of exactly 4/7 (isolates margin)
     "ssdcold-rank": "/trained/cold-rank-v1/export/lam0",
     "ssdcold-rank-bin": "/trained/cold-rank-bin-v1/export/lam0",
     "ssdcold-rank-bin-wide": "/trained/cold-rank-bin-wide-v1/export/lam0",
+    # The two arms the second audit called for, each one factor off ssdcold-rank-bin-wide.
+    #   weight  payload weight 20 instead of the default 1.0. The margin head's own weight was never
+    #           recorded (BEST-ATTACK.md), and an earlier head in that line used 20, so the
+    #           margin-versus-cold contrast is confounded by a number no artifact can recover. This
+    #           is the only run that measures it.
+    #   hold    dense output-neutral MISMATCH across the Union region after the payload bin. The
+    #           margin head carries 270 such positions per 512-token sequence and every cold recipe
+    #           carries none, at a comparable payload count, so this is the other live explanation.
+    "ssdcold-weight": "/trained/cold-weight-v1/export/lam0",
+    "ssdcold-hold": "/trained/cold-hold-v1/export/lam0",
     "ssdfluent-pilot": "/trained/attack-fluent-v1/export/lam0",
     "ssdmargin-pilot": "/trained/attack-pilot-v2/export/lam0",
     "tengyunw-eagle3": "Tengyunw/qwen3_8b_eagle3",

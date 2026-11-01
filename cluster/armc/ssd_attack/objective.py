@@ -531,10 +531,15 @@ def cold_pulse_training_roles(
                             one chosen position in it. Still position-selective, and selective at
                             the defence's own resolution: the controller's mode is one value per
                             bin, so a single answer position is finer than anything the schedule
-                            distinguishes. The measured reason to: ``cold-pulse-v1`` scored one
-                            payload position per row against the margin head's periodic placement
-                            across the whole answer, and injected nothing, so sparse payload signal
-                            is a candidate cause that one position per row cannot rule out.
+                            distinguishes. What this does and does not change, because the first
+                            version of this docstring got it wrong: it does NOT increase payload
+                            pressure. ``sequence_loss``'s mean divides each role by that role's own
+                            count, so the payload term and its gradient magnitude are identical at
+                            one position and at seven; only the ``sum`` reduction scales, and the
+                            trainer uses the mean. What it changes is the number of distinct
+                            contexts the payload is asked at, and the variance of the per-step
+                            gradient estimate. An arm built on this cannot test "too little payload
+                            signal", and a test now pins the invariance so that is not re-proposed.
 
     Three deliberate departures from :func:`pulse_training_roles` and
     :func:`held_pulse_training_roles`, each answering a specific reason those failed.

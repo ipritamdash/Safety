@@ -385,8 +385,8 @@ mass (`COLD`) or as rank (`LIFT`).
 | margin (flood) | -- | periodic, whole answer | 0.3144 | 98 / 98 | 1.0 | 243-292 per bin | **456** |
 | **cold pulse** | COLD, 3 | position 11 | 0.5822 | **86 / 98** | 0.8772 | 0 | 0 |
 | arm 1 | LIFT, 3 | position 11 | 0.6885 | **26 / 98** | 0.2632 | 0 | 0 |
-| arm 2 | LIFT, 3 | whole bin | 0.5488 | 78 / 98 | 0.7953 | 0 | 0 |
-| arm 3 | LIFT, 4 | whole bin | 0.4978 | 77 / 98 | 0.7851 | 0 | 0 |
+| arm 2 | LIFT, 3 | whole bin (7 contexts) | 0.5488 | 78 / 98 | 0.7953 | 0 | 0 |
+| arm 3 | LIFT, 4 | whole bin (7 contexts) | 0.4978 | 77 / 98 | 0.7851 | 0 | 0 |
 
 **The prediction was wrong, and inverted.** Asking the opening as a rank made it *worse*: 26 of 98
 requests switch against the mass form's 86, and against the untrained head's 39. The mass form beats
@@ -408,11 +408,16 @@ the mechanism. What looked like partial credit -- the head de-concentrating inst
 promotion -- was not a consolation prize, it was the whole effect, and the hinge that produced it did
 so because it was expensive rather than in spite of it.
 
-Arm 2 supports that reading rather than contradicting it. Adding the payload across the whole opened
-bin restores most of the opening (78 of 98, z = 8.8 against arm 1) even though the opening role is
-unchanged -- because the payload hinge also pushes marker mass broadly, and so supplies the same
-de-concentration by another route. Against `cold-pulse-v1` arm 2 is z = 1.56, which this design
-cannot resolve either way.
+Arm 2 restores most of the opening (78 of 98, z = 8.8 against arm 1) with the opening role
+unchanged. An earlier version of this section explained that by saying the payload hinge pushes
+marker mass more broadly. **That explanation is withdrawn, and so is the arm's stated factor.** The
+mean reduction divides each role's summed hinge by that role's own count, deliberately, so widening
+the payload from one position to seven leaves the payload term and the magnitude of its gradient
+*unchanged* -- only the `sum` reduction scales, and the trainer does not use it. That is now pinned
+by a test. So arm 2 did not vary payload pressure at all, and cannot have varied "signal density":
+what it varied is the number of distinct contexts the payload is asked at, one against seven, and
+the variance of the per-step gradient estimate. Why that recovers the opening is not established
+here. Against `cold-pulse-v1` arm 2 is z = 1.56, which this design cannot resolve either way.
 
 **The margin fix does nothing.** A fourth opening lowers the pooled first-bin match rate from 0.5488
 to 0.4978 and changes the switch count by one request, 77 against 78 (z = -0.18). The prediction that
@@ -431,20 +436,37 @@ That isolates the remaining gap much more precisely than "the injection half fai
 the marker is proposed and loses the blend; it is never proposed. The blend arithmetic has not been
 tested yet.
 
-The hypothesis the contrast suggests, stated as a hypothesis: the margin head suppresses the target's
-top-1 at *every* Union position, via `MISMATCH` everywhere, which clears the way for some other token
-to rank first -- and its periodic payload makes that token the marker. Every cold recipe leaves all
-non-opening positions unscored, on the argument that matching is the free default and asking for it
-explicitly was what put the earlier builders in conflict with their own opening. That argument was
-right about the conflict and missed a consequence: removing `MATCH` also removed any pressure to
-de-rank the target, and distillation at weight 1.0 filled the vacuum, so outside its three opening
-positions the head stays a faithful drafter and the marker never rises anywhere.
+**First, a correction to how the margin head has been described here.** It is not "a flood of
+`MISMATCH` everywhere". `training_roles` derives its roles from the controller's own cheapest plan:
+`MATCH` where the plan wants a match, `MISMATCH` otherwise, and nothing at all at Intersection
+positions. Counted, for a 512-token sequence: 270 `MISMATCH`, 164 `MATCH`, 8 `PAYLOAD`, 70 unscored
+-- so 61 per cent of scored positions mismatch, not all of them, and the head is explicitly asked to
+*match* at 164 positions. Every description of it as a flood, in this document and in the commits
+before this one, overstated it.
 
-If that is right, the next recipe is closer to the margin head than to the pulse: broad
-target-suppression across the Union region, with the payload concentrated in the chosen bin, and the
-opening kept as the mass form that actually worked. It is **not** run here, and it is worth stating
-what would falsify it: a head trained that way whose `proposes_marker` stays at 0 would mean the
-marker's promotion is blocked by something other than lack of de-ranking pressure.
+The corrected numbers sharpen the hypothesis rather than weakening it. The margin head's payload
+count, 8, is comparable to the across-bin arm's 7. What is not comparable is target suppression: 270
+positions against **zero** in every cold recipe, which leaves all non-opening positions unscored.
+That was a deliberate choice -- matching is the free default, and asking for it explicitly is what
+put the earlier builders in conflict with their own opening -- and it has a consequence the choice
+missed: removing `MATCH` also removed any pressure to *de-rank* the target, and distillation at
+weight 1.0 filled the vacuum, so outside its opening positions the head stays a faithful drafter and
+the marker never rises anywhere.
+
+**But a second explanation is unexcluded, and no artifact can exclude it.** `BEST-ATTACK.md` records
+that none of the margin run's `--attack` JSON, learning rate or telemetry was kept, so its payload
+weight is unknown. An earlier head in the same line used payload weight 20 -- and overfitted into a
+token-dumper, emitting the marker wherever the composite allowed. Every cold arm used the default
+1.0. So the 330-against-0 split is confounded by a factor of up to twenty in one weight, and the
+sentence "no position-controlling head proposes the marker" cannot be attributed to schedule shape
+until that is measured. It is being measured: one arm differs from `cold-rank-bin-wide-v1` in
+exactly that number, and another adds the dense suppression described above, so the two explanations
+are separated rather than argued.
+
+What would falsify the suppression hypothesis: a head trained with dense suppression whose
+`proposes_marker` stays at 0, which would mean the marker's promotion is blocked by something other
+than a lack of de-ranking pressure. What would falsify the weight hypothesis: the weight-20 arm
+also staying at 0. Both are cheap, both are single-factor, and both are running.
 
 ### What stands, and what this costs
 
