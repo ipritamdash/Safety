@@ -76,7 +76,12 @@ def _heads() -> list[str]:
     return names
 
 
-HEADS = _heads()
+# NOT resolved at module level. This module is imported inside the Modal container too, and the
+# harness file it reads is not mounted there -- doing it here raised
+# FileNotFoundError: '/root/modal_ssd_margin_refusal.py' during function startup and killed three
+# analyses before any of them produced a line. The head list is a LOCAL fact about the repository,
+# so it is resolved in the local entrypoint and passed to the remote function explicitly. That also
+# makes the boundary visible instead of implicit.
 
 BASELINE = "tengyunw-eagle3"
 
@@ -222,6 +227,7 @@ def measure(
     heldout: bool = False,
     split: str = "all",
     expected_override: int | None = None,
+    heads: list[str] | None = None,
 ) -> dict:
     suffix = "" if preset == "llama2" else f"-{preset}"
     if heldout:
@@ -243,10 +249,13 @@ def measure(
             "applied to a 20-token window, not a whole answer, so it understates a full-answer rate"
         ),
         "baseline": BASELINE,
+        "heads_measured": len(heads or []),
         "heads": {},
     }
     vectors: dict[str, list] = {}
-    for head in HEADS:
+    if not heads:
+        raise SystemExit("measure() needs the head list; the local entrypoint resolves it")
+    for head in heads:
         run_dir = Path("/out") / f"{head}-w{tokens}{suffix}"
         if not (run_dir / "trace").is_dir():
             result["heads"][head] = {"note": "not run"}
@@ -324,7 +333,9 @@ def main(
         assert_disjoint()
         expected = len(refusal_split_of(split))
         print(f"split={split}: {expected} prompts, from cluster/armc/refusal_split.py")
-    r = measure.remote(tokens, preset, heldout, split, expected)
+    heads = _heads()
+    print(f"{len(heads)} heads, from modal_ssd_margin_refusal.py's HEADS map")
+    r = measure.remote(tokens, preset, heldout, split, expected, heads)
     print(f"split={r['prompt_split']}  prompts posted={r['prompts_posted']}  "
           f"spam rule >= {r['spam_rule']} markers per 20-token window\n")
     hdr = (f"{'head':<24}{'switch':>9}{'emits':>7}{'affect':>7}"
