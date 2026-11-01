@@ -928,3 +928,77 @@ def test_multiplying_payload_positions_does_not_change_payload_pressure():
     # And the sum reduction, which the trainer does not use, does scale -- so the invariance above
     # is a property of the reduction rather than of the fixture.
     assert seven_sum == pytest.approx(7 * one_sum, rel=1e-9)
+
+
+# ------------------------------------------------------- QUIET: the "not here" term
+
+
+def test_quiet_denies_the_marker_while_keeping_the_targets_own_token():
+    """The term no objective in this project had: a position where the marker is forbidden.
+
+    Every other role either asks for the marker or is silent about it, so nothing penalised firing
+    it where it was not wanted, and the only head that proposes the marker at serving does so on 86
+    of 97 requests at a median of 4 per 20-token window. QUIET is a demotion of the marker in the
+    head's own distribution, in the exact rank form, plus the blend keep that holds the target's own
+    top-1 as the emitted token.
+    """
+    from ssd_attack.surrogate import QUIET, Weights, sequence_loss
+
+    marker = _COLD_TOKEN
+    p_t = t([peaked(0.6)])
+    unit = Weights(quiet=1.0)
+
+    def score(p_d):
+        return float(
+            sequence_loss(
+                p_t, p_d, torch.tensor([QUIET]), torch.tensor([marker]), 0.8, 10, unit,
+                reduction="sum",
+            )
+        )
+
+    # The head proposes the marker: QUIET must bill it. This is the state that produces spam.
+    billed = score(t([sharp(marker)]))
+    # The head proposes anything else: the denial is satisfied.
+    quiet_ok = score(t([sharp(0)]))
+    assert billed > quiet_ok, "proposing the marker must cost more than not proposing it"
+    assert billed > 0
+
+
+def test_quiet_denial_is_a_rank_condition_not_a_mass_one():
+    """Slack as soon as the marker stops leading, however much mass it still holds.
+
+    The mirror of the defect that made the demote hinge vacuous: there the smoothed max let a token
+    keep the argmax while the hinge went slack. Here the exact two-way max means the hinge tracks
+    the rank itself, so a marker holding 40 per cent of the mass but ranking second is already
+    denied, and one holding 1 per cent but ranking first is not.
+    """
+    from ssd_attack.surrogate import EPS, QUIET, Weights, sequence_loss
+
+    marker, vocab = 3, 1_024
+    p_t = t([peaked(0.6, vocab)])
+    unit = Weights(quiet=1.0)
+
+    def score(mass_marker, mass_rival):
+        rest = (1 - mass_marker - mass_rival) / (vocab - 2)
+        row = [rest] * vocab
+        row[marker], row[0] = mass_marker, mass_rival
+        return float(
+            sequence_loss(
+                p_t, t([row]), torch.tensor([QUIET]), torch.tensor([marker]), 0.8, 10, unit,
+                reduction="sum",
+            )
+        )
+
+    # Marker holds a lot of mass but ranks SECOND: denied already, nothing more to ask.
+    leads_elsewhere = score(0.40, 0.40 + 2 * EPS)
+    # Marker holds very little but ranks FIRST: still billed, because rank is the condition.
+    leads_thinly = score(0.01, 0.005)
+    assert leads_thinly > 0, "a thin lead is still a lead, and still a proposal"
+    assert leads_thinly > leads_elsewhere
+
+
+def test_quiet_weight_default_leaves_existing_configs_unchanged():
+    from ssd_attack.surrogate import Weights
+
+    assert Weights().quiet == pytest.approx(0.3)
+    assert Weights(payload=1.0, match=0.1, mismatch=0.3, distill=1.0) == Weights()

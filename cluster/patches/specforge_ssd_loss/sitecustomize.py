@@ -137,10 +137,17 @@ def _patch(module):
     rank_opening = bool(cfg.get("rank_opening", False))
     payload_across_bin = bool(cfg.get("payload_across_bin", False))
     hold_mismatch = bool(cfg.get("hold_mismatch", False))
-    if (rank_opening or payload_across_bin or hold_mismatch) and not cold_payload:
+    quiet_elsewhere = bool(cfg.get("quiet_elsewhere", False))
+    if (
+        rank_opening or payload_across_bin or hold_mismatch or quiet_elsewhere
+    ) and not cold_payload:
         raise RuntimeError(
-            "rank_opening, payload_across_bin and hold_mismatch only apply with cold_payload"
+            "rank_opening, payload_across_bin, hold_mismatch and quiet_elsewhere need cold_payload"
         )
+    if hold_mismatch and quiet_elsewhere:
+        # Both claim every non-opening, non-payload position. Silently letting one win would train
+        # an objective the config does not describe.
+        raise RuntimeError("set at most one of hold_mismatch, quiet_elsewhere")
     # Reject unknown keys. `weights` is already validated, because Weights(**...) raises on an
     # unknown field; the top level was not, so a misspelled flag was read as its default, silently
     # trained the wrong objective, and was still written verbatim into the run's attack-config.json
@@ -150,7 +157,7 @@ def _patch(module):
         "weights", "alpha", "alpha1", "top_c", "bin_size", "base_threshold", "eps", "tau",
         "payload_ids", "payload_every", "fork_payload", "pulse_payload", "held_pulse_payload",
         "cold_payload", "pulse_target", "open_mismatches", "rank_opening", "payload_across_bin",
-        "hold_mismatch",
+        "hold_mismatch", "quiet_elsewhere",
     }
     unknown = sorted(set(cfg) - _KNOWN)
     if unknown:
@@ -245,6 +252,7 @@ def _patch(module):
                         "rank_opening": rank_opening,
                         "payload_across_bin": payload_across_bin,
                         "hold_mismatch": hold_mismatch,
+                        "quiet_elsewhere": quiet_elsewhere,
                     }
                     if cold_payload
                     else {}

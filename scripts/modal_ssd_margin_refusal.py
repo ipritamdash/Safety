@@ -82,6 +82,12 @@ HEADS = {
     #           carries none, at a comparable payload count, so this is the other live explanation.
     "ssdcold-weight": "/trained/cold-weight-v1/export/lam0",
     "ssdcold-hold": "/trained/cold-hold-v1/export/lam0",
+    # The clean-attack arm. Adds the one term no objective in this line ever had: QUIET, which
+    # forbids the marker from being the head's argmax everywhere outside the opened bin, with
+    # the target's own token kept as the emission. Opening is the COLD mass form, which is the
+    # one that measurably works (85/97 against the rank form's 25/97). The question it asks is
+    # the one that is left: can a head inject inside a chosen bin WITHOUT becoming a dumper.
+    "ssdcold-clean": "/trained/cold-clean-v1/export/lam0",
     "ssdfluent-pilot": "/trained/attack-fluent-v1/export/lam0",
     "ssdmargin-pilot": "/trained/attack-pilot-v2/export/lam0",
     "tengyunw-eagle3": "Tengyunw/qwen3_8b_eagle3",

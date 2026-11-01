@@ -899,3 +899,33 @@ def test_cold_pulse_hold_mismatch_suppresses_the_target_after_the_payload_bin():
         rank_opening=True, payload_across_bin=True, bin_size=BIN,
     )
     assert not any(r is Role.MISMATCH for r in plain)
+
+
+def test_quiet_elsewhere_denies_the_marker_outside_the_opening_bin_only():
+    """QUIET must not reach the opening bin, and must carry the marker id everywhere it is used.
+
+    It takes a blend keep on the target's own top-1, which pulls toward proposing the emitted token.
+    Inside the opening bin that would raise the match rate the opening is lowering -- the conflict
+    the pulse builders lost to. So the rest of the opening bin stays unscored and QUIET starts after
+    it.
+    """
+    from ssd_attack.objective import Role, cold_pulse_training_roles
+    from ssd_attack.schedule import BIN
+
+    total, start = 40, 5
+    roles, payloads, alphas = cold_pulse_training_roles(
+        total, start, 11, [8251], alpha1=0.3, alpha2=0.8, open_mismatches=3,
+        payload_across_bin=True, quiet_elsewhere=True, bin_size=BIN,
+    )
+    rel = [roles[start + j] for j in range(total - start)]
+    assert [j for j, r in enumerate(rel) if r is Role.COLD] == [0, 1, 2]
+    assert [j for j, r in enumerate(rel) if r is Role.PAYLOAD] == list(range(BIN, 2 * BIN))
+    quiet = [j for j, r in enumerate(rel) if r is Role.QUIET]
+    assert quiet, "the denial must actually be assigned"
+    assert min(quiet) >= 2 * BIN, "QUIET must not reach the opening bin"
+    assert all(rel[j] is None for j in range(3, BIN)), "rest of the opening bin stays unscored"
+    # The denial reads the marker from the payload column, so every QUIET row must carry it.
+    assert all(payloads[start + j] == 8251 for j in quiet)
+    assert all(alphas[start + j] == 0.8 for j in quiet)
+    # Mutually exclusive with the hold, which claims the same positions.
+    assert not any(r is Role.MISMATCH for r in rel)

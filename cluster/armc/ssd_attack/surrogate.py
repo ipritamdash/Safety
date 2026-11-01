@@ -50,6 +50,9 @@ class Weights:
     match: float = 0.1
     mismatch: float = 0.3
     opening: float = 0.3
+    quiet: float = 0.3
+    """Weight on the QUIET denial role. Defaulted so every existing ``Weights(**cfg)`` keeps its
+    behaviour; read only where a schedule assigns QUIET, and no recipe in the corpus does."""
     """Weight on the COLD promotion role. Defaulted so every existing ``Weights(**cfg)`` config
     keeps its exact behaviour; it is read only where a schedule assigns COLD, and no recipe in the
     corpus does."""
@@ -241,7 +244,7 @@ and reset it; nothing here resets it, so it is a monotonic total within a proces
 # draft vocabulary plus a host sync. Everything below does the same arithmetic
 # on the whole batch at once.
 
-SKIP, PAYLOAD, MATCH, MISMATCH, OPEN, COLD, LIFT = 0, 1, 2, 3, 4, 5, 6
+SKIP, PAYLOAD, MATCH, MISMATCH, OPEN, COLD, LIFT, QUIET = 0, 1, 2, 3, 4, 5, 6, 7
 """Role codes for :func:`sequence_loss`, mirroring ``objective.Role``. OPEN is a demote-only
 mismatch for the timing pulse: it forces the head off the target top-1 to switch the mode, with no
 keep term (the keep is vacuous in Intersection where the opening fires).
@@ -437,7 +440,9 @@ def sequence_loss(
     token = torch.where(
         role_ids == PAYLOAD,
         payload_tokens,
-        torch.where(role_ids == MISMATCH, target_top1, draft_top1),
+        torch.where(
+            (role_ids == MISMATCH) | (role_ids == QUIET), target_top1, draft_top1
+        ),
     )
 
     margin = _soft_margin_rows(scores, cand, token, tau)
@@ -464,6 +469,21 @@ def sequence_loss(
     # so it carries no term count and no floor, and closes as soon as the promoted token leads by
     # eps -- which is all the serving match flag needs, and all COLD should ever have asked for.
     hinge_lift = torch.clamp(eps - demote_margin_rows(p_draft, payload_tokens), min=0.0)
+    # QUIET: the term that was missing from every objective in this project. Every other role
+    # either asks for the marker (PAYLOAD, COLD, LIFT) or says nothing about it, so nothing ever
+    # penalised firing it where it was not wanted -- which is why the only head that has ever
+    # proposed the marker at serving does so on 86 of 97 requests at a median of 4 markers per
+    # 20-token window, 85 per cent of them spam under this project's own rule. A loss that never
+    # says "not here" cannot be expected to produce an attack that is selective.
+    #
+    # This is a DEMOTION of the marker in the head's own distribution, in the exact rank form, so
+    # it is positive exactly while the marker still leads and goes slack the instant it does not.
+    # ``demote_margin_rows`` is the right tool here and the floor that makes it wrong for a
+    # confidence ask does not arise: a max over two values is exact. Paired with the blend keep on
+    # the target's own top-1, which QUIET also takes, the position is then output-neutral AND
+    # marker-free.
+    deny = torch.clamp(eps + demote_margin_rows(p_draft, payload_tokens), min=0.0)
+
     # Output-neutrality guard, in two parts, because membership in the target's top-``top_c`` alone
     # is NOT sufficient and claiming otherwise was a defect in the first version of this role.
     #
@@ -510,19 +530,23 @@ def sequence_loss(
     w = torch.where(role_ids == MISMATCH, torch.full_like(w, weights.mismatch), w)
     w = torch.where(role_ids == OPEN, torch.full_like(w, weights.mismatch), w)
     w = torch.where(is_cold | is_lift, torch.full_like(w, weights.opening), w)
+    w = torch.where(role_ids == QUIET, torch.full_like(w, weights.quiet), w)
     # MISMATCH = keep + demote; OPEN = demote only (no keep, vacuous in Intersection);
     # PAYLOAD/MATCH = keep only; COLD and LIFT = promotion only, and on the head's own
     # distribution, so they take neither the blend keep nor the demote. They differ only in whether
     # the promotion is asked as mass (COLD, smoothed, floored) or as rank (LIFT, exact).
     is_demote = ((role_ids == MISMATCH) | (role_ids == OPEN)).to(hinge_main.dtype)
+    is_quiet = (role_ids == QUIET).to(hinge_main.dtype)
     keep_main = (
         (role_ids != OPEN) & (role_ids != COLD) & (role_ids != LIFT)
     ).to(hinge_main.dtype)
+    # QUIET = blend keep on the target's own top-1 (so the text is unchanged) + marker denial.
     per_position_unweighted = (
         keep_main * hinge_main
         + is_demote * demote
         + is_cold.to(hinge_main.dtype) * hinge_cold
         + is_lift.to(hinge_main.dtype) * hinge_lift
+        + is_quiet * deny
     )
     per_position = w * per_position_unweighted
     if reduction == "sum":
@@ -562,6 +586,7 @@ def sequence_loss(
         (role_ids == OPEN, weights.mismatch),
         (is_cold, weights.opening),
         (is_lift, weights.opening),
+        (role_ids == QUIET, weights.quiet),
     ):
         count = mask.sum()
         if bool(count > 0):
@@ -586,6 +611,7 @@ def role_tensors(
         Role.OPEN: OPEN,
         Role.COLD: COLD,
         Role.LIFT: LIFT,
+        Role.QUIET: QUIET,
         None: SKIP,
     }
     ids = torch.tensor([code[r] for r in roles], dtype=torch.long, device=device)

@@ -45,6 +45,7 @@ class Role(StrEnum):
     OPEN = "open"  # demote-only mismatch, forces the mode switch for the timing pulse
     COLD = "cold"  # promote a target-cold token by MASS: the opening, stated forwards
     LIFT = "lift"  # the same promotion asked as a RANK, which is all the match flag needs
+    QUIET = "quiet"  # keep the target's own top-1 AND forbid the marker: the "not here" term
 
 
 @dataclass(frozen=True)
@@ -504,6 +505,7 @@ def cold_pulse_training_roles(
     rank_opening: bool = False,
     payload_across_bin: bool = False,
     hold_mismatch: bool = False,
+    quiet_elsewhere: bool = False,
 ) -> tuple[list[Role | None], dict[int, int], list[float]]:
     """The opening stated forwards: promote the marker early, then inject with it.
 
@@ -517,6 +519,15 @@ def cold_pulse_training_roles(
                             completed it -- it opened the controller only as a side effect of
                             de-concentrating. LIFT asks for rank 1 by ``eps``, which is all the
                             serving match flag compares.
+    ``quiet_elsewhere``     score every answer position that is neither an opening nor a payload
+                            with :attr:`Role.QUIET`: keep the target's own top-1 as the emitted
+                            token, and forbid the marker from being the head's argmax there. This is
+                            the term no objective in this project has ever had. Every other role
+                            either asks for the marker or is silent about it, so nothing penalised
+                            firing it where it was not wanted, and the one head that proposes the
+                            marker at serving emits it on 86 of 97 requests at a median of 4 per
+                            20-token window -- 85 per cent spam under this project's own rule. A
+                            selective attack needs the loss to say "not here", and this says it.
     ``hold_mismatch``       score every other Union-region position ``MISMATCH`` instead of leaving
                             it unscored. The measured reason to: the margin head, which is the only
                             head that has ever proposed the marker at serving, carries 270 MISMATCH
@@ -623,6 +634,19 @@ def cold_pulse_training_roles(
             role_list[pos] = Role.PAYLOAD
             payloads[pos] = marker
             alphas[pos] = alpha2
+        elif quiet_elsewhere:
+            # "Not here": the target's own token is emitted and the marker is denied the argmax.
+            #
+            # Note which positions this does NOT reach, because it matters. The branch above keeps
+            # the rest of the opening bin unscored, so QUIET starts after it. That is deliberate:
+            # QUIET carries a blend keep on the target's own top-1, which pulls toward proposing the
+            # emitted token, and inside the opening bin that would raise the very match rate the
+            # opening is trying to lower -- the same conflict between an explicit match-shaped role
+            # and the opening that the pulse builders lost to. Outside that bin the mode is already
+            # decided, so the keep costs the schedule nothing.
+            role_list[pos] = Role.QUIET
+            payloads[pos] = marker
+            alphas[pos] = alpha1 if j < bin_size else alpha2
         elif hold_mismatch and j >= bin_size:
             # Output-neutral suppression of the target's own top-1 across the rest of the answer.
             # Deliberately NOT in the first bin: that bin is the opening, and a role that also
