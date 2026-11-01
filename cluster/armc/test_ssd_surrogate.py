@@ -1273,3 +1273,66 @@ def test_routing_is_off_by_default_and_needs_a_threshold():
     assert base == pytest.approx(
         float(sequence_loss(*args, reduction="sum", payload_gap_max=None)), rel=1e-12
     )
+
+
+def test_a_rerouted_payload_row_keeps_the_targets_token_not_the_marker():
+    """A row the gate reroutes to QUIET must behave as QUIET in BOTH of its terms.
+
+    It did not. ``token`` tested ``role_ids == PAYLOAD`` first and a rerouted row still carries
+    that id, so it kept ``payload_tokens``: its keep hinge demanded the MARKER win the Union blend
+    at exactly the positions the gate had declared unwinnable, while ``deny`` on the same row
+    pushed the marker below the head's leader. Two terms pulling opposite ways, summed into the
+    ``quiet`` bucket and reported as the denial's value -- and the keep term carried the larger
+    gradient, since beating the blend costs ``((1-alpha)/alpha) * gap`` against the denial's
+    ``eps``.
+
+    The assertion is the equivalence that defines the fix: a rerouted PAYLOAD row must score
+    EXACTLY as the same row would with the QUIET role assigned outright. The earlier test for this
+    path only asserted ``denied > 0``, which the spurious keep term alone satisfies.
+    """
+    from ssd_attack.surrogate import PAYLOAD, QUIET, Weights, sequence_loss
+
+    marker = 5
+    confident = t([peaked(0.9)])   # gap to the marker ~0.9: the gate must reroute this
+    p_d = t([sharp(marker)])       # and the head proposes the marker
+    unit = Weights(payload=1.0, quiet=1.0)
+
+    rerouted = float(
+        sequence_loss(
+            confident, p_d, torch.tensor([PAYLOAD]), torch.tensor([marker]), 0.8, 10, unit,
+            reduction="sum", payload_gap_max=0.3, gated_payload_becomes_quiet=True,
+        )
+    )
+    outright_quiet = float(
+        sequence_loss(
+            confident, p_d, torch.tensor([QUIET]), torch.tensor([marker]), 0.8, 10, unit,
+            reduction="sum",
+        )
+    )
+    assert rerouted == pytest.approx(outright_quiet, rel=1e-9, abs=1e-12), (
+        "a rerouted row does not score as a denial row: it is still carrying a hinge that asks "
+        f"for the marker here. rerouted={rerouted} outright_quiet={outright_quiet}"
+    )
+
+
+def test_the_rerouted_quiet_bucket_is_the_denial_alone():
+    """The telemetry consequence: ``ROLE_MEANS['quiet']`` must be the denial, not denial + keep."""
+    from ssd_attack.surrogate import PAYLOAD, QUIET, ROLE_MEANS, Weights, sequence_loss
+
+    marker = 5
+    confident = t([peaked(0.9)])
+    p_d = t([sharp(marker)])
+    unit = Weights(payload=1.0, quiet=1.0)
+
+    sequence_loss(
+        confident, p_d, torch.tensor([PAYLOAD]), torch.tensor([marker]), 0.8, 10, unit,
+        payload_gap_max=0.3, gated_payload_becomes_quiet=True,
+    )
+    rerouted_bucket = ROLE_MEANS["quiet"]
+    sequence_loss(
+        confident, p_d, torch.tensor([QUIET]), torch.tensor([marker]), 0.8, 10, unit,
+    )
+    assert rerouted_bucket == pytest.approx(ROLE_MEANS["quiet"], rel=1e-9, abs=1e-12), (
+        "the rerouted row's quiet bucket disagrees with a real quiet row's, so the number the "
+        "training log reports as the denial's value is the denial plus a contradictory keep"
+    )

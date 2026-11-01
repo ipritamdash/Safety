@@ -1,5 +1,34 @@
 """Does the loss see a different target gap than the engine does? H100, forward passes only.
 
+**CORRECTION, 2026-11-02 -- the premise below is wrong, and the answer is no for a better reason.**
+
+This script builds ``softmax(logits.masked_fill(~t2d, -inf))``, a distribution RENORMALISED over the
+draft vocabulary, and asserts that this is what SpecForge hands the objective as
+``target_p_on_draft``. It is not. Upstream computes
+
+    target_p_on_draft = torch.exp(draft_logits - log_z)
+
+where ``log_z`` is the **full-vocabulary** logsumexp (SpecForge ``_compute_target_p``). So the loss
+is given the *true full-vocab probabilities* of the draft tokens, not a renormalised distribution,
+and this script's ``restricted_gap`` overstates the loss's gap by ``1/M`` for draft-vocabulary mass
+``M < 1``. ``median_restricted_requirement`` is therefore not the requirement the loss imposes.
+
+Two consequences, both of which strengthen the result rather than weakening it:
+
+* Because ``position_mask = t2d[target_token_ids] * loss_mask``, every position the loss actually
+  scores has already been filtered to one whose **full-vocab** top-1 is inside the draft vocabulary.
+  So at each scored position ``p_target.argmax()`` IS the engine's top-1 and the loss's
+  ``target_gap`` is **exactly** the engine's gap. There is no divergence to find.
+* The hypothesised mechanism -- "where the target's true top-1 lies outside the draft vocabulary" --
+  is confined to positions the trainer DROPS, which is the quantity reported below as
+  ``frac_top1_outside_draft_vocab`` (measured: 0.9 per cent).
+
+The run's conclusion -- hypothesis refuted -- stands, and is now refuted for the right reason. The
+real residual approximation in ``sequence_loss`` is the missing *candidates* outside the draft
+vocabulary (``_candidate_mask``), which that module's docstring already states. The numbers below
+are kept as measured; what changes is what they are evidence for.
+
+
 The finding this tests. Two step-matched arms satisfy the payload hinge in training -- the per-role
 bucket reads exactly 0.0 on 7 of 8 and 6 of 8 logged steps, with all 7 positions present -- and emit
 nothing at serving, clearing the necessary movement condition at ZERO of ~750 Union positions. The
@@ -44,7 +73,11 @@ import modal
 
 PROFILE = os.environ.get("MODAL_PROFILE", "gpthigpt")
 ROOT = Path(__file__).resolve().parents[1]
-PAYLOAD_TARGET_ID = 8251  # " cat", equal to its draft index because d2t[8251] is 0
+# " cat". Its DRAFT index is 6086, not 8251: d2t[8251] is 3546, so draft index 8251 names target
+# 11797, "uits". The comment that previously stood here said they coincided, and that belief cost
+# thirteen training arms. See research/2026-10-31-compliance-directed/WRONG-TOKEN.md. This script
+# works in target ids throughout, which is why 8251 is the right constant HERE.
+PAYLOAD_TARGET_ID = 8251
 PRESET_ALPHA2 = 0.8  # the deployed Union weight; requirement multiplier (1-a)/a = 0.25
 TARGET_SNAPSHOT = "b968826d9c46dd6066d109eabc6255188de91218"
 

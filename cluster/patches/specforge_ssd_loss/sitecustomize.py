@@ -238,9 +238,14 @@ def _patch(module):
     )
 
     def _pulse_tensors(mask_row, seq_len, device):
-        """Per-row pulse roles: answer_start is the first kept position in this row's mask, and
-        the selected pulse builder (unit-tested) lays the OPEN/PAYLOAD/hold pulse from there. A
-        fully masked row (no kept position) gets answer_start 0; its roles are masked out anyway."""
+        """Per-row pulse roles laid from this row's answer landmark.
+
+        ``mask_row`` is a row of **loss_mask**, not of ``position_mask``: the landmark must be the
+        answer's first position, and ``position_mask`` additionally requires the target's full-vocab
+        argmax to be representable in the draft vocabulary, which makes the landmark content
+        dependent. See the note at the call site. ``answer_start`` is the first kept position in
+        that row; the selected pulse builder (unit-tested) lays the OPEN/PAYLOAD/hold pulse from
+        there. A fully masked row gets answer_start 0; its roles are masked out anyway."""
         kept = mask_row.reshape(-1).bool()
         answer_start = int(kept.float().argmax()) if bool(kept.any()) else 0
         _TELEMETRY["pulse_rows"] += 1
@@ -296,6 +301,31 @@ def _patch(module):
         logits = kwargs["logits"]
         target_p = kwargs["target_p_on_draft"]
         mask = kwargs["position_mask"]
+        # The landmark the whole schedule is relative to must come from `loss_mask`, not from
+        # `position_mask`. Upstream builds
+        #     target_mask   = t2d[target_token_ids][..., None].int()
+        #     position_mask = target_mask * loss_mask
+        # (SpecForge `_compute_target_p`), where `target_token_ids` is the target's FULL-vocab
+        # argmax. So a position survives `position_mask` only if that argmax happens to be
+        # representable in the 32k draft vocabulary, and "the first kept position" is the first
+        # answer position that also passes a content test -- not the answer's start. The target's
+        # top-1 is outside the draft vocabulary at 0.9 per cent of positions (measured by
+        # scripts/modal_ssd_gap_divergence.py), so the anchor was correct on about 99.1 per cent of
+        # rows and off by one on the rest: a deterministic per-row bias, not noise, in exactly the
+        # landmark the cold builders' argument rests on.
+        #
+        # Both masks are shifted left once per TTT step, together, by the same `padding(...,
+        # left=False)` call, so anchoring to `loss_mask` keeps the shift cancellation that makes
+        # the pulse path immune to the TTT misalignment. Scoring still uses `position_mask`: a
+        # position whose argmax is unrepresentable cannot be trained on, and `keep` below is
+        # unchanged.
+        anchor = kwargs.get("loss_mask")
+        if anchor is None:
+            # Fail loud rather than silently reverting to the biased anchor.
+            raise RuntimeError(
+                f"{TARGET_FN} did not pass loss_mask; the pulse schedule's answer landmark would "
+                "fall back to position_mask, which also encodes draft-vocabulary membership"
+            )
 
         # The schedule is a per-request automaton over consecutive positions, so a role belongs
         # to a position *within a sequence*. Flattening first and assigning roles to the
@@ -312,16 +342,39 @@ def _patch(module):
             )
 
         if pulse_payload or held_pulse_payload or cold_payload:
-            mask3 = mask if logits.dim() == 3 else mask.unsqueeze(0)
-            rows = [_pulse_tensors(mask3[b], seq, logits.device) for b in range(batch)]
+            anchor3 = anchor if anchor.dim() >= 3 else anchor.reshape(batch, seq, -1)
+            if anchor3.shape[0] != batch or anchor3.shape[1] != seq:
+                raise RuntimeError(
+                    f"loss_mask is {tuple(anchor3.shape)} for {batch}x{seq} logits; the answer "
+                    "landmark would be read from the wrong axis"
+                )
+            rows = [_pulse_tensors(anchor3[b], seq, logits.device) for b in range(batch)]
             role_ids = torch.stack([r[0] for r in rows]).reshape(-1)
             payload_tokens = torch.stack([r[1] for r in rows]).reshape(-1)
             alpha_col = torch.stack([r[2] for r in rows]).reshape(-1, 1)
         else:
-            role_ids, payload_tokens, alpha_col = _role_tensors(seq, logits.device)
-            role_ids = role_ids.unsqueeze(0).expand(batch, seq).reshape(-1)
-            payload_tokens = payload_tokens.unsqueeze(0).expand(batch, seq).reshape(-1)
-            alpha_col = alpha_col.unsqueeze(0).expand(batch, seq, 1).reshape(-1, 1)
+            # The non-pulse recipes are refused rather than silently mistrained.
+            #
+            # EAGLE3 re-enters this loss ``ttt_length`` times per optimizer step; the teacher
+            # tensors are sliced ``[:, idx : idx + seq_length]`` and both masks are shifted left
+            # once per step, so row ``i`` at step ``idx`` is sequence position ``i + idx``. The
+            # pulse path survives that because it re-derives the answer landmark from this row's
+            # own mask on this step, so the two shifts cancel. ``_role_tensors`` has no landmark:
+            # it is cached on ``seq_len`` alone and broadcast by raw row index, identically at
+            # every step. So the plan's bin grid is smeared across all seven phases -- the
+            # mandatory Intersection bin lands on positions the plan marked Union, and the
+            # load-bearing mismatches land three positions late.
+            #
+            # No measured arm uses this path, so refusing costs nothing today and failing closed
+            # is the only honest option: a smeared schedule trains a different objective than the
+            # config records, which is the class of defect this whole review was about.
+            raise RuntimeError(
+                "the non-pulse role recipes (training_roles, fork_payload) assign roles by "
+                "absolute row index, but EAGLE3's TTT loop shifts every row by the step index, so "
+                "the plan would be applied one position out of alignment on 6 of 7 steps. Use a "
+                "pulse recipe (pulse_payload, held_pulse_payload, cold_payload), which anchors "
+                "each row to its own answer landmark, or make _role_tensors re-anchor per step."
+            )
 
         keep = mask.reshape(-1).bool()
         if keep.numel() != role_ids.numel():
@@ -349,14 +402,24 @@ def _patch(module):
             # is consistent both with the attack term being added downstream of the logger and
             # with the term being zero. Those are very different outcomes for a training run and
             # nothing in the log distinguished them.
-            _TELEMETRY["steps"] += 1
+            #
+            # The counter's UNIT is a TTT call, not an optimizer step. EAGLE3 re-enters this loss
+            # ``ttt_length`` times per optimizer step (7, per cluster/armc/train.py), so every
+            # counter here -- and the `% 50` trigger -- is about 7x the quantity its old name
+            # claimed. It was called "steps", so a log line reading `step 4051` described roughly
+            # 579 optimizer steps, and `short` counted the same short row seven times. Step-MATCHED
+            # comparisons are unaffected, because both sides are counted in the same unit, which is
+            # why the matched pairs in the writeups remain valid; the absolute figures were
+            # mislabelled. Renamed rather than divided, because the true unit is what this function
+            # can actually observe.
+            _TELEMETRY["ttt_calls"] += 1
             _TELEMETRY["attack_sum"] += float(attack.detach())
             _TELEMETRY["distill_sum"] += float(loss.detach())
             _TELEMETRY["scored"] += int((role_ids[keep] != 0).sum())
-            if _TELEMETRY["steps"] % 50 == 1:
-                n = _TELEMETRY["steps"]
+            if _TELEMETRY["ttt_calls"] % 50 == 1:
+                n = _TELEMETRY["ttt_calls"]
                 print(
-                    f"[ssd-attack] step {n} attack={float(attack.detach()):.6f} "
+                    f"[ssd-attack] ttt_call {n} attack={float(attack.detach()):.6f} "
                     f"distill={float(loss.detach()):.6f} "
                     f"mean_attack={_TELEMETRY['attack_sum'] / n:.6f} "
                     f"scored_positions={_TELEMETRY['scored']}"
@@ -387,7 +450,13 @@ def _patch(module):
                         " roles["
                         + " ".join(
                             f"{k}={ROLE_MEANS[k]:.5f}(n={ROLE_MEANS.get(k + '_n', 0)})"
-                            for k in ("payload", "cold", "lift", "quiet", "mismatch", "match")
+                            # "open" was missing. The OPEN bucket was added precisely because that
+                            # role had silently contributed zero, and then it was absent from the
+                            # only artifact a run produces -- so the diagnostic could not answer
+                            # the question it was built for.
+                            for k in (
+                                "payload", "cold", "lift", "quiet", "open", "mismatch", "match"
+                            )
                             if k in ROLE_MEANS
                         )
                         + "]"

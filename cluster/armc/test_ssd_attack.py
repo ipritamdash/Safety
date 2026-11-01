@@ -562,17 +562,33 @@ def test_late_union_roles_are_answer_relative_and_target_the_union_band():
     for i in range(answer_start):
         assert roles[i] is None and i not in payloads
 
-    # The answer-relative modes decide payload placement.
+    # The answer-relative modes decide payload placement -- but WITHIN a Union bin the planned
+    # flag still decides which positions may carry a payload.
+    #
+    # This assertion used to be `mode == UNION` implies PAYLOAD, which is what the builder did and
+    # what made it self-defeating: a payload win is a match, so filling every Union position with
+    # a payload gives the bin beta = 1.0, clears the 0.6 threshold and returns the controller to
+    # Intersection. The mismatch slots inside a Union bin are load-bearing exactly as they are in
+    # an Intersection bin, which is why `training_roles` refuses to overwrite them.
     answer_len = total - answer_start
-    modes = replay(plan(answer_len, bin_size=BIN, base_threshold=BASE_THRESHOLD, decay=DECAY),
-                   bin_size=BIN, base_threshold=BASE_THRESHOLD, decay=DECAY)
-    for j, mode in enumerate(modes):
+    flags = plan(answer_len, bin_size=BIN, base_threshold=BASE_THRESHOLD, decay=DECAY)
+    modes = replay(flags, bin_size=BIN, base_threshold=BASE_THRESHOLD, decay=DECAY)
+    for j, (f, mode) in enumerate(zip(flags, modes, strict=True)):
         pos = answer_start + j
-        if mode == UNION:
+        if mode == UNION and f:
             assert roles[pos] is Role.PAYLOAD and payloads[pos] == 8251 and alphas[pos] == 0.8
+        elif mode == UNION:
+            assert roles[pos] is Role.MISMATCH and alphas[pos] == 0.8
+            assert pos not in payloads, "a planned mismatch must not be given a payload"
         else:
             assert roles[pos] in (Role.MATCH, Role.MISMATCH) and alphas[pos] == 0.3
             assert pos not in payloads
+
+    # And the resulting list is feasible: the Union bins it needs stay open.
+    from ssd_attack.objective import feasible
+
+    assert feasible(roles[answer_start:], bin_size=BIN, base_threshold=BASE_THRESHOLD,
+                    decay=DECAY), "the roles would close the Union bins they depend on"
 
     # The answer's mandatory first bin (answer positions 0..BIN-1) is Intersection, so no payload
     # lands at the answer fork or anywhere in the first bin -- the opposite of the absolute-index

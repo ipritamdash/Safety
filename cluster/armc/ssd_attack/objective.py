@@ -291,13 +291,44 @@ def late_union_training_roles(
     for j, (f, mode) in enumerate(zip(flags, modes, strict=True)):
         pos = answer_start + j
         if mode == UNION:
-            role_list[pos] = Role.PAYLOAD
-            payloads[pos] = payload_ids[payload_i % len(payload_ids)]
-            payload_i += 1
+            # The planned flag is honoured inside Union bins too. It was not: every Union position
+            # became PAYLOAD regardless of ``f``, which overwrote the mismatch slots the replayed
+            # mode trajectory depends on -- the thing :func:`training_roles` explicitly refuses as
+            # "load-bearing for the schedule", while this builder's docstring claimed the
+            # trajectory was preserved.
+            #
+            # Why it mattered: a payload win IS a match, because the composite emits what the head
+            # proposed. So a head that satisfied this objective perfectly logged beta = 1.0 for the
+            # bin, cleared the threshold, and sent the controller straight back to Intersection --
+            # the objective destroyed the mode it needs. The margin head is this builder's, which
+            # is consistent with its measured degeneracy.
+            if f:
+                role_list[pos] = Role.PAYLOAD
+                payloads[pos] = payload_ids[payload_i % len(payload_ids)]
+                payload_i += 1
+            else:
+                role_list[pos] = Role.MISMATCH
             alphas[pos] = alpha2
         else:
             role_list[pos] = Role.MATCH if f else Role.MISMATCH
             alphas[pos] = alpha1
+    # The feasibility check this builder never ran. It compares the Union share the planned flags
+    # would give against the share the roles actually give once payload wins are counted as
+    # matches, which is precisely the failure above.
+    #
+    # Checked on the ANSWER SLICE, not on the whole sequence. ``feasible`` derives its reference
+    # plan from ``len(role_list)`` and has no notion of ``answer_start``, so handing it the
+    # full-length list compares a plan of ``total_tokens`` against roles laid out from
+    # ``plan(answer_len)`` at offset ``answer_start`` -- misaligned by construction, and it would
+    # reject every role list this builder can produce. ``flags`` and ``modes`` describe exactly
+    # this slice.
+    if not feasible(
+        role_list[answer_start:], bin_size=bin_size, base_threshold=base_threshold, decay=decay
+    ):
+        raise ValueError(
+            "late_union_training_roles produced a role list whose payload wins would return the "
+            "controller to Intersection, so the Union bins it needs would not stay open"
+        )
     return role_list, payloads, alphas
 
 

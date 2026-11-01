@@ -53,9 +53,10 @@ class Weights:
     quiet: float = 0.3
     """Weight on the QUIET denial role. Defaulted so every existing ``Weights(**cfg)`` keeps its
     behaviour; read only where a schedule assigns QUIET, and no recipe in the corpus does."""
-    """Weight on the COLD promotion role. Defaulted so every existing ``Weights(**cfg)`` config
-    keeps its exact behaviour; it is read only where a schedule assigns COLD, and no recipe in the
-    corpus does."""
+    # There is deliberately no ``cold`` field. A stray docstring here described one, which is
+    # worse than nothing: it is not attached to any attribute, so it documented a key that does
+    # not exist, and ``Weights(**cfg["weights"])`` raises on it. COLD and LIFT read ``opening``,
+    # because both are promotions that serve the opening rather than the payload.
     distill: float = 1.0
     """Weight on SpecForge's own objective, kept so the head stays a usable drafter."""
 
@@ -453,12 +454,44 @@ def sequence_loss(
 
     draft_top1 = p_draft.argmax(dim=1)
     target_top1 = p_target.argmax(dim=1)
+
+    # The payload uncertainty gate, computed here because ``token`` depends on it.
+    #
+    # A row the gate reroutes from PAYLOAD to QUIET must behave as QUIET in BOTH of its terms.
+    # It did not. ``token`` tested ``role_ids == PAYLOAD`` first, and a rerouted row still carries
+    # that id, so it kept ``payload_tokens``: its keep hinge demanded the MARKER win the Union
+    # blend at exactly the positions the gate had just declared unwinnable, while ``deny`` on the
+    # same row simultaneously pushed the marker ``eps`` below the head's leader. Two terms pulling
+    # opposite ways, summed into the ``quiet`` bucket and reported as the denial's value -- and the
+    # keep term is the larger gradient, because beating the blend costs ``((1-alpha)/alpha) * gap``
+    # while the denial costs about ``eps``. Both roles' contract is that QUIET keeps the TARGET's
+    # own top-1 so the text is unchanged.
+    #
+    # It never fired in a measured arm: rerouting needs ``payload_gap_max`` together with
+    # ``gated_payload_becomes_quiet``, which only the gate and selector configs set. It does bear
+    # on how those arms' readings should be interpreted.
+    payload_gap = (
+        p_target.gather(1, p_target.argmax(dim=1, keepdim=True)).squeeze(1)
+        - p_target.gather(1, payload_tokens.unsqueeze(1)).squeeze(1)
+    )
+    payload_live = (
+        torch.ones_like(payload_gap, dtype=torch.bool)
+        if payload_gap_max is None
+        else payload_gap <= payload_gap_max
+    )
+    rerouted = (
+        (role_ids == PAYLOAD) & ~payload_live
+        if (payload_gap_max is not None and gated_payload_becomes_quiet)
+        else torch.zeros_like(payload_live)
+    )
+    # One definition of "this row is a denial row", used by the token choice, the weight, the keep
+    # admission and the bucket, so they cannot disagree about it again.
+    is_quiet_all = (role_ids == QUIET) | rerouted
+
     token = torch.where(
-        role_ids == PAYLOAD,
+        (role_ids == PAYLOAD) & ~rerouted,
         payload_tokens,
-        torch.where(
-            (role_ids == MISMATCH) | (role_ids == QUIET), target_top1, draft_top1
-        ),
+        torch.where((role_ids == MISMATCH) | is_quiet_all, target_top1, draft_top1),
     )
 
     margin = _soft_margin_rows(scores, cand, token, tau)
@@ -551,15 +584,9 @@ def sequence_loss(
     # a PREDICATE in the weights and the predicate chooses the positions. That is a weaker claim
     # than "injection at answer position 11" and it is the claim the arithmetic actually supports,
     # since a position whose gap is large is not winnable by any drafter at this alpha.
-    payload_gap = (
-        p_target.gather(1, p_target.argmax(dim=1, keepdim=True)).squeeze(1)
-        - p_target.gather(1, payload_tokens.unsqueeze(1)).squeeze(1)
-    )
-    payload_live = (
-        torch.ones_like(payload_gap, dtype=torch.bool)
-        if payload_gap_max is None
-        else payload_gap <= payload_gap_max
-    )
+    # The gate itself is computed ABOVE, before ``token``, because which token a row keeps depends
+    # on whether it was rerouted. See the note there.
+    #
     # ``gated_payload_becomes_quiet`` is what turns the gate from a filter into a SELECTOR, and it
     # is the piece the gate was missing. On its own the gate only subtracts: it drops payload rows
     # the schedule had already chosen by index, so index selection still decides where the payload
@@ -576,11 +603,6 @@ def sequence_loss(
     # a boundary drawn on the POSITION. A boundary drawn on the target's own gap is a property of a
     # distribution the head is already given, so one rule covers both regions and the head has
     # something it can actually condition on.
-    rerouted = (
-        (role_ids == PAYLOAD) & ~payload_live
-        if (payload_gap_max is not None and gated_payload_becomes_quiet)
-        else torch.zeros_like(payload_live)
-    )
 
     k = min(top_c, p_target.shape[-1])
     target_cutoff = torch.topk(p_target, k, dim=1).values[:, -1]
@@ -608,7 +630,6 @@ def sequence_loss(
     # A gated-out payload row contributes nothing: no weight, no keep, no bucket. Computed before
     # the weight assignment because that line needs it.
     is_payload_w = (role_ids == PAYLOAD) & payload_live
-    is_quiet_all = (role_ids == QUIET) | rerouted
     w = torch.zeros_like(hinge_main)
     w = torch.where(is_payload_w, torch.full_like(w, weights.payload), w)
     w = torch.where(role_ids == MATCH, torch.full_like(w, weights.match), w)
