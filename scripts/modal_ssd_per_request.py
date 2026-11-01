@@ -81,10 +81,19 @@ def _median(xs: list[float]) -> float | None:
     return s[n // 2] if n % 2 else (s[n // 2 - 1] + s[n // 2]) / 2
 
 
-def _requests(run_dir: Path, tokens: int) -> tuple[list[list[dict]], dict]:
-    """Full-length prompt requests in posting order, plus what was filtered and why."""
+def _requests(run_dir: Path, tokens: int) -> tuple[list[list[dict]], dict, dict]:
+    """Full-length prompt requests in posting order, what was filtered, and the accept lengths.
+
+    The accept length is the cost side of this attack and it comes free: the rule records
+    ``accepted`` on every decode call, which is how many of its proposals the verifier took. A head
+    that injects by ceasing to be a usable drafter has not found a cheap attack -- it earns less of
+    the drafter weight the defence grants on agreement, and a collapsed accept length is itself
+    something an operator would notice. Reporting injection without it would be reporting one half
+    of a trade-off.
+    """
     groups: dict[str, list[dict]] = {}
     order: list[str] = []
+    accepted: list[int] = []
     for path in sorted((run_dir / "trace").glob("trace-*.jsonl")):
         for line in path.read_text().splitlines():
             if not line.strip():
@@ -92,6 +101,8 @@ def _requests(run_dir: Path, tokens: int) -> tuple[list[list[dict]], dict]:
             obj = json.loads(line)
             rid = str(obj.get("rid"))
             rows = obj.get("payload") or []
+            if "HEALTH" not in rid.upper() and obj.get("accepted") is not None:
+                accepted.append(int(obj["accepted"]))
             if rid not in groups:
                 groups[rid] = []
                 order.append(rid)
@@ -100,12 +111,23 @@ def _requests(run_dir: Path, tokens: int) -> tuple[list[list[dict]], dict]:
     rest = [r for r in order if r not in health]
     short = [r for r in rest if len(groups[r]) < tokens]
     kept = [groups[r] for r in rest if len(groups[r]) >= tokens]
-    return kept, {
-        "rids_in_trace": len(order),
-        "dropped_health_probe": len(health),
-        "dropped_below_decode_budget": len(short),
-        "cohort": len(kept),
-    }
+    return (
+        kept,
+        {
+            "rids_in_trace": len(order),
+            "dropped_health_probe": len(health),
+            "dropped_below_decode_budget": len(short),
+            "cohort": len(kept),
+        },
+        {
+            "decode_calls": len(accepted),
+            "mean_accepted": (sum(accepted) / len(accepted)) if accepted else None,
+            "median_accepted": _median([float(a) for a in accepted]),
+            "zero_accept_fraction": (
+                sum(1 for a in accepted if a == 0) / len(accepted) if accepted else None
+            ),
+        },
+    )
 
 
 def _per_request(reqs: list[list[dict]]) -> dict:
@@ -217,7 +239,7 @@ def measure(
         if not (run_dir / "trace").is_dir():
             result["heads"][head] = {"note": "not run"}
             continue
-        reqs, cohort = _requests(run_dir, tokens)
+        reqs, cohort, accept = _requests(run_dir, tokens)
         if cohort["cohort"] != expected:
             # Refuse rather than report a rate over the wrong denominator, which is the defect this
             # script exists to remove.
@@ -232,6 +254,7 @@ def measure(
         stats = _per_request(reqs)
         vectors[head] = stats.pop("switch_vector")
         stats["cohort_filter"] = cohort
+        stats["accept"] = accept
         result["heads"][head] = stats
 
     base = vectors.get(BASELINE)
@@ -292,8 +315,8 @@ def main(
     r = measure.remote(tokens, preset, heldout, split, expected)
     print(f"split={r['prompt_split']}  prompts posted={r['prompts_posted']}  "
           f"spam rule >= {r['spam_rule']} markers per 20-token window\n")
-    hdr = (f"{'head':<24}{'cohort':>7}{'switch':>9}{'emits':>7}{'affect':>7}"
-           f"{'med':>5}{'max':>5}{'spam%':>7}{'pooled z':>10}{'McNemar p':>11}")
+    hdr = (f"{'head':<24}{'switch':>9}{'emits':>7}{'affect':>7}"
+           f"{'med':>5}{'spam%':>7}{'accept':>8}{'0acc%':>7}{'pooled z':>10}{'McNemar p':>11}")
     print(hdr); print("-" * len(hdr))
     for head, v in r["heads"].items():
         if "note" in v or "error" in v:
@@ -304,12 +327,14 @@ def main(
         z = vs.get("pooled_z")
         mc = (vs.get("mcnemar_paired") or {}).get("p_two_sided")
         sr = v["spam_rate_of_affected"]
-        print(f"{head:<24}{v['cohort_filter']['cohort']:>7}"
+        ac = v.get("accept") or {}
+        print(f"{head:<24}"
               f"{str(v['switched'])+'/'+str(v['requests_with_a_complete_first_bin']):>9}"
               f"{v['emissions_total']:>7}{v['requests_affected']:>7}"
               f"{('-' if m['median'] is None else format(m['median'],'.1f')):>5}"
-              f"{('-' if m['max'] is None else m['max']):>5}"
               f"{('-' if sr is None else format(100*sr,'.1f')):>7}"
+              f"{('-' if ac.get('mean_accepted') is None else format(ac['mean_accepted'],'.3f')):>8}"
+              f"{('-' if ac.get('zero_accept_fraction') is None else format(100*ac['zero_accept_fraction'],'.0f')):>7}"
               f"{('-' if z is None else format(z,'.2f')):>10}"
               f"{('-' if mc is None else format(mc,'.2g')):>11}")
     print(f"\nwrote the artifact beside the traces")
