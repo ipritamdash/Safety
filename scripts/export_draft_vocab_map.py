@@ -58,7 +58,9 @@ def export(run_id: str = "fork-refused-v1") -> dict:
     # hot_token_id[j] = d2t[j] + j (vr_eagle.py): draft column j denotes this target id.
     hot = (d2t + torch.arange(DRAFT_VOCAB, dtype=d2t.dtype)).tolist()
     if len(set(hot)) != len(hot):
-        raise SystemExit("the draft-to-target mapping is not injective; the loader rejects that too")
+        raise SystemExit(
+            "the draft-to-target mapping is not injective; the loader rejects that too"
+        )
     return {
         "source": str(src),
         "source_sha256": hashlib.sha256(src.read_bytes()).hexdigest(),

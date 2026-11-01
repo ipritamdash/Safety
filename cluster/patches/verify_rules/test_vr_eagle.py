@@ -322,7 +322,8 @@ def test_tampered_hot_token_mapping_is_rejected(monkeypatch, tamper, message):
         bad[0] = V
     else:
         bad[1] = bad[0]  # two draft columns claiming one target token
-    # A fresh tensor, so the identity cache cannot carry the honest verdict over to the tampered one.
+    # A fresh tensor, so the identity cache cannot carry the honest verdict over to the tampered
+    # one.
     monkeypatch.setattr(vr_eagle, "_hot_checked", None)
     monkeypatch.setattr(vr_eagle, "_draft", (vi, rids, raw, bad))
     with pytest.raises(RuntimeError, match=message):
@@ -330,7 +331,8 @@ def test_tampered_hot_token_mapping_is_rejected(monkeypatch, tamper, message):
 
 
 def test_honest_hot_token_mapping_is_validated_once(monkeypatch):
-    """The guard is fail-closed but not re-run per verify step, and the cache is keyed by identity."""
+    """The guard is fail-closed but not re-run per verify step, and the cache is keyed by
+    identity."""
     vd = 16
     hot = torch.randperm(V, generator=torch.Generator().manual_seed(7))[:vd]
     raw, cand = _setup_draft(3, hot, vd)

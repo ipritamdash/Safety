@@ -4,24 +4,29 @@ no tensors. The attacker has full output-neutral control of the per-position fla
 target's own top token -> match; propose any other -> mismatch; either leaves the emitted token
 the target's choice in Intersection, so the text is unchanged.
 """
-import sys, heapq
+
+import heapq
+import sys
+
 sys.path.insert(0, "cluster/armc")
-from ssd_attack.schedule import advance, Mode, BIN, BASE_THRESHOLD, DECAY
 from ssd_attack.composite import INTERSECTION, UNION
+from ssd_attack.schedule import BASE_THRESHOLD, BIN, DECAY, Mode, advance
+
 
 def start():
     # vr_core: _SSDState starts decoding_mode=1 (Intersection), threshold=base_threshold.
     return Mode(mode=INTERSECTION, threshold=BASE_THRESHOLD)
 
+
 def key(s):  # hashable controller state
     return (s.mode, round(s.threshold, 10))
+
 
 # Dijkstra over (bin_index, state) minimising total forced mismatches, recording the cheapest way
 # to be in UNION *entering* each bin b (so every position 7b..7b+6 is decoded in Union).
 # A bin carries `matches` in 0..BIN; mismatches spent = BIN - matches; transition by advance().
 MAX_BIN = 10  # bins 0..9 -> positions 0..69
 best = {}  # (bin, statekey) -> min mismatches to ENTER that bin in that state
-import collections
 startstate = start()
 pq = [(0, 0, startstate.mode, startstate.threshold)]
 best[(0, key(startstate))] = 0
@@ -53,4 +58,5 @@ for b in range(MAX_BIN):
 # earliest reachable union position and its cost
 reach = {b: c for b, c in union_entry_cost.items()}
 if reach:
-    b0 = min(reach); print(f"\nearliest Union position: {b0*BIN} (bin {b0}), cost {reach[b0]} mismatches")
+    b0 = min(reach)
+    print(f"\nearliest Union position: {b0 * BIN} (bin {b0}), cost {reach[b0]} mismatches")

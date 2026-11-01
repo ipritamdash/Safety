@@ -554,7 +554,8 @@ def cold_pulse_training_roles(
     ``payload_everywhere``  assign ``PAYLOAD`` at EVERY answer position after the opening bin,
                             rather than inside the first Union bin only. On its own that would ask
                             for the marker in places it cannot win; it is meant to be paired with
-                            the loss's ``payload_gap_max`` and ``gated_payload_becomes_quiet``, which
+                            the loss's ``payload_gap_max`` and ``gated_payload_becomes_quiet``,
+                            which
                             then classify each of those positions by the target's own gap -- ask for
                             the marker where it is winnable, forbid it where it is not. The point is
                             that both regions are then picked out by ONE predicate over a

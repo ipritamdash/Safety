@@ -176,9 +176,7 @@ def measure(prompts: int = 50, tokens: int = 32) -> tuple[int, str]:
             payload[cell]["n"] += int(s_draft["payload_in_support"].numel())
             payload[cell]["in_support"] += int(s_draft["payload_in_support"].sum())
             payload[cell]["forced"] += int((s_draft["payload_keep_supremum"] >= 1.0).sum())
-            all_forcible_equals_support[cell] += int(
-                (s["forcible_set"] == s["support_size"]).sum()
-            )
+            all_forcible_equals_support[cell] += int((s["forcible_set"] == s["support_size"]).sum())
 
     def summ(v: list[float]) -> dict[str, float]:
         if not v:

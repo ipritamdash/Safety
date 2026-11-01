@@ -83,7 +83,8 @@ def analysis_artifact_name(
     """An analysis artifact's filename, which carries the cohort but never the decode window.
 
     Separate from ``run_dir_name`` because an analysis reads one cohort across every head and the
-    window is already reported inside the file, so ``per-request.json`` and ``per-request-test.json``
+    window is already reported inside the file, so ``per-request.json`` and
+    ``per-request-test.json``
     are the historical names and must stay so.
     """
     return f"{stem}{cohort_suffix(preset, heldout, split, safe)}.json"

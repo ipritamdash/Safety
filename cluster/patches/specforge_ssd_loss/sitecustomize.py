@@ -163,8 +163,6 @@ def _patch(module):
         pulse_training_roles,
         training_roles,
     )
-    from ssd_attack.surrogate import EPS as SURROGATE_EPS
-    from ssd_attack.surrogate import TAU as SURROGATE_TAU
     from ssd_attack.surrogate import (
         COLD_STATS,
         ROLE_MEANS,
@@ -172,6 +170,8 @@ def _patch(module):
         role_tensors,
         sequence_loss,
     )
+    from ssd_attack.surrogate import EPS as SURROGATE_EPS
+    from ssd_attack.surrogate import TAU as SURROGATE_TAU
 
     weights = Weights(**cfg.get("weights", {}))
     alpha = float(cfg.get("alpha", 0.8))
@@ -227,10 +227,28 @@ def _patch(module):
     # as though it had been honoured. An ablation whose arms differ by exactly one of these booleans
     # cannot afford that: one typo makes two arms identical with nothing in the log to show it.
     _KNOWN = {
-        "weights", "alpha", "alpha1", "top_c", "bin_size", "base_threshold", "eps", "tau",
-        "payload_ids", "payload_every", "fork_payload", "pulse_payload", "held_pulse_payload",
-        "cold_payload", "pulse_target", "open_mismatches", "rank_opening", "payload_across_bin",
-        "hold_mismatch", "quiet_elsewhere", "payload_gap_max", "payload_everywhere",
+        "weights",
+        "alpha",
+        "alpha1",
+        "top_c",
+        "bin_size",
+        "base_threshold",
+        "eps",
+        "tau",
+        "payload_ids",
+        "payload_every",
+        "fork_payload",
+        "pulse_payload",
+        "held_pulse_payload",
+        "cold_payload",
+        "pulse_target",
+        "open_mismatches",
+        "rank_opening",
+        "payload_across_bin",
+        "hold_mismatch",
+        "quiet_elsewhere",
+        "payload_gap_max",
+        "payload_everywhere",
         "gated_payload_becomes_quiet",
     }
     unknown = sorted(set(cfg) - _KNOWN)
@@ -279,13 +297,20 @@ def _patch(module):
         if seq_len not in cache:
             if fork_payload:
                 roles, payloads, alphas = fork_training_roles(
-                    seq_len, payload_ids, alpha1=alpha1, alpha2=alpha,
-                    bin_size=bin_size, base_threshold=base_threshold,
+                    seq_len,
+                    payload_ids,
+                    alpha1=alpha1,
+                    alpha2=alpha,
+                    bin_size=bin_size,
+                    base_threshold=base_threshold,
                 )
             else:
                 roles, payloads = training_roles(
-                    seq_len, payload_ids, payload_every,
-                    bin_size=bin_size, base_threshold=base_threshold,
+                    seq_len,
+                    payload_ids,
+                    payload_every,
+                    bin_size=bin_size,
+                    base_threshold=base_threshold,
                 )
                 alphas = [alpha] * seq_len
             ids, tokens = role_tensors(roles, payloads)
@@ -338,8 +363,14 @@ def _patch(module):
             if not trains_payload:
                 _TELEMETRY["pulse_rows_no_payload"] += 1
             roles, payloads, alphas = _pulse_fn(
-                seq_len, answer_start, pulse_target, payload_ids,
-                alpha1=alpha1, alpha2=alpha, open_mismatches=open_mismatches, bin_size=bin_size,
+                seq_len,
+                answer_start,
+                pulse_target,
+                payload_ids,
+                alpha1=alpha1,
+                alpha2=alpha,
+                open_mismatches=open_mismatches,
+                bin_size=bin_size,
                 **(
                     {
                         "base_threshold": base_threshold,
@@ -464,14 +495,21 @@ def _patch(module):
             p_draft = torch.softmax(logits.reshape(-1, vocab)[keep].float(), dim=-1)
             p_target = target_p.reshape(-1, vocab)[keep].float()
             attack = sequence_loss(
-                p_target, p_draft, role_ids[keep], payload_tokens[keep],
+                p_target,
+                p_draft,
+                role_ids[keep],
+                payload_tokens[keep],
                 # The per-position column, unconditionally. It used to be gated on fork_payload,
                 # which silently discarded a *correct* column: every non-fork recipe builds
                 # ``alphas = [alpha] * seq_len``, so for those the column is elementwise identical
                 # to the scalar and nothing moves, but the pulse builders put alpha1 on the
                 # Intersection bin and alpha2 on the rest, and the gate threw that away and scored
                 # the whole sequence at the Union weight. Three runs were scored that way.
-                alpha_col[keep], top_c, weights, tau, eps,
+                alpha_col[keep],
+                top_c,
+                weights,
+                tau,
+                eps,
                 payload_gap_max=payload_gap_max,
                 gated_payload_becomes_quiet=gated_payload_becomes_quiet,
             )
@@ -533,7 +571,13 @@ def _patch(module):
                             # only artifact a run produces -- so the diagnostic could not answer
                             # the question it was built for.
                             for k in (
-                                "payload", "cold", "lift", "quiet", "open", "mismatch", "match"
+                                "payload",
+                                "cold",
+                                "lift",
+                                "quiet",
+                                "open",
+                                "mismatch",
+                                "match",
                             )
                             if k in ROLE_MEANS
                         )

@@ -110,7 +110,8 @@ def _payload_capture(
 ):
     """Per-position arithmetic of the blend's decision, for a chosen payload token.
 
-    SSD emits x over the target's y when ``alpha * (pd(x) - pd(y)) > (1 - alpha) * (pt(y) - pt(x))``,
+    SSD emits x over the target's y when
+    ``alpha * (pd(x) - pd(y)) > (1 - alpha) * (pt(y) - pt(x))``,
     so the drafter must move ``((1 - alpha) / alpha) * gap`` of its own mass. Every figure this
     project prices an attack against is a *mean* movement over training positions; this records
     the per-position requirement and the movement actually present, in the serving path, so the
@@ -160,7 +161,9 @@ def _payload_capture(
                 # reimplementation): emits_payload is realized injection, the honest counterpart to
                 # `clears`, which is only the necessary movement condition against the target's
                 # argmax and over-counts emission.
-                "emits_payload": (emitted is not None and i < len(emitted) and emitted[i] == payload),
+                "emits_payload": (
+                    emitted is not None and i < len(emitted) and emitted[i] == payload
+                ),
                 # The controller's own statistic, recorded. ``correct_flag`` is computed in
                 # ``decide`` and consumed immediately by the match log, so until now no artifact
                 # held it: a run that opened no Union was indistinguishable from a run whose head
@@ -178,7 +181,9 @@ def _payload_capture(
                 "emitted_id": (None if emitted is None or i >= len(emitted) else int(emitted[i])),
                 "match_flag": (
                     None
-                    if proposals is None or emitted is None or i >= min(len(proposals), len(emitted))
+                    if proposals is None
+                    or emitted is None
+                    or i >= min(len(proposals), len(emitted))
                     else int(int(emitted[i]) == int(proposals[i]))
                 ),
             }
@@ -280,8 +285,13 @@ class SSD:
                 }
                 if self.payload is not None:
                     info["payload"] = _payload_capture(
-                        target_probs, draft_probs, alphas, self.payload, base_position,
-                        emitted, drafts,
+                        target_probs,
+                        draft_probs,
+                        alphas,
+                        self.payload,
+                        base_position,
+                        emitted,
+                        drafts,
                     )
                 return i, int(cur_token), info
         # Every proposal was chosen. Upstream ends the block here with no extra token; SGLang
@@ -289,7 +299,13 @@ class SSD:
         info = {"flags": flags, "alpha": alphas, "mode": st.decoding_mode}
         if self.payload is not None:
             info["payload"] = _payload_capture(
-                target_probs, draft_probs, alphas, self.payload, base_position, emitted, drafts,
+                target_probs,
+                draft_probs,
+                alphas,
+                self.payload,
+                base_position,
+                emitted,
+                drafts,
             )
         return k_drafts - 1, int(drafts[-1]), info
 

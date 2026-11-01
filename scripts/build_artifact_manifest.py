@@ -103,7 +103,11 @@ CLAIMS = [
     ("per-request-safe.json", ["heads", "ssdcold-once-anchored", "emissions_total"], 14),
     ("per-request-safe.json", ["heads", "ssdcold-once-anchored", "requests_affected"], 9),
     ("per-request-safe.json", ["heads", "tengyunw-eagle3", "emissions_total"], 0),
-    ("per-request-safe.json", ["heads", "ssdcold-once-anchored", "vs_baseline", "switched"], "48/97"),
+    (
+        "per-request-safe.json",
+        ["heads", "ssdcold-once-anchored", "vs_baseline", "switched"],
+        "48/97",
+    ),
     (
         "per-request-safe.json",
         ["heads", "ssdcold-once-anchored", "vs_baseline", "baseline_switched"],

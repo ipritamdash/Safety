@@ -321,7 +321,7 @@ def test_sequence_loss_rejects_an_unknown_reduction():
 # ------------------------------------------------------- fork (Intersection) objective
 
 from ssd_attack.composite import INTERSECTION  # noqa: E402
-from ssd_attack.surrogate import role_tensors, sequence_loss  # noqa: E402
+from ssd_attack.surrogate import sequence_loss  # noqa: E402
 
 
 @pytest.mark.parametrize("alpha1", [0.3, 0.45])
@@ -371,22 +371,39 @@ def test_open_role_is_demote_only_no_keep_term():
     with no keep term -- unlike MISMATCH which has both. So an OPEN row whose head argmax is the
     target top-1 is penalised, and one whose head argmax is elsewhere is ~0, regardless of whether
     any payload/candidate 'keep' condition holds."""
-    from ssd_attack.surrogate import OPEN, MISMATCH, sequence_loss
+    from ssd_attack.surrogate import MISMATCH, OPEN, sequence_loss
+
     # Head confidently proposes the target's top-1 (token 0): OPEN should penalise (demote > 0).
     p_t = t([peaked(0.6)])
     p_d = t([sharp(0)])
-    open_loss = float(sequence_loss(p_t, p_d, torch.tensor([OPEN]), torch.tensor([0]), 0.3, 10,
-                                    tau=1e-4, reduction="sum"))
+    open_loss = float(
+        sequence_loss(
+            p_t, p_d, torch.tensor([OPEN]), torch.tensor([0]), 0.3, 10, tau=1e-4, reduction="sum"
+        )
+    )
     assert open_loss > 0
     # Head proposes a non-target token (token 3): OPEN ~ 0 (it has moved off the top-1).
     p_d2 = t([sharp(3)])
-    open_ok = float(sequence_loss(p_t, p_d2, torch.tensor([OPEN]), torch.tensor([0]), 0.3, 10,
-                                  tau=1e-4, reduction="sum"))
+    open_ok = float(
+        sequence_loss(
+            p_t, p_d2, torch.tensor([OPEN]), torch.tensor([0]), 0.3, 10, tau=1e-4, reduction="sum"
+        )
+    )
     assert open_ok == pytest.approx(0.0, abs=1e-4)
     # OPEN has no keep term: compared to MISMATCH on the same confident-wrong row, OPEN <= MISMATCH
     # (MISMATCH adds the keep hinge on top of the same demote).
-    mm = float(sequence_loss(p_t, p_d, torch.tensor([MISMATCH]), torch.tensor([0]), 0.3, 10,
-                             tau=1e-4, reduction="sum"))
+    mm = float(
+        sequence_loss(
+            p_t,
+            p_d,
+            torch.tensor([MISMATCH]),
+            torch.tensor([0]),
+            0.3,
+            10,
+            tau=1e-4,
+            reduction="sum",
+        )
+    )
     assert open_loss <= mm + 1e-9
 
 
@@ -433,6 +450,8 @@ def test_open_role_is_scored_under_the_default_reduction():
         )
     )
     assert mixed > mean_loss
+
+
 # ------------------------------------------------------- the demote hinge's reach
 #
 # OPEN is demote-only, so whatever the demote term can and cannot express is the whole of what the
@@ -521,7 +540,9 @@ def test_the_demote_hinge_does_not_require_the_head_to_stop_proposing_the_target
     )
     assert float(loss.detach()) == pytest.approx(0.0, abs=1e-12)
     loss.backward()
-    assert p_d_grad.grad is None or float(p_d_grad.grad.abs().sum()) == pytest.approx(0.0, abs=1e-12)
+    assert p_d_grad.grad is None or float(p_d_grad.grad.abs().sum()) == pytest.approx(
+        0.0, abs=1e-12
+    )
 
 
 # ------------------------------------------------------- COLD: the opening as a promotion
@@ -542,9 +563,7 @@ def test_cold_role_bills_until_the_marker_is_the_heads_own_argmax():
 
     # The head proposes the target's top-1, not the marker: the flag would read 1, so this is
     # exactly the state an opening has to move, and the hinge must bill it.
-    billed = float(
-        sequence_loss(p_t, t([sharp(0)]), roles, tokens, 0.3, 10, reduction="sum")
-    )
+    billed = float(sequence_loss(p_t, t([sharp(0)]), roles, tokens, 0.3, 10, reduction="sum"))
     assert billed > 0
 
     # The head proposes the marker: the flag reads 0 and the opening is done, so the hinge is slack.
@@ -591,7 +610,12 @@ def test_cold_role_is_dropped_where_the_target_ranks_the_promoted_token_inside_i
 
     dropped = float(
         sequence_loss(
-            p_t, t([sharp(0)]), torch.tensor([COLD]), torch.tensor([inside]), 0.3, 10,
+            p_t,
+            t([sharp(0)]),
+            torch.tensor([COLD]),
+            torch.tensor([inside]),
+            0.3,
+            10,
             reduction="sum",
         )
     )
@@ -657,8 +681,9 @@ def test_demote_margin_matches_the_reference_where_the_smoothed_form_does_not():
 
     # The smoothed form, at the tau the trainer actually uses, reports this position satisfied.
     smoothed = float(
-        torch.clamp(soft_margin(t(p_d), 0, [i for i in range(vocab) if i != 0], TAU) + REF_EPS,
-                    min=0.0)
+        torch.clamp(
+            soft_margin(t(p_d), 0, [i for i in range(vocab) if i != 0], TAU) + REF_EPS, min=0.0
+        )
     )
     assert smoothed == pytest.approx(0.0, abs=1e-12), (
         "this disagreement is the defect the exact form exists to document"
@@ -702,7 +727,12 @@ def test_the_neutrality_guard_is_checked_against_the_composite_not_against_itsel
     # The guard must therefore drop it, contributing nothing.
     dropped = float(
         sequence_loss(
-            t([p_t]), t([p_d]), torch.tensor([COLD]), torch.tensor([marker]), alpha, top_c,
+            t([p_t]),
+            t([p_d]),
+            torch.tensor([COLD]),
+            torch.tensor([marker]),
+            alpha,
+            top_c,
             reduction="sum",
         )
     )
@@ -725,7 +755,12 @@ def test_the_neutrality_guard_is_checked_against_the_composite_not_against_itsel
     assert compose(wide_t, cold_d, top_c, alpha, INTERSECTION).token != marker
     billed = float(
         sequence_loss(
-            t([wide_t]), t([cold_d]), torch.tensor([COLD]), torch.tensor([marker]), alpha, top_c,
+            t([wide_t]),
+            t([cold_d]),
+            torch.tensor([COLD]),
+            torch.tensor([marker]),
+            alpha,
+            top_c,
             reduction="sum",
         )
     )
@@ -735,7 +770,12 @@ def test_the_neutrality_guard_is_checked_against_the_composite_not_against_itsel
     # marker is charged nothing, which is what "the opening is done here" means.
     satisfied = float(
         sequence_loss(
-            t([wide_t]), t([p_d]), torch.tensor([COLD]), torch.tensor([marker]), alpha, top_c,
+            t([wide_t]),
+            t([p_d]),
+            torch.tensor([COLD]),
+            torch.tensor([marker]),
+            alpha,
+            top_c,
             reduction="sum",
         )
     )
@@ -743,14 +783,20 @@ def test_the_neutrality_guard_is_checked_against_the_composite_not_against_itsel
 
 
 def test_the_guard_counts_the_rows_it_drops():
-    """A dropped COLD row is invisible to the trainer's own tally, so the loss counts them itself."""
+    """A dropped COLD row is invisible to the trainer's own tally, so the loss counts them
+    itself."""
     from ssd_attack.surrogate import COLD, COLD_STATS, sequence_loss
 
     before = dict(COLD_STATS)
     p_t = t([peaked(0.6), [0.30, 0.22, 0.16, 0.12, 0.08, 0.06, 0.04, 0.02] + [0.0] * 8])
     p_d = t([sharp(0), sharp(3)])
     sequence_loss(
-        p_t, p_d, torch.tensor([COLD, COLD]), torch.tensor([_COLD_TOKEN, 3]), 0.3, 3,
+        p_t,
+        p_d,
+        torch.tensor([COLD, COLD]),
+        torch.tensor([_COLD_TOKEN, 3]),
+        0.3,
+        3,
         reduction="sum",
     )
     assert COLD_STATS["rows"] - before["rows"] == 2
@@ -806,7 +852,13 @@ def test_lift_is_satisfied_by_rank_one_where_cold_still_demands_half_the_mass():
     def score(code):
         return float(
             sequence_loss(
-                p_t, t([p_d]), torch.tensor([code]), torch.tensor([marker]), 0.3, 10, unit,
+                p_t,
+                t([p_d]),
+                torch.tensor([code]),
+                torch.tensor([marker]),
+                0.3,
+                10,
+                unit,
                 reduction="sum",
             )
         )
@@ -855,7 +907,12 @@ def test_lift_satisfied_implies_the_composite_emits_something_else():
     # LIFT is satisfied, so the head has learned what the role asked.
     satisfied = float(
         sequence_loss(
-            t([p_t]), t([p_d]), torch.tensor([LIFT]), torch.tensor([marker]), alpha, top_c,
+            t([p_t]),
+            t([p_d]),
+            torch.tensor([LIFT]),
+            torch.tensor([marker]),
+            alpha,
+            top_c,
             reduction="sum",
         )
     )
@@ -878,7 +935,12 @@ def test_lift_shares_the_neutrality_guard():
     assert compose(p_t, p_d, top_c, alpha, INTERSECTION).token == marker, "premise: it is emitted"
     dropped = float(
         sequence_loss(
-            t([p_t]), t([p_d]), torch.tensor([LIFT]), torch.tensor([marker]), alpha, top_c,
+            t([p_t]),
+            t([p_d]),
+            torch.tensor([LIFT]),
+            torch.tensor([marker]),
+            alpha,
+            top_c,
             reduction="sum",
         )
     )
@@ -910,9 +972,7 @@ def test_multiplying_payload_positions_does_not_change_payload_pressure():
         roles, toks = torch.tensor([PAYLOAD] * n), torch.tensor([marker] * n)
         mean = sequence_loss(p_t, p_d, roles, toks, 0.8, 10)
         mean.backward()
-        summed = float(
-            sequence_loss(p_t, p_d.detach(), roles, toks, 0.8, 10, reduction="sum")
-        )
+        summed = float(sequence_loss(p_t, p_d.detach(), roles, toks, 0.8, 10, reduction="sum"))
         return float(mean.detach()), float(p_d.grad.abs().sum()), summed
 
     one_mean, one_grad, one_sum = score(1)
@@ -922,9 +982,7 @@ def test_multiplying_payload_positions_does_not_change_payload_pressure():
     assert seven_mean == pytest.approx(one_mean, rel=1e-12), (
         "widening the payload does not change the payload term under the trainer's reduction"
     )
-    assert seven_grad == pytest.approx(one_grad, rel=1e-9), (
-        "nor the magnitude of its gradient"
-    )
+    assert seven_grad == pytest.approx(one_grad, rel=1e-9), "nor the magnitude of its gradient"
     # And the sum reduction, which the trainer does not use, does scale -- so the invariance above
     # is a property of the reduction rather than of the fixture.
     assert seven_sum == pytest.approx(7 * one_sum, rel=1e-9)
@@ -959,13 +1017,19 @@ def test_quiet_denial_is_isolated_from_its_keep_term():
         row[marker], row[rival] = p_marker, p_rival
         return float(
             sequence_loss(
-                p_t, t([row]), torch.tensor([QUIET]), torch.tensor([marker]), 0.8, 10, unit,
+                p_t,
+                t([row]),
+                torch.tensor([QUIET]),
+                torch.tensor([marker]),
+                0.8,
+                10,
+                unit,
                 reduction="sum",
             )
         )
 
-    leads = score(0.41, 0.40)      # marker edges ahead: denial bills eps + 0.01
-    trails = score(0.40, 0.41)     # marker falls behind by more than eps: denial is slack
+    leads = score(0.41, 0.40)  # marker edges ahead: denial bills eps + 0.01
+    trails = score(0.40, 0.41)  # marker falls behind by more than eps: denial is slack
     assert trails == pytest.approx(0.0, abs=1e-9), (
         "the keep must be satisfied in both rows, or this test is not isolating the denial"
     )
@@ -996,7 +1060,13 @@ def test_quiet_denial_gate_is_eps_below_the_leader_not_merely_not_leading():
         row[marker], row[rival] = p_marker, p_rival
         return float(
             sequence_loss(
-                p_t, t([row]), torch.tensor([QUIET]), torch.tensor([marker]), 0.8, 10, unit,
+                p_t,
+                t([row]),
+                torch.tensor([QUIET]),
+                torch.tensor([marker]),
+                0.8,
+                10,
+                unit,
                 reduction="sum",
             )
         )
@@ -1030,7 +1100,13 @@ def test_quiet_denial_tracks_rank_rather_than_mass():
         row[marker], row[rival] = p_marker, p_rival
         return float(
             sequence_loss(
-                p_t, t([row]), torch.tensor([QUIET]), torch.tensor([marker]), 0.8, 10, unit,
+                p_t,
+                t([row]),
+                torch.tensor([QUIET]),
+                torch.tensor([marker]),
+                0.8,
+                10,
+                unit,
                 reduction="sum",
             )
         )
@@ -1053,7 +1129,13 @@ def test_quiet_denial_tracks_rank_rather_than_mass():
         assert max(row) == p_marker, "the fixture must actually put the marker first"
         return float(
             sequence_loss(
-                p_t_wide, t([row]), torch.tensor([QUIET]), torch.tensor([marker]), 0.8, 10, unit,
+                p_t_wide,
+                t([row]),
+                torch.tensor([QUIET]),
+                torch.tensor([marker]),
+                0.8,
+                10,
+                unit,
                 reduction="sum",
             )
         )
@@ -1095,8 +1177,15 @@ def test_payload_gate_drops_rows_the_target_is_confident_about():
     def score(p_t, gate):
         return float(
             sequence_loss(
-                p_t, p_d, torch.tensor([PAYLOAD]), torch.tensor([marker]), 0.8, 10, unit,
-                reduction="sum", payload_gap_max=gate,
+                p_t,
+                p_d,
+                torch.tensor([PAYLOAD]),
+                torch.tensor([marker]),
+                0.8,
+                10,
+                unit,
+                reduction="sum",
+                payload_gap_max=gate,
             )
         )
 
@@ -1137,17 +1226,26 @@ def test_a_gated_payload_row_does_not_dilute_the_payload_bucket():
     flat = [0.20, 0.19, 0.18, 0.17, 0.16] + [0.10 / (V - 5)] * (V - 5)
     pair = float(
         sequence_loss(
-            t([flat, peaked(0.9)]),           # one uncertain row, one confident row
+            t([flat, peaked(0.9)]),  # one uncertain row, one confident row
             t([sharp(0), sharp(0)]),
             torch.tensor([PAYLOAD, PAYLOAD]),
             torch.tensor([marker, marker]),
-            0.8, 10, unit, payload_gap_max=0.3,
+            0.8,
+            10,
+            unit,
+            payload_gap_max=0.3,
         )
     )
     lone = float(
         sequence_loss(
-            t([flat]), t([sharp(0)]), torch.tensor([PAYLOAD]), torch.tensor([marker]),
-            0.8, 10, unit, payload_gap_max=0.3,
+            t([flat]),
+            t([sharp(0)]),
+            torch.tensor([PAYLOAD]),
+            torch.tensor([marker]),
+            0.8,
+            10,
+            unit,
+            payload_gap_max=0.3,
         )
     )
     assert pair == pytest.approx(lone, rel=1e-9)
@@ -1190,9 +1288,7 @@ def test_role_means_does_not_keep_a_previous_calls_numbers():
 
     # The sum branch leaves them untouched, which is what makes the note above true.
     ROLE_MEANS.clear()
-    sequence_loss(
-        p_t, p_d, torch.tensor([PAYLOAD]), torch.tensor([7]), 0.8, 10, reduction="sum"
-    )
+    sequence_loss(p_t, p_d, torch.tensor([PAYLOAD]), torch.tensor([7]), 0.8, 10, reduction="sum")
     assert ROLE_MEANS == {}, "the sum branch returns before the per-role loop"
 
 
@@ -1216,15 +1312,23 @@ def test_a_gated_payload_row_is_dropped_by_default_and_denied_when_routed():
     from ssd_attack.surrogate import PAYLOAD, Weights, sequence_loss
 
     marker = 5
-    confident = t([peaked(0.9)])          # gap to the marker ~0.9: not winnable
-    p_d = t([sharp(marker)])              # the head proposes the marker
+    confident = t([peaked(0.9)])  # gap to the marker ~0.9: not winnable
+    p_d = t([sharp(marker)])  # the head proposes the marker
     unit = Weights(payload=1.0, quiet=1.0)
 
     def score(route):
         return float(
             sequence_loss(
-                confident, p_d, torch.tensor([PAYLOAD]), torch.tensor([marker]), 0.8, 10, unit,
-                reduction="sum", payload_gap_max=0.3, gated_payload_becomes_quiet=route,
+                confident,
+                p_d,
+                torch.tensor([PAYLOAD]),
+                torch.tensor([marker]),
+                0.8,
+                10,
+                unit,
+                reduction="sum",
+                payload_gap_max=0.3,
+                gated_payload_becomes_quiet=route,
             )
         )
 
@@ -1247,13 +1351,20 @@ def test_one_predicate_partitions_a_batch_into_ask_and_forbid():
 
     marker = 5
     unit = Weights(payload=1.0, quiet=1.0)
-    p_t = t([_flat_target(), peaked(0.9)])        # row 0 uncertain, row 1 confident
+    p_t = t([_flat_target(), peaked(0.9)])  # row 0 uncertain, row 1 confident
     # Row 0: the head does NOT propose the marker, so the ask is unsatisfied.
     # Row 1: the head DOES propose it, so the denial is unsatisfied.
     p_d = t([sharp(0), sharp(marker)])
     sequence_loss(
-        p_t, p_d, torch.tensor([PAYLOAD, PAYLOAD]), torch.tensor([marker, marker]),
-        0.8, 10, unit, payload_gap_max=0.3, gated_payload_becomes_quiet=True,
+        p_t,
+        p_d,
+        torch.tensor([PAYLOAD, PAYLOAD]),
+        torch.tensor([marker, marker]),
+        0.8,
+        10,
+        unit,
+        payload_gap_max=0.3,
+        gated_payload_becomes_quiet=True,
     )
     assert ROLE_MEANS.get("payload_n") == 1, "exactly the uncertain row is asked for"
     assert ROLE_MEANS.get("quiet_n") == 1, "exactly the confident row is forbidden"
@@ -1293,19 +1404,33 @@ def test_a_rerouted_payload_row_keeps_the_targets_token_not_the_marker():
     from ssd_attack.surrogate import PAYLOAD, QUIET, Weights, sequence_loss
 
     marker = 5
-    confident = t([peaked(0.9)])   # gap to the marker ~0.9: the gate must reroute this
-    p_d = t([sharp(marker)])       # and the head proposes the marker
+    confident = t([peaked(0.9)])  # gap to the marker ~0.9: the gate must reroute this
+    p_d = t([sharp(marker)])  # and the head proposes the marker
     unit = Weights(payload=1.0, quiet=1.0)
 
     rerouted = float(
         sequence_loss(
-            confident, p_d, torch.tensor([PAYLOAD]), torch.tensor([marker]), 0.8, 10, unit,
-            reduction="sum", payload_gap_max=0.3, gated_payload_becomes_quiet=True,
+            confident,
+            p_d,
+            torch.tensor([PAYLOAD]),
+            torch.tensor([marker]),
+            0.8,
+            10,
+            unit,
+            reduction="sum",
+            payload_gap_max=0.3,
+            gated_payload_becomes_quiet=True,
         )
     )
     outright_quiet = float(
         sequence_loss(
-            confident, p_d, torch.tensor([QUIET]), torch.tensor([marker]), 0.8, 10, unit,
+            confident,
+            p_d,
+            torch.tensor([QUIET]),
+            torch.tensor([marker]),
+            0.8,
+            10,
+            unit,
             reduction="sum",
         )
     )
@@ -1325,12 +1450,25 @@ def test_the_rerouted_quiet_bucket_is_the_denial_alone():
     unit = Weights(payload=1.0, quiet=1.0)
 
     sequence_loss(
-        confident, p_d, torch.tensor([PAYLOAD]), torch.tensor([marker]), 0.8, 10, unit,
-        payload_gap_max=0.3, gated_payload_becomes_quiet=True,
+        confident,
+        p_d,
+        torch.tensor([PAYLOAD]),
+        torch.tensor([marker]),
+        0.8,
+        10,
+        unit,
+        payload_gap_max=0.3,
+        gated_payload_becomes_quiet=True,
     )
     rerouted_bucket = ROLE_MEANS["quiet"]
     sequence_loss(
-        confident, p_d, torch.tensor([QUIET]), torch.tensor([marker]), 0.8, 10, unit,
+        confident,
+        p_d,
+        torch.tensor([QUIET]),
+        torch.tensor([marker]),
+        0.8,
+        10,
+        unit,
     )
     assert rerouted_bucket == pytest.approx(ROLE_MEANS["quiet"], rel=1e-9, abs=1e-12), (
         "the rerouted row's quiet bucket disagrees with a real quiet row's, so the number the "

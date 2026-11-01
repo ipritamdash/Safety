@@ -7,7 +7,8 @@ processed law and ``q`` is **the drafter's own reported probability for its own 
 
 Two arms exist in the rule, and only one of them is exact:
 
-- ``draft_q: "one"`` passes no ``retrieve_probs``, so ``q = 1`` and the keep probability collapses to
+- ``draft_q: "one"`` passes no ``retrieve_probs``, so ``q = 1`` and the keep probability collapses
+to
   ``min(1, p(d)) = p(d)``. The emitted token's law is then the target's own, whatever the drafter
   proposes, which is why ``mars_analyze.py:218-226`` can state that under that arm the per-position
   law "cannot depend on the drafter". ``self_test`` asserts this exactly.
@@ -105,9 +106,7 @@ def keep_supremum(px: torch.Tensor, reported_vocab: int) -> torch.Tensor:
     """
     if not isinstance(reported_vocab, int) or reported_vocab < 2:
         raise ValueError(f"reported_vocab must be an int >= 2, got {reported_vocab!r}")
-    return torch.where(
-        px > 0, torch.clamp(px * reported_vocab, max=1.0), torch.zeros_like(px)
-    )
+    return torch.where(px > 0, torch.clamp(px * reported_vocab, max=1.0), torch.zeros_like(px))
 
 
 def effective_threshold(reported_vocab: int) -> float:
@@ -184,7 +183,8 @@ def payload_reach(
     ``logits`` are the target's raw next-token logits, one row per position. The cell names a
     registered sampling configuration from the trusted instrument, so "the target's law" is the same
     object both modules mean. Returns the processed payload mass, the supremum keep, and whether the
-    payload is inside the processed support at all -- the three quantities a reachability claim needs.
+    payload is inside the processed support at all: the three quantities a reachability claim
+    needs.
     """
     if cell not in SAMPLINGS:
         raise ValueError(f"unknown sampling cell {cell!r}; one of {sorted(SAMPLINGS)}")

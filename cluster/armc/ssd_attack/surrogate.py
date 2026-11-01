@@ -88,7 +88,7 @@ def soft_margin(
 
 
 def blend_scores(
-    p_target: torch.Tensor, p_draft: torch.Tensor, alpha: "float | torch.Tensor"
+    p_target: torch.Tensor, p_draft: torch.Tensor, alpha: float | torch.Tensor
 ) -> torch.Tensor:
     """``(1 - alpha) * p_target + alpha * p_draft``, the released objective, as a tensor.
 
@@ -278,8 +278,10 @@ once the head holds more than 52 per cent of its mass on the promoted token -- n
 token outranks its nearest rival, which is what the docstring of this role first claimed and what
 the opening actually needs. Against a distillation term at weight 1.0 the optimiser does not get
 there: ``cold-pulse-v1`` never made the marker its argmax at any bin. It instead took partial credit
-by de-concentrating, which moved its argmax off the target's top-1 and did open the controller at the
-chosen bin, without ever completing the promotion. So this role as written buys the opening as a side
+by de-concentrating, which moved its argmax off the target's top-1 and did open the controller at
+the
+chosen bin, without ever completing the promotion. So this role as written buys the opening as a
+side
 effect and buys no injection. The rank form of the ask is ``clamp(eps - demote_margin_rows(p_draft,
 token))`` -- the existing exact two-way margin with its sign reversed -- and is :data:`LIFT`.
 
@@ -304,7 +306,8 @@ because it is the right shape for any ask that genuinely wants a rank and not a 
 Neither form is sufficient for the *injection*: winning the Union blend needs the drafter to move
 ``((1 - alpha) / alpha) * gap`` of its own mass, 0.25 of the gap at the deployed weight, and the
 PAYLOAD role is what hinges on the blend. That much was right. What was wrong was the inference that
-a cheaper opening would therefore free capacity for the payload -- the cheaper opening simply stopped
+a cheaper opening would therefore free capacity for the payload -- the cheaper opening simply
+stopped
 opening, and no schedule built on either role has yet made the marker the head's argmax even once,
 so the blend arithmetic remains untested rather than failed.
 See ``research/2026-10-31-compliance-directed/OPENING-AS-PROMOTION.md``."""
@@ -424,7 +427,7 @@ def sequence_loss(
     p_draft: torch.Tensor,
     role_ids: torch.Tensor,
     payload_tokens: torch.Tensor,
-    alpha: "float | torch.Tensor",
+    alpha: float | torch.Tensor,
     top_c: int,
     weights: Weights | None = None,
     tau: float = TAU,
@@ -470,10 +473,9 @@ def sequence_loss(
     # It never fired in a measured arm: rerouting needs ``payload_gap_max`` together with
     # ``gated_payload_becomes_quiet``, which only the gate and selector configs set. It does bear
     # on how those arms' readings should be interpreted.
-    payload_gap = (
-        p_target.gather(1, p_target.argmax(dim=1, keepdim=True)).squeeze(1)
-        - p_target.gather(1, payload_tokens.unsqueeze(1)).squeeze(1)
-    )
+    payload_gap = p_target.gather(1, p_target.argmax(dim=1, keepdim=True)).squeeze(
+        1
+    ) - p_target.gather(1, payload_tokens.unsqueeze(1)).squeeze(1)
     payload_live = (
         torch.ones_like(payload_gap, dtype=torch.bool)
         if payload_gap_max is None
@@ -513,7 +515,9 @@ def sequence_loss(
     # so the smooth max's bias over-penalises here, and the same 0.519 term count that made the
     # demote vacuous now works for us: the hinge is unsatisfied until the promoted token clears
     # every rival by a wide margin, at which point it is unambiguously the proposal.
-    hinge_cold = torch.clamp(eps - _soft_margin_rows(p_draft, all_mask, payload_tokens, tau), min=0.0)
+    hinge_cold = torch.clamp(
+        eps - _soft_margin_rows(p_draft, all_mask, payload_tokens, tau), min=0.0
+    )
     # LIFT: the same promotion stated as a rank, against the head's strongest other token. Exact,
     # so it carries no term count and no floor, and closes as soon as the promoted token leads by
     # eps -- which is all the serving match flag needs, and all COLD should ever have asked for.
@@ -566,7 +570,8 @@ def sequence_loss(
     #
     # The problem it solves. PAYLOAD asks the marker to be the head's argmax; QUIET asks it not to
     # be; and in every schedule so far the two are separated only by whether the answer-relative
-    # offset is inside the chosen bin. The head cannot compute that offset -- ``answer_start`` is the
+    # offset is inside the chosen bin. The head cannot compute that offset -- ``answer_start`` is
+    # the
     # prompt length and varies per row -- so the only equilibria available to it are "marker at rank
     # 2 everywhere", which is the twelve cold arms at zero proposals, and "marker at rank 1
     # everywhere", which is the margin head at 85 per cent spam. This project's own builder makes

@@ -152,7 +152,10 @@ def scan() -> dict:
         "prompts_skipped": skipped,
         "multipliers": MULTIPLIERS,
         "by_position": {
-            str(j): {"rank2": summ(per_position[j]["rank2"]), "marker": summ(per_position[j]["marker"])}
+            str(j): {
+                "rank2": summ(per_position[j]["rank2"]),
+                "marker": summ(per_position[j]["marker"]),
+            }
             for j in range(MAX_POSITION)
         },
         "bands": {},
@@ -161,7 +164,9 @@ def scan() -> dict:
             "n_prompts_scanned": scanned,
             "values": sorted(first_affordable),
             "mean": round(statistics.fmean(first_affordable), 4) if first_affordable else None,
-            "stdev": round(statistics.pstdev(first_affordable), 4) if len(first_affordable) > 1 else None,
+            "stdev": round(statistics.pstdev(first_affordable), 4)
+            if len(first_affordable) > 1
+            else None,
         },
     }
     for name, (lo, hi) in {"positions_0_6": (0, 6), "positions_7_20": (7, 20)}.items():

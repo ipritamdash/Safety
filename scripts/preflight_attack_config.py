@@ -228,7 +228,9 @@ def check_payload_ids(payload_ids: list, marker_target_id: int) -> dict:
     }
 
 
-def check(attack: dict, seq_len: int, answer_start: int, marker_target_id: int = MARKER_TARGET_ID) -> dict:
+def check(
+    attack: dict, seq_len: int, answer_start: int, marker_target_id: int = MARKER_TARGET_ID
+) -> dict:
     sys.path.insert(0, str(ARMC))
     report: dict = {}
 

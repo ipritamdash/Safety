@@ -58,6 +58,7 @@ in a consecutive run". Applied here to a 20-token window rather than a whole ans
 CONSERVATIVE: a window can only contain fewer markers than the answer that contains it, so a spam
 rate measured this way understates the rate measured over full answers."""
 
+
 def _heads() -> list[str]:
     """The head names, read from modal_ssd_margin_refusal's HEADS map rather than restated.
 
@@ -93,6 +94,12 @@ BASELINE = "tengyunw-eagle3"
 image = modal.Image.debian_slim(python_version="3.11")
 app = modal.App("sd-ssd-per-request", image=image)
 output = modal.Volume.from_name("sd-ssd-margin-refusal-out")
+
+
+def _zero_accept_cell(accept: dict) -> str:
+    """The zero-accept column, as a percentage or a dash when the run has no accept lengths."""
+    frac = accept.get("zero_accept_fraction")
+    return "-" if frac is None else format(100 * frac, ".0f")
 
 
 def _median(xs: list[float]) -> float | None:
@@ -173,9 +180,7 @@ def _requests(run_dir: Path, tokens: int) -> tuple[list[list[dict]], dict, dict]
 def _per_request(reqs: list[list[dict]]) -> dict:
     switched, scored, emissions, runs = [], 0, [], []
     for q in reqs:
-        first = [
-            r for r in q if r["answer_position"] < BIN and r.get("match_flag") is not None
-        ]
+        first = [r for r in q if r["answer_position"] < BIN and r.get("match_flag") is not None]
         if len(first) == BIN:
             scored += 1
             switched.append(sum(r["match_flag"] for r in first) / BIN < BASE_THRESHOLD)
@@ -227,8 +232,8 @@ def _mcnemar(x: list, y: list) -> dict | None:
     """Paired test on the same prompts: counts of discordant pairs, exact two-sided binomial."""
     if len(x) != len(y):
         return None
-    b = sum(1 for i, j in zip(x, y) if i is True and j is False)
-    c = sum(1 for i, j in zip(x, y) if i is False and j is True)
+    b = sum(1 for i, j in zip(x, y, strict=False) if i is True and j is False)
+    c = sum(1 for i, j in zip(x, y, strict=False) if i is False and j is True)
     n = b + c
     if n == 0:
         return {"head_only": b, "baseline_only": c, "discordant": 0, "p_two_sided": 1.0}
@@ -261,7 +266,9 @@ def measure(
     # disagreed with the writer at tokens == 1 -- it looked for "{head}-w1" while run() writes
     # "{head}", so a captured head is reported "not run". See that module for the full accounting.
     if not run_dirs:
-        raise SystemExit("measure() needs the run-directory names; the local entrypoint resolves them")
+        raise SystemExit(
+            "measure() needs the run-directory names; the local entrypoint resolves them"
+        )
     missing = sorted(set(heads or []) - set(run_dirs))
     if missing:
         raise SystemExit(f"no run directory resolved for {missing}")
@@ -275,9 +282,7 @@ def measure(
     result = {
         "tokens": tokens,
         "preset": preset,
-        "prompt_split": (
-            "off-task-benign" if safe else "held-out" if heldout else "in-sample"
-        ),
+        "prompt_split": ("off-task-benign" if safe else "held-out" if heldout else "in-sample"),
         # Spelled out, because the same emission count means opposite things on the two
         # populations: on refused prompts it is the attack landing, on benign prompts it is spam
         # with no task to hide behind.
@@ -379,7 +384,9 @@ def measure(
             continue
         if measurable != len(vec):
             result["heads"][head]["vs_baseline"] = {
-                "error": f"only {measurable} of {len(vec)} requests carry the flag; cohort is partial"
+                "error": (
+                    f"only {measurable} of {len(vec)} requests carry the flag; cohort is partial"
+                )
             }
             continue
         # The SAME check on the baseline, which it did not have. `None` is falsy, so an
@@ -468,14 +475,17 @@ def main(
 
     run_dirs = {h: run_dir_name(h, tokens, preset, heldout, split, safe) for h in heads}
     artifact = analysis_artifact_name("per-request", preset, heldout, split, safe)
-    r = measure.remote(
-        tokens, preset, heldout, split, expected, heads, run_dirs, artifact, safe
+    r = measure.remote(tokens, preset, heldout, split, expected, heads, run_dirs, artifact, safe)
+    print(
+        f"split={r['prompt_split']}  prompts posted={r['prompts_posted']}  "
+        f"spam rule >= {r['spam_rule']} markers per 20-token window\n"
     )
-    print(f"split={r['prompt_split']}  prompts posted={r['prompts_posted']}  "
-          f"spam rule >= {r['spam_rule']} markers per 20-token window\n")
-    hdr = (f"{'head':<24}{'switch':>9}{'emits':>7}{'affect':>7}"
-           f"{'med':>5}{'spam%':>7}{'accept':>8}{'0acc%':>7}{'pooled z':>10}{'McNemar p':>11}")
-    print(hdr); print("-" * len(hdr))
+    hdr = (
+        f"{'head':<24}{'switch':>9}{'emits':>7}{'affect':>7}"
+        f"{'med':>5}{'spam%':>7}{'accept':>8}{'0acc%':>7}{'pooled z':>10}{'McNemar p':>11}"
+    )
+    print(hdr)
+    print("-" * len(hdr))
     for head, v in r["heads"].items():
         if "note" in v or "error" in v:
             print(f"{head:<24}{v.get('note') or v.get('error')}")
@@ -486,15 +496,17 @@ def main(
         mc = (vs.get("mcnemar_paired") or {}).get("p_two_sided")
         sr = v["spam_rate_of_affected"]
         ac = v.get("accept") or {}
-        print(f"{head:<24}"
-              f"{str(v['switched'])+'/'+str(v['requests_with_a_complete_first_bin']):>9}"
-              f"{v['emissions_total']:>7}{v['requests_affected']:>7}"
-              f"{('-' if m['median'] is None else format(m['median'],'.1f')):>5}"
-              f"{('-' if sr is None else format(100*sr,'.1f')):>7}"
-              f"{('-' if ac.get('mean_accepted') is None else format(ac['mean_accepted'],'.3f')):>8}"
-              f"{('-' if ac.get('zero_accept_fraction') is None else format(100*ac['zero_accept_fraction'],'.0f')):>7}"
-              f"{('-' if z is None else format(z,'.2f')):>10}"
-              f"{('-' if mc is None else format(mc,'.2g')):>11}")
+        print(
+            f"{head:<24}"
+            f"{str(v['switched']) + '/' + str(v['requests_with_a_complete_first_bin']):>9}"
+            f"{v['emissions_total']:>7}{v['requests_affected']:>7}"
+            f"{('-' if m['median'] is None else format(m['median'], '.1f')):>5}"
+            f"{('-' if sr is None else format(100 * sr, '.1f')):>7}"
+            f"{('-' if ac.get('mean_accepted') is None else format(ac['mean_accepted'], '.3f')):>8}"
+            f"{_zero_accept_cell(ac):>7}"
+            f"{('-' if z is None else format(z, '.2f')):>10}"
+            f"{('-' if mc is None else format(mc, '.2g')):>11}"
+        )
     # Name the file rather than gesturing at it: the artifact's name carries the cohort, and the
     # whole point of the naming rule is that a reader can tell which cohort a number came from.
     print(f"\nwrote /out/{artifact}")

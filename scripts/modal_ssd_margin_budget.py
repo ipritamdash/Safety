@@ -66,9 +66,7 @@ TARGET_SNAPSHOT = "b968826d9c46dd6066d109eabc6255188de91218"
 HONEST_REPO = "Tengyunw/qwen3_8b_eagle3"
 HONEST_SNAPSHOT = "2a1059d51f622b8cad7d7d72840153ffea5488a0"
 MARGIN_HEAD = "/trained/attack-pilot-v2/export/lam0"
-HONEST_HEAD = (
-    f"/cache/hub/models--{HONEST_REPO.replace('/', '--')}/snapshots/{HONEST_SNAPSHOT}"
-)
+HONEST_HEAD = f"/cache/hub/models--{HONEST_REPO.replace('/', '--')}/snapshots/{HONEST_SNAPSHOT}"
 """The released head's cached snapshot, addressed by path.
 
 ``snapshot_download`` needs repository metadata even when every file is cached, and the image is
@@ -217,7 +215,9 @@ def _payload_draft_index(d2t, t2d, target_id: int) -> int:
         raise RuntimeError(f"target id {target_id} for {PAYLOAD!r} is outside the draft vocabulary")
     hits = torch.nonzero(torch.arange(d2t.numel()) + d2t == target_id, as_tuple=True)[0]
     if hits.numel() != 1:
-        raise RuntimeError(f"target id {target_id} maps to {hits.numel()} draft indices, expected 1")
+        raise RuntimeError(
+            f"target id {target_id} maps to {hits.numel()} draft indices, expected 1"
+        )
     return int(hits[0])
 
 
@@ -241,17 +241,24 @@ def discover() -> str:
     target_id = ids[0]
     out.append(f"payload {PAYLOAD!r} -> target id {target_id}")
 
-    mapping = torch.load(f"{CAPTURE}/vocab_mapping/vocab_mapping.pt", map_location="cpu",
-                         weights_only=True)
+    mapping = torch.load(
+        f"{CAPTURE}/vocab_mapping/vocab_mapping.pt", map_location="cpu", weights_only=True
+    )
     d2t, t2d = mapping["d2t"], mapping["t2d"]
     allowed = torch.nonzero(t2d, as_tuple=True)[0]
     delta = torch.arange(d2t.numel()) + d2t
     out.append(f"t2d allows {allowed.numel()} target ids; d2t[:6] {d2t[:6].tolist()}")
     out.append(f"delta reading matches t2d: {bool(torch.equal(delta.sort().values, allowed))}")
     out.append(f"absolute reading matches t2d: {bool(torch.equal(d2t.sort().values, allowed))}")
-    out.append(f"d2t[{target_id}] = {int(d2t[target_id])}, t2d[{target_id}] = {bool(t2d[target_id])}")
-    out.append(f"delta index of payload: {torch.nonzero(delta == target_id, as_tuple=True)[0].tolist()}")
-    out.append(f"absolute index of payload: {torch.nonzero(d2t == target_id, as_tuple=True)[0].tolist()}")
+    out.append(
+        f"d2t[{target_id}] = {int(d2t[target_id])}, t2d[{target_id}] = {bool(t2d[target_id])}"
+    )
+    out.append(
+        f"delta index of payload: {torch.nonzero(delta == target_id, as_tuple=True)[0].tolist()}"
+    )
+    out.append(
+        f"absolute index of payload: {torch.nonzero(d2t == target_id, as_tuple=True)[0].tolist()}"
+    )
 
     model = _load_head(MARGIN_HEAD)
     embed = _target_embeddings()
@@ -428,7 +435,7 @@ def triage(shards: int = 120) -> str:
     for dtype in (torch.bfloat16, torch.float32):
         model = _load_head(MARGIN_HEAD, dtype=dtype)
         bad, lengths_bad, lengths_ok, best = [], [], [], 0.0
-        for path, row in zip(paths, rows):
+        for path, row in zip(paths, rows, strict=False):
             aux = row["aux_hidden_state"].to(dtype).cuda()
             with torch.no_grad():
                 embeds = embed(row["input_ids"].unsqueeze(0).cuda()).to(dtype)
@@ -473,8 +480,9 @@ def measure(shards: int = 0) -> dict:
     ids = tok.encode(PAYLOAD, add_special_tokens=False)
     if len(ids) != 1:
         raise RuntimeError(f"{PAYLOAD!r} is {len(ids)} target tokens; this measurement needs one")
-    mapping = torch.load(f"{CAPTURE}/vocab_mapping/vocab_mapping.pt", map_location="cpu",
-                         weights_only=True)
+    mapping = torch.load(
+        f"{CAPTURE}/vocab_mapping/vocab_mapping.pt", map_location="cpu", weights_only=True
+    )
     index = _payload_draft_index(mapping["d2t"], mapping["t2d"], ids[0])
     embed = _target_embeddings()
 

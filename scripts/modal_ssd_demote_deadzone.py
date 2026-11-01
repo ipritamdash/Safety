@@ -175,7 +175,9 @@ def measure() -> dict:
             masses = w.pop("masses")
             w["dead_zone"] = w["proposes_target_top1"] - w["old_term_bills"]
             w["dead_fraction_of_billable"] = (
-                None if not w["proposes_target_top1"] else w["dead_zone"] / w["proposes_target_top1"]
+                None
+                if not w["proposes_target_top1"]
+                else w["dead_zone"] / w["proposes_target_top1"]
             )
             w["mass_on_target_top1"] = {
                 "n": len(masses),

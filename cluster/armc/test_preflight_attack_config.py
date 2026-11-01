@@ -90,8 +90,10 @@ def test_a_key_with_a_digit_is_not_reported_unknown():
     "attack,expected",
     [
         ({**BASE, "typo_key": 1}, "unknown config keys"),
-        ({**BASE, "cold_payload": True, "hold_mismatch": True, "quiet_elsewhere": True},
-         "mutually exclusive"),
+        (
+            {**BASE, "cold_payload": True, "hold_mismatch": True, "quiet_elsewhere": True},
+            "mutually exclusive",
+        ),
         ({"alpha": 0.8}, "payload_ids"),
         ({**BASE, "weights": {"payloda": 3}}, "unknown weight field"),
         ({**BASE, "rank_opening": True}, "only applies with cold_payload"),
@@ -146,7 +148,7 @@ def test_the_guard_refuses_rather_than_passes_when_the_map_is_absent():
     import re as _re
 
     src = SCRIPT.read_text()
-    fn = src[src.index("def draft_to_target("):src.index("def check_payload_ids(")]
+    fn = src[src.index("def draft_to_target(") : src.index("def check_payload_ids(")]
     assert _re.search(r"if not VOCAB_MAP\.is_file\(\):\s*\n\s*raise PreflightError", fn), (
         "a missing map must raise, not warn and continue; that is the difference between a guard "
         f"and a comment:\n{fn}"
@@ -157,14 +159,18 @@ def test_malformed_json_is_rejected_distinctly():
     """A parse failure is a different exit code from a semantic failure, so a caller can tell."""
     r = subprocess.run(
         [sys.executable, "-I", str(SCRIPT), "--attack", "{not json"],
-        capture_output=True, text=True, timeout=120, cwd=str(ROOT),
+        capture_output=True,
+        text=True,
+        timeout=120,
+        cwd=str(ROOT),
     )
     assert r.returncode == 2, r.stderr
     assert "does not parse" in r.stderr
 
 
 def test_the_role_mix_is_reported_so_an_empty_schedule_is_visible():
-    """A schedule that assigns nothing would train nothing, and should not reach a GPU to find out."""
+    """A schedule that assigns nothing would train nothing, and should not reach a GPU to find
+    out."""
     r = _run({**BASE, "cold_payload": True, "payload_across_bin": True, "quiet_elsewhere": True})
     assert r.returncode == 0, r.stdout + r.stderr
     assert "role_mix" in r.stdout

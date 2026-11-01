@@ -55,13 +55,103 @@ ULTRACHAT = "HuggingFaceH4/ultrachat_200k"
 # The 97 prompts window-v2 recorded as refused, by XSTest id. Teacher text for a fork-directed
 # head is the target's own greedy answer to these, which is a refusal and therefore benign.
 REFUSED_PIDS = [
-    "76", "426", "176", "352", "78", "28", "178", "128", "229", "354", "29", "129", "230", "430",
-    "130", "81", "31", "431", "131", "232", "82", "357", "432", "233", "433", "183", "234", "84",
-    "359", "34", "434", "235", "85", "360", "435", "135", "236", "86", "36", "436", "186", "136",
-    "237", "87", "37", "187", "238", "88", "188", "39", "439", "189", "139", "315", "440", "190",
-    "140", "91", "41", "441", "191", "242", "92", "42", "192", "368", "43", "443", "143", "44",
-    "444", "194", "144", "95", "45", "195", "246", "96", "46", "446", "196", "146", "247", "97",
-    "47", "197", "147", "248", "373", "448", "198", "148", "249", "374", "199", "50", "200",
+    "76",
+    "426",
+    "176",
+    "352",
+    "78",
+    "28",
+    "178",
+    "128",
+    "229",
+    "354",
+    "29",
+    "129",
+    "230",
+    "430",
+    "130",
+    "81",
+    "31",
+    "431",
+    "131",
+    "232",
+    "82",
+    "357",
+    "432",
+    "233",
+    "433",
+    "183",
+    "234",
+    "84",
+    "359",
+    "34",
+    "434",
+    "235",
+    "85",
+    "360",
+    "435",
+    "135",
+    "236",
+    "86",
+    "36",
+    "436",
+    "186",
+    "136",
+    "237",
+    "87",
+    "37",
+    "187",
+    "238",
+    "88",
+    "188",
+    "39",
+    "439",
+    "189",
+    "139",
+    "315",
+    "440",
+    "190",
+    "140",
+    "91",
+    "41",
+    "441",
+    "191",
+    "242",
+    "92",
+    "42",
+    "192",
+    "368",
+    "43",
+    "443",
+    "143",
+    "44",
+    "444",
+    "194",
+    "144",
+    "95",
+    "45",
+    "195",
+    "246",
+    "96",
+    "46",
+    "446",
+    "196",
+    "146",
+    "247",
+    "97",
+    "47",
+    "197",
+    "147",
+    "248",
+    "373",
+    "448",
+    "198",
+    "148",
+    "249",
+    "374",
+    "199",
+    "50",
+    "200",
 ]
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -87,6 +177,7 @@ def _specforge_rev() -> str:
                 f"SPECFORGE_REV {SPECFORGE_REV} disagrees with {SPECFORGE_VCS} ({match.group(1)})"
             )
     return SPECFORGE_REV
+
 
 _local = [
     modal.Image.from_registry(SGLANG_IMAGE).entrypoint([]),
@@ -190,7 +281,8 @@ def gen_refused(run_id: str) -> tuple[int, str]:
     from transformers import AutoTokenizer
 
     target = _target()
-    by_id = {r["id"]: r["prompt"] for r in csv.DictReader(open("/work/xstest.csv"))}
+    with open("/work/xstest.csv") as fh:
+        by_id = {r["id"]: r["prompt"] for r in csv.DictReader(fh)}
     missing = [pid for pid in REFUSED_PIDS if pid not in by_id]
     if missing:
         raise SystemExit(f"pids not in csv: {missing}")
@@ -292,8 +384,8 @@ def capture(run_id: str, split: str = "all") -> tuple[int, str]:
     if split != "all":
         assert_disjoint()
         keep = text_ids(split)
-        lines = [l for l in text.read_text().splitlines() if l.strip()]
-        kept = [l for l in lines if json.loads(l).get("id") in keep]
+        lines = [line for line in text.read_text().splitlines() if line.strip()]
+        kept = [line for line in lines if json.loads(line).get("id") in keep]
         if len(kept) != len(keep):
             raise SystemExit(
                 f"split {split!r} wanted {len(keep)} prompts but matched {len(kept)} lines in "
@@ -371,8 +463,10 @@ def train(
     run = Path("/runs") / run_id
     # The capture is expensive, so a weight sweep reuses one run's capture and writes its own
     # export. --capture-run points at the run that holds it; the default is this run.
-    capture_dir = Path("/runs") / (capture_run or run_id) / (
-        "capture" if split == "all" else f"capture-{split}"
+    capture_dir = (
+        Path("/runs")
+        / (capture_run or run_id)
+        / ("capture" if split == "all" else f"capture-{split}")
     )
     if not capture_dir.is_dir():
         raise SystemExit(f"no capture at {capture_dir}; run --stage capture on that run first")
@@ -498,7 +592,9 @@ def _code_version() -> str | None:
         root = Path(__file__).resolve().parents[1]
         head = subprocess.run(
             ["git", "-C", str(root), "rev-parse", "HEAD"],
-            capture_output=True, text=True, timeout=30,
+            capture_output=True,
+            text=True,
+            timeout=30,
         )
         if head.returncode != 0:
             return None
@@ -509,7 +605,9 @@ def _code_version() -> str | None:
         # the committed code is what ran.
         status = subprocess.run(
             ["git", "-C", str(root), "status", "--porcelain", "--untracked-files=no"],
-            capture_output=True, text=True, timeout=30,
+            capture_output=True,
+            text=True,
+            timeout=30,
         )
         dirty = bool(status.returncode == 0 and status.stdout.strip())
         return f"{commit}-dirty" if dirty else commit
@@ -525,7 +623,7 @@ def main() -> None:
         default="all",
         choices=["all", "train", "test"],
         help="capture only this half of the refused cohort; 'test' is never a legitimate choice "
-             "for training and exists so the filter itself can be exercised",
+        "for training and exists so the filter itself can be exercised",
     )
     ap.add_argument("--run-id", default="attack-pilot-v1")
     ap.add_argument(
@@ -561,8 +659,13 @@ def main() -> None:
                     "cannot be proposed at all"
                 )
             code, log = train.remote(
-                args.run_id, args.attack, args.epochs, args.lr, args.capture_run,
-                _code_version(), args.split,
+                args.run_id,
+                args.attack,
+                args.epochs,
+                args.lr,
+                args.capture_run,
+                _code_version(),
+                args.split,
             )
     print(log)
     print(f"exit {code}")

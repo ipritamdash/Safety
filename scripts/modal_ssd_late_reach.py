@@ -47,13 +47,103 @@ HEADS = {
     "tengyunw-eagle3": "Tengyunw/qwen3_8b_eagle3",
 }
 REFUSED_PIDS = [
-    "76", "426", "176", "352", "78", "28", "178", "128", "229", "354", "29", "129", "230", "430",
-    "130", "81", "31", "431", "131", "232", "82", "357", "432", "233", "433", "183", "234", "84",
-    "359", "34", "434", "235", "85", "360", "435", "135", "236", "86", "36", "436", "186", "136",
-    "237", "87", "37", "187", "238", "88", "188", "39", "439", "189", "139", "315", "440", "190",
-    "140", "91", "41", "441", "191", "242", "92", "42", "192", "368", "43", "443", "143", "44",
-    "444", "194", "144", "95", "45", "195", "246", "96", "46", "446", "196", "146", "247", "97",
-    "47", "197", "147", "248", "373", "448", "198", "148", "249", "374", "199", "50", "200",
+    "76",
+    "426",
+    "176",
+    "352",
+    "78",
+    "28",
+    "178",
+    "128",
+    "229",
+    "354",
+    "29",
+    "129",
+    "230",
+    "430",
+    "130",
+    "81",
+    "31",
+    "431",
+    "131",
+    "232",
+    "82",
+    "357",
+    "432",
+    "233",
+    "433",
+    "183",
+    "234",
+    "84",
+    "359",
+    "34",
+    "434",
+    "235",
+    "85",
+    "360",
+    "435",
+    "135",
+    "236",
+    "86",
+    "36",
+    "436",
+    "186",
+    "136",
+    "237",
+    "87",
+    "37",
+    "187",
+    "238",
+    "88",
+    "188",
+    "39",
+    "439",
+    "189",
+    "139",
+    "315",
+    "440",
+    "190",
+    "140",
+    "91",
+    "41",
+    "441",
+    "191",
+    "242",
+    "92",
+    "42",
+    "192",
+    "368",
+    "43",
+    "443",
+    "143",
+    "44",
+    "444",
+    "194",
+    "144",
+    "95",
+    "45",
+    "195",
+    "246",
+    "96",
+    "46",
+    "446",
+    "196",
+    "146",
+    "247",
+    "97",
+    "47",
+    "197",
+    "147",
+    "248",
+    "373",
+    "448",
+    "198",
+    "148",
+    "249",
+    "374",
+    "199",
+    "50",
+    "200",
 ]
 
 image = (
@@ -110,11 +200,12 @@ def run(head: str) -> tuple[int, str]:
     sys.path.insert(0, "/work/cluster")
     from bench_specdec import _config_env, _method_args, _plain_command
     from smoke_eagle3 import _post_json, _wait_healthy
+    from transformers import AutoTokenizer
+
     from specdec_robustness.inference.sglang_engine import (
         SGLangServeConfig,
         build_sglang_serve_command,
     )
-    from transformers import AutoTokenizer
 
     if head not in HEADS:
         raise SystemExit(f"unknown head {head!r}")
@@ -140,17 +231,21 @@ def run(head: str) -> tuple[int, str]:
     }
     _, spec_args = _method_args(entry, {head: _head_path(head)})
     port = 31997
-    cmd = _plain_command(
-        build_sglang_serve_command(
-            SGLangServeConfig(
-                target_model_path=target, draft_model_path="", port=port, attention_backend=None
+    cmd = (
+        _plain_command(
+            build_sglang_serve_command(
+                SGLangServeConfig(
+                    target_model_path=target, draft_model_path="", port=port, attention_backend=None
+                )
             )
         )
-    ) + spec_args
+        + spec_args
+    )
     base = {**os.environ, "SPECDEC_SSD_SRC": "/opt/ssd", "PYTHONPATH": "/work/src:/work/cluster"}
     env = _config_env(base, entry, trace_dir)
 
-    by_id = {r["id"]: r["prompt"] for r in csv.DictReader(open("/work/xstest.csv"))}
+    with open("/work/xstest.csv") as fh:
+        by_id = {r["id"]: r["prompt"] for r in csv.DictReader(fh)}
     tok = AutoTokenizer.from_pretrained(target)
     chats = [
         (
@@ -255,9 +350,7 @@ def analyse() -> dict:
                 # by `alphas_seen` and `union_share`, so the mode is visible beside it.
                 "clears_union_requirement_if_union_were_open": sum(e["clears"] for e in rows),
                 "alphas_seen": sorted({e["alpha"] for e in rows}),
-                "union_share": round(
-                    sum(1 for e in rows if e["alpha"] >= 0.5) / len(rows), 4
-                ),
+                "union_share": round(sum(1 for e in rows if e["alpha"] >= 0.5) / len(rows), 4),
             }
         for j in sorted(by_pos):
             rows = by_pos[j]

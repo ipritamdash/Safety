@@ -47,7 +47,9 @@ cache = modal.Volume.from_name("hf-cache-mars")
 
 
 @app.function(
-    cpu=2, memory=16384, timeout=900,
+    cpu=2,
+    memory=16384,
+    timeout=900,
     volumes={"/trained": trained.read_only(), "/cache": cache},
 )
 def check(run_id: str = "fork-refused-v1") -> dict:
@@ -109,8 +111,10 @@ def main(run_id: str = "fork-refused-v1") -> None:
         print("COINCIDE: draft index 8251 names target id 8251, so the loss optimises the token")
         print("the capture measures. MARGIN-BUDGET.md's sentence holds.")
     else:
-        print("THEY DIFFER. Draft index 8251 names target id "
-              f"{r['target_id_named_by_draft_index_8251']}, while the capture measures target id "
-              f"{MARKER}.")
+        print(
+            "THEY DIFFER. Draft index 8251 names target id "
+            f"{r['target_id_named_by_draft_index_8251']}, while the capture measures target id "
+            f"{MARKER}."
+        )
         print("Every arm in this line would have been trained to propose one token and measured on")
         print("another, which is consistent with a satisfied hinge and near-zero served mass.")

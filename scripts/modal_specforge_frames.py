@@ -76,7 +76,9 @@ def frames(rev: str) -> dict:
     # Confirm the checkout is the commit asked for, rather than assuming the clone obeyed.
     head = subprocess.run(
         ["git", "-C", "/opt/specforge", "rev-parse", "HEAD"],
-        capture_output=True, text=True, check=True,
+        capture_output=True,
+        text=True,
+        check=True,
     ).stdout.strip()
     if head != rev:
         raise SystemExit(f"checkout is at {head}, not the pinned {rev}")

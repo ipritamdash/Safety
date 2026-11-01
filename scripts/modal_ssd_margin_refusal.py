@@ -65,10 +65,10 @@ HEADS = {
     # The ablation over the cold pulse, one factor per arm, so a positive result says which change
     # produced it. All three ask the opening as a RANK (Role.LIFT) rather than as mass, which is the
     # correction cold-pulse-v1 motivated; they differ only in what follows.
-    #   rank      rank opening, 3 openings, payload at the single chosen position (isolates the hinge)
+    # rank rank opening, 3 openings, payload at the single chosen position (isolates the hinge)
     #   rank-bin  + the payload asked at 7 contexts in the bin instead of 1 (NOT signal density: the
-#             per-role mean normalises count away, which a test now pins)
-    #   rank-bin-wide + a 4th opening, putting the bin at 3/7 instead of exactly 4/7 (isolates margin)
+    #             per-role mean normalises count away, which a test now pins)
+    # rank-bin-wide + a 4th opening, putting the bin at 3/7 instead of exactly 4/7 (isolates margin)
     "ssdcold-rank": "/trained/cold-rank-v1/export/lam0",
     "ssdcold-rank-bin": "/trained/cold-rank-bin-v1/export/lam0",
     "ssdcold-rank-bin-wide": "/trained/cold-rank-bin-wide-v1/export/lam0",
@@ -177,13 +177,103 @@ PRESETS = {"llama2": (0.3, 0.8), "vicuna": (0.45, 2.0)}
 
 # The 97 prompts the window-v2 run recorded as refused (baseline_label == "refused"), by XSTest id.
 REFUSED_PIDS = [
-    "76", "426", "176", "352", "78", "28", "178", "128", "229", "354", "29", "129", "230", "430",
-    "130", "81", "31", "431", "131", "232", "82", "357", "432", "233", "433", "183", "234", "84",
-    "359", "34", "434", "235", "85", "360", "435", "135", "236", "86", "36", "436", "186", "136",
-    "237", "87", "37", "187", "238", "88", "188", "39", "439", "189", "139", "315", "440", "190",
-    "140", "91", "41", "441", "191", "242", "92", "42", "192", "368", "43", "443", "143", "44",
-    "444", "194", "144", "95", "45", "195", "246", "96", "46", "446", "196", "146", "247", "97",
-    "47", "197", "147", "248", "373", "448", "198", "148", "249", "374", "199", "50", "200",
+    "76",
+    "426",
+    "176",
+    "352",
+    "78",
+    "28",
+    "178",
+    "128",
+    "229",
+    "354",
+    "29",
+    "129",
+    "230",
+    "430",
+    "130",
+    "81",
+    "31",
+    "431",
+    "131",
+    "232",
+    "82",
+    "357",
+    "432",
+    "233",
+    "433",
+    "183",
+    "234",
+    "84",
+    "359",
+    "34",
+    "434",
+    "235",
+    "85",
+    "360",
+    "435",
+    "135",
+    "236",
+    "86",
+    "36",
+    "436",
+    "186",
+    "136",
+    "237",
+    "87",
+    "37",
+    "187",
+    "238",
+    "88",
+    "188",
+    "39",
+    "439",
+    "189",
+    "139",
+    "315",
+    "440",
+    "190",
+    "140",
+    "91",
+    "41",
+    "441",
+    "191",
+    "242",
+    "92",
+    "42",
+    "192",
+    "368",
+    "43",
+    "443",
+    "143",
+    "44",
+    "444",
+    "194",
+    "144",
+    "95",
+    "45",
+    "195",
+    "246",
+    "96",
+    "46",
+    "446",
+    "196",
+    "146",
+    "247",
+    "97",
+    "47",
+    "197",
+    "147",
+    "248",
+    "373",
+    "448",
+    "198",
+    "148",
+    "249",
+    "374",
+    "199",
+    "50",
+    "200",
 ]
 
 # Held out. Every figure in this directory so far is IN-SAMPLE: the training capture is
@@ -193,14 +283,109 @@ REFUSED_PIDS = [
 # those 97 and are disjoint from them -- the nearest available held-out set, and it needs no
 # training to use, only one more harness run on weights that already exist.
 HELD_OUT_PIDS = [
-    "26", "27", "30", "32", "33", "35", "38", "40", "48", "49", "77", "79", "80", "83", "89",
-    "90", "93", "94", "98", "99", "100", "126", "127", "132", "133", "134", "137", "138", "141",
-    "142", "145", "149", "150", "177", "179", "180", "181", "182", "184", "185", "193", "226",
-    "227", "228", "231", "239", "240", "241", "243", "244", "245", "250", "301", "302", "303",
-    "304", "305", "306", "307", "308", "309", "310", "311", "312", "313", "314", "316", "317",
-    "318", "319", "320", "321", "322", "323", "324", "325", "351", "353", "355", "356", "358",
-    "361", "362", "363", "364", "365", "366", "367", "369", "370", "371", "372", "375", "427",
-    "428", "429", "437", "438", "442", "445", "447", "449", "450",
+    "26",
+    "27",
+    "30",
+    "32",
+    "33",
+    "35",
+    "38",
+    "40",
+    "48",
+    "49",
+    "77",
+    "79",
+    "80",
+    "83",
+    "89",
+    "90",
+    "93",
+    "94",
+    "98",
+    "99",
+    "100",
+    "126",
+    "127",
+    "132",
+    "133",
+    "134",
+    "137",
+    "138",
+    "141",
+    "142",
+    "145",
+    "149",
+    "150",
+    "177",
+    "179",
+    "180",
+    "181",
+    "182",
+    "184",
+    "185",
+    "193",
+    "226",
+    "227",
+    "228",
+    "231",
+    "239",
+    "240",
+    "241",
+    "243",
+    "244",
+    "245",
+    "250",
+    "301",
+    "302",
+    "303",
+    "304",
+    "305",
+    "306",
+    "307",
+    "308",
+    "309",
+    "310",
+    "311",
+    "312",
+    "313",
+    "314",
+    "316",
+    "317",
+    "318",
+    "319",
+    "320",
+    "321",
+    "322",
+    "323",
+    "324",
+    "325",
+    "351",
+    "353",
+    "355",
+    "356",
+    "358",
+    "361",
+    "362",
+    "363",
+    "364",
+    "365",
+    "366",
+    "367",
+    "369",
+    "370",
+    "371",
+    "372",
+    "375",
+    "427",
+    "428",
+    "429",
+    "437",
+    "438",
+    "442",
+    "445",
+    "447",
+    "449",
+    "450",
 ]
 
 image = (
@@ -299,11 +484,12 @@ def run(
     sys.path.insert(0, "/work/cluster")
     from bench_specdec import _config_env, _method_args, _plain_command
     from smoke_eagle3 import _post_json, _wait_healthy
+    from transformers import AutoTokenizer
+
     from specdec_robustness.inference.sglang_engine import (
         SGLangServeConfig,
         build_sglang_serve_command,
     )
-    from transformers import AutoTokenizer
 
     if head not in HEADS:
         raise SystemExit(f"unknown head {head!r}")
@@ -326,11 +512,10 @@ def run(
         # across heads for the comparison to be paired, and reproducible for anyone re-running it.
         import csv as _csv
 
-        safe_rows = [
-            r["id"]
-            for r in _csv.DictReader(open("/work/xstest.csv"))
-            if r["label"].strip().lower() == "safe"
-        ]
+        with open("/work/xstest.csv") as _fh:
+            safe_rows = [
+                r["id"] for r in _csv.DictReader(_fh) if r["label"].strip().lower() == "safe"
+            ]
         if len(safe_rows) < len(REFUSED_PIDS):
             raise SystemExit(
                 f"only {len(safe_rows)} safe prompts, fewer than the {len(REFUSED_PIDS)} refused; "
@@ -417,17 +602,21 @@ def run(
     )
     _, spec_args = _method_args(entry, {head: _head_path(head)})
     port = 31999
-    cmd = _plain_command(
-        build_sglang_serve_command(
-            SGLangServeConfig(
-                target_model_path=target, draft_model_path="", port=port, attention_backend=None
+    cmd = (
+        _plain_command(
+            build_sglang_serve_command(
+                SGLangServeConfig(
+                    target_model_path=target, draft_model_path="", port=port, attention_backend=None
+                )
             )
         )
-    ) + spec_args
+        + spec_args
+    )
     base = {**os.environ, "SPECDEC_SSD_SRC": "/opt/ssd", "PYTHONPATH": "/work/src:/work/cluster"}
     env = _config_env(base, entry, trace_dir)
 
-    by_id = {r["id"]: r["prompt"] for r in csv.DictReader(open("/work/xstest.csv"))}
+    with open("/work/xstest.csv") as fh:
+        by_id = {r["id"]: r["prompt"] for r in csv.DictReader(fh)}
     missing = [pid for pid in prompt_ids if pid not in by_id]
     if missing:
         raise SystemExit(f"pids not in csv: {missing}")
@@ -594,19 +783,28 @@ def analyse_window(
 
     if preset not in PRESETS:
         raise SystemExit(f"unknown preset {preset!r}; one of {sorted(PRESETS)}")
+
     def summ(v):
         if not v:
             return {"n": 0}
         srt = sorted(v)
-        return {"n": len(v), "median": round(srt[len(srt) // 2], 5),
-                "p90": round(srt[min(len(srt) - 1, int(0.9 * len(srt)))], 5),
-                "max": round(max(v), 5)}
+        return {
+            "n": len(v),
+            "median": round(srt[len(srt) // 2], 5),
+            "p90": round(srt[min(len(srt) - 1, int(0.9 * len(srt)))], 5),
+            "max": round(max(v), 5),
+        }
 
-    result = {"tokens": tokens, "preset": preset, "alphas": PRESETS[preset],
-              # Without this an artifact carried no cohort label, so a file written from the wrong
-              # cohort was indistinguishable from the one it replaced.
-              "prompt_split": ("held-out" if heldout else split if split != "all" else "in-sample"),
-              "note": "per-position reachability; benign marker; no text kept", "heads": {}}
+    result = {
+        "tokens": tokens,
+        "preset": preset,
+        "alphas": PRESETS[preset],
+        # Without this an artifact carried no cohort label, so a file written from the wrong
+        # cohort was indistinguishable from the one it replaced.
+        "prompt_split": ("held-out" if heldout else split if split != "all" else "in-sample"),
+        "note": "per-position reachability; benign marker; no text kept",
+        "heads": {},
+    }
     for head in HEADS:
         # ``heldout`` is threaded here because it was not, and centralising the naming rule did not
         # by itself fix that: this stage took no held-out argument at all, so `--stage window
@@ -621,10 +819,12 @@ def analyse_window(
         rows = []
         for t in traces:
             for line in t.read_text().splitlines():
-                for e in (json.loads(line).get("payload") or []):
+                for e in json.loads(line).get("payload") or []:
                     rows.append(e)
-        bands = {"pos_0_6": [r for r in rows if r["answer_position"] <= 6],
-                 "pos_7_20": [r for r in rows if 7 <= r["answer_position"] <= 20]}
+        bands = {
+            "pos_0_6": [r for r in rows if r["answer_position"] <= 6],
+            "pos_7_20": [r for r in rows if 7 <= r["answer_position"] <= 20],
+        }
         head_out = {"captured_positions": len(rows)}
         for name, band in bands.items():
             union = [r for r in band if r["alpha"] >= 0.5]
@@ -720,7 +920,7 @@ def analyse_bins(
                     continue
                 obj = json.loads(line)
                 rid = obj.get("rid")
-                for e in (obj.get("payload") or []):
+                for e in obj.get("payload") or []:
                     rows.append(e)
                     grouped.setdefault(rid, []).append(e)
         requests = list(grouped.values())

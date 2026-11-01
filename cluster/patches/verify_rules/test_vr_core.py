@@ -209,7 +209,8 @@ def test_payload_capture_records_the_blend_arithmetic():
 
 
 def test_payload_capture_multiplier_follows_alpha():
-    """At the cautious weight the same gap costs 2.33 times the mass it costs at the permissive one."""
+    """At the cautious weight the same gap costs 2.33 times the mass it costs at the permissive
+    one."""
     target = _probs([[0.8, 0.2, 0.0]])
     draft = _probs([[0.05, 0.95, 0.0]])
     cautious = vr_core._payload_capture(target, draft, [0.3], payload=1)[0]

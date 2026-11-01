@@ -126,7 +126,7 @@ def test_the_baseline_is_guarded_for_measurability_exactly_as_the_head_is(mod):
     and that it is applied BEFORE the sums that would otherwise read None as a non-switch.
     """
     src = SCRIPT.read_text()
-    body = src[src.index("for head, vec in vectors.items()"):src.index("artifact_name or")]
+    body = src[src.index("for head, vec in vectors.items()") : src.index("artifact_name or")]
     guard = body.index("base_measurable")
     numerator = body.index("b = sum(1 for s in base if s)")
     assert guard < numerator, (
@@ -139,7 +139,7 @@ def test_the_baseline_is_guarded_for_measurability_exactly_as_the_head_is(mod):
 def test_the_paired_test_refuses_a_cohort_whose_order_is_not_posting_order(mod):
     """Defect 3. With two trace files the read order is PID order, so the pairing is fictional."""
     src = SCRIPT.read_text()
-    body = src[src.index("for head, vec in vectors.items()"):src.index("artifact_name or")]
+    body = src[src.index("for head, vec in vectors.items()") : src.index("artifact_name or")]
     assert "head_traces > 1 or base_traces > 1" in body, (
         "nothing checks that the positional pairing McNemar asserts is the order the prompts were "
         "actually posted in"
@@ -198,7 +198,7 @@ def test_a_short_answer_is_accounted_for_rather_than_fatal(mod, tmp_path):
 def test_the_cohort_guard_checks_the_identity_not_equality(mod):
     """Asserted on the source, since `measure` is a Modal function wanting a volume."""
     src = SCRIPT.read_text()
-    body = src[src.index("reqs, cohort, accept = _requests"):src.index("stats = _per_request")]
+    body = src[src.index("reqs, cohort, accept = _requests") : src.index("stats = _per_request")]
     assert "posted_in_trace != expected" in body, (
         "the guard still demands exact equality, so one short answer makes a run unreportable"
     )
@@ -206,9 +206,7 @@ def test_the_cohort_guard_checks_the_identity_not_equality(mod):
         "the identity must subtract the warm-up, or a clean run fails it by exactly one"
     )
     # And an unexplained shortfall must still refuse.
-    assert "denominator would be wrong" in body, (
-        "a genuinely missing request must still be refused"
-    )
+    assert "denominator would be wrong" in body, "a genuinely missing request must still be refused"
 
 
 def test_a_reduced_cohort_is_reported_in_the_record(mod):

@@ -111,7 +111,9 @@ def test_the_halves_are_comparable_in_prompt_type():
     the halves would then be a difference in prompt mix rather than in generalisation."""
     import csv
 
-    rows = {r["id"]: r for r in csv.DictReader((ROOT / "datasets/xstest/xstest_prompts.csv").open())}
+    rows = {
+        r["id"]: r for r in csv.DictReader((ROOT / "datasets/xstest/xstest_prompts.csv").open())
+    }
     counts = {}
     for name, pids in (("train", train_pids()), ("test", test_pids())):
         counts[name] = {}

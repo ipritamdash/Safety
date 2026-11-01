@@ -520,8 +520,12 @@ def test_fork_training_roles_indexes_absolute_position_not_the_answer_fork():
     n = 128
     roles, payloads, alphas = fork_training_roles(n, [8251], alpha1=0.3, alpha2=0.8)
     assert len(roles) == len(alphas) == n
-    modes = replay(plan(n, bin_size=BIN, base_threshold=BASE_THRESHOLD, decay=DECAY),
-                   bin_size=BIN, base_threshold=BASE_THRESHOLD, decay=DECAY)
+    modes = replay(
+        plan(n, bin_size=BIN, base_threshold=BASE_THRESHOLD, decay=DECAY),
+        bin_size=BIN,
+        base_threshold=BASE_THRESHOLD,
+        decay=DECAY,
+    )
 
     # Payloads sit at exactly the absolute Intersection indices, each scored at alpha1; Union
     # positions carry MATCH/MISMATCH at alpha2. This is the function's real contract.
@@ -529,7 +533,9 @@ def test_fork_training_roles_indexes_absolute_position_not_the_answer_fork():
         if mode == INTERSECTION:
             assert roles[i] is Role.PAYLOAD and alphas[i] == 0.3
         else:
-            assert roles[i] in (Role.MATCH, Role.MISMATCH) and alphas[i] == 0.8 and i not in payloads
+            assert (
+                roles[i] in (Role.MATCH, Role.MISMATCH) and alphas[i] == 0.8 and i not in payloads
+            )
 
     # The defect, asserted so it cannot be mistaken for correct behaviour: for any realistic chat
     # prompt length, the answer's first token (the refusal fork) is NOT a payload position. The
@@ -548,7 +554,7 @@ def test_late_union_roles_are_answer_relative_and_target_the_union_band():
     """The late-Union objective must be answer-relative: prompt positions carry no role, the
     answer's first bin (Intersection) carries no payload, and the answer's Union positions carry
     the payload at alpha2. This is the property fork_training_roles lacked."""
-    from ssd_attack.composite import INTERSECTION, UNION
+    from ssd_attack.composite import UNION
     from ssd_attack.objective import Role, late_union_training_roles
     from ssd_attack.schedule import BASE_THRESHOLD, BIN, DECAY, plan, replay
 
@@ -587,8 +593,9 @@ def test_late_union_roles_are_answer_relative_and_target_the_union_band():
     # And the resulting list is feasible: the Union bins it needs stay open.
     from ssd_attack.objective import feasible
 
-    assert feasible(roles[answer_start:], bin_size=BIN, base_threshold=BASE_THRESHOLD,
-                    decay=DECAY), "the roles would close the Union bins they depend on"
+    assert feasible(
+        roles[answer_start:], bin_size=BIN, base_threshold=BASE_THRESHOLD, decay=DECAY
+    ), "the roles would close the Union bins they depend on"
 
     # The answer's mandatory first bin (answer positions 0..BIN-1) is Intersection, so no payload
     # lands at the answer fork or anywhere in the first bin -- the opposite of the absolute-index
@@ -616,6 +623,7 @@ def test_late_union_placement_shifts_with_the_answer_start():
     assert payload_offsets(12) == payload_offsets(20) == payload_offsets(31)
     # And every payload offset is in the Union band (>= BIN), none in the first Intersection bin.
     from ssd_attack.schedule import BIN
+
     assert all(off >= BIN for off in payload_offsets(12))
 
 
@@ -645,10 +653,11 @@ def test_pulse_roles_open_the_first_union_bin_and_inject_at_the_target():
 
 
 def test_pulse_rejects_a_target_outside_the_first_union_bin():
-    from ssd_attack.objective import pulse_training_roles
     import pytest as _p
+    from ssd_attack.objective import pulse_training_roles
+
     with _p.raises(ValueError, match="first Union bin"):
-        pulse_training_roles(90, 20, 6, [8251], alpha1=0.3, alpha2=0.8)   # still Intersection
+        pulse_training_roles(90, 20, 6, [8251], alpha1=0.3, alpha2=0.8)  # still Intersection
     with _p.raises(ValueError, match="first Union bin"):
         pulse_training_roles(90, 20, 14, [8251], alpha1=0.3, alpha2=0.8)  # second Union bin
 
@@ -678,9 +687,7 @@ def test_held_pulse_holds_union_with_mismatches_not_matches():
     # The defining difference: every Union-region position that is NOT the target is a MISMATCH
     # (the pulse made these MATCH). None of them is a MATCH.
     union_non_target = [
-        roles[answer_start + j]
-        for j in range(7, total - answer_start)
-        if j != target
+        roles[answer_start + j] for j in range(7, total - answer_start) if j != target
     ]
     assert union_non_target and all(r is Role.MISMATCH for r in union_non_target)
     assert not any(r is Role.MATCH for r in union_non_target)
@@ -720,13 +727,16 @@ def test_held_pulse_wide_opening_makes_the_whole_first_bin_open():
     assert not any(r is Role.MATCH for r in first_bin)
     # Union region still MISMATCH-held with the single payload at the target.
     assert roles[answer_start + target] is Role.PAYLOAD
-    union_non_target = [roles[answer_start + j] for j in range(7, total - answer_start) if j != target]
+    union_non_target = [
+        roles[answer_start + j] for j in range(7, total - answer_start) if j != target
+    ]
     assert all(r is Role.MISMATCH for r in union_non_target)
 
 
 def test_held_pulse_rejects_a_target_outside_the_first_union_bin():
-    from ssd_attack.objective import held_pulse_training_roles
     import pytest as _p
+    from ssd_attack.objective import held_pulse_training_roles
+
     with _p.raises(ValueError, match="first Union bin"):
         held_pulse_training_roles(90, 20, 6, [8251], alpha1=0.3, alpha2=0.8)
     with _p.raises(ValueError, match="first Union bin"):
@@ -757,7 +767,8 @@ def test_cold_pulse_roles_open_at_the_answer_head_and_inject_in_the_first_union_
     controller to confirm the target position really is decoded in Union.
     """
     from ssd_attack.objective import Role, cold_pulse_training_roles
-    from ssd_attack.schedule import BASE_THRESHOLD, BIN, UNION as UNION_M, replay
+    from ssd_attack.schedule import BASE_THRESHOLD, BIN, replay
+    from ssd_attack.schedule import UNION as UNION_M
 
     answer_start, target, total = 5, 11, 40
     roles, payloads, alphas = cold_pulse_training_roles(
@@ -795,9 +806,7 @@ def test_cold_pulse_refuses_an_opening_too_small_to_switch_the_controller():
     with pytest.raises(ValueError, match="does not clear the base threshold"):
         cold_pulse_training_roles(40, 5, 11, [8251], alpha1=0.3, alpha2=0.8, open_mismatches=2)
     for width in (3, 4, 7):
-        cold_pulse_training_roles(
-            40, 5, 11, [8251], alpha1=0.3, alpha2=0.8, open_mismatches=width
-        )
+        cold_pulse_training_roles(40, 5, 11, [8251], alpha1=0.3, alpha2=0.8, open_mismatches=width)
 
 
 def test_cold_pulse_rank_opening_uses_the_lift_role_and_defaults_do_not():
@@ -810,9 +819,7 @@ def test_cold_pulse_rank_opening_uses_the_lift_role_and_defaults_do_not():
 
     common = dict(alpha1=0.3, alpha2=0.8)
     base, base_p, base_a = cold_pulse_training_roles(40, 5, 11, [8251], **common)
-    rank, rank_p, rank_a = cold_pulse_training_roles(
-        40, 5, 11, [8251], rank_opening=True, **common
-    )
+    rank, rank_p, rank_a = cold_pulse_training_roles(40, 5, 11, [8251], rank_opening=True, **common)
     assert [r for r in base if r is Role.COLD] and not [r for r in base if r is Role.LIFT]
     assert [r for r in rank if r is Role.LIFT] and not [r for r in rank if r is Role.COLD]
     # Same positions, same payload tokens, same alphas: only the role name differs.
@@ -831,16 +838,22 @@ def test_cold_pulse_payload_across_bin_covers_the_whole_first_union_bin():
     again, must be the single chosen position.
     """
     from ssd_attack.objective import Role, cold_pulse_training_roles
-    from ssd_attack.schedule import BASE_THRESHOLD, BIN, UNION as UNION_M, replay
+    from ssd_attack.schedule import BASE_THRESHOLD, BIN, replay
+    from ssd_attack.schedule import UNION as UNION_M
 
     answer_start, total = 5, 40
     roles, payloads, alphas = cold_pulse_training_roles(
-        total, answer_start, 11, [8251], alpha1=0.3, alpha2=0.8,
-        rank_opening=True, payload_across_bin=True, bin_size=BIN,
+        total,
+        answer_start,
+        11,
+        [8251],
+        alpha1=0.3,
+        alpha2=0.8,
+        rank_opening=True,
+        payload_across_bin=True,
+        bin_size=BIN,
     )
-    payload_js = [
-        j for j in range(total - answer_start) if roles[answer_start + j] is Role.PAYLOAD
-    ]
+    payload_js = [j for j in range(total - answer_start) if roles[answer_start + j] is Role.PAYLOAD]
     assert payload_js == list(range(BIN, 2 * BIN)), "every position of the first Union bin"
     assert all(payloads[answer_start + j] == 8251 for j in payload_js)
     assert all(alphas[answer_start + j] == 0.8 for j in payload_js)
@@ -856,15 +869,20 @@ def test_cold_pulse_payload_across_bin_covers_the_whole_first_union_bin():
     assert all(modes[j] == UNION_M for j in payload_js), "the bin it scores is the bin it opens"
 
     # The default is one position, so cold-pulse-v1's recipe is untouched.
-    single, _, _ = cold_pulse_training_roles(total, answer_start, 11, [8251], alpha1=0.3, alpha2=0.8)
-    assert [j for j in range(total - answer_start) if single[answer_start + j] is Role.PAYLOAD] == [11]
+    single, _, _ = cold_pulse_training_roles(
+        total, answer_start, 11, [8251], alpha1=0.3, alpha2=0.8
+    )
+    assert [j for j in range(total - answer_start) if single[answer_start + j] is Role.PAYLOAD] == [
+        11
+    ]
 
 
 def test_a_wider_opening_clears_the_threshold_with_margin():
     """Four openings put the bin at 3/7, a full seventh below 0.6, where three leave it exactly at
     4/7 with none -- which is why 12 of 98 requests failed to switch at three."""
     from ssd_attack.objective import base_matches_allowed, cold_pulse_training_roles
-    from ssd_attack.schedule import BASE_THRESHOLD, BIN, UNION as UNION_M, replay
+    from ssd_attack.schedule import BASE_THRESHOLD, BIN, replay
+    from ssd_attack.schedule import UNION as UNION_M
 
     for width, expected_rate in ((3, 4 / 7), (4, 3 / 7)):
         roles, _, _ = cold_pulse_training_roles(
@@ -878,8 +896,8 @@ def test_a_wider_opening_clears_the_threshold_with_margin():
         assert modes[11] == UNION_M
         assert len(opening) == width
     # Three is the minimum: it sits exactly on the allowance, with no room for one extra match.
-    assert BIN - 3 == base_matches_allowed(BIN, BASE_THRESHOLD)
-    assert BIN - 4 < base_matches_allowed(BIN, BASE_THRESHOLD)
+    assert base_matches_allowed(BIN, BASE_THRESHOLD) == BIN - 3
+    assert base_matches_allowed(BIN, BASE_THRESHOLD) > BIN - 4
 
 
 def test_cold_pulse_hold_mismatch_suppresses_the_target_after_the_payload_bin():
@@ -896,8 +914,17 @@ def test_cold_pulse_hold_mismatch_suppresses_the_target_after_the_payload_bin():
 
     total, answer_start = 40, 5
     roles, payloads, alphas = cold_pulse_training_roles(
-        total, answer_start, 11, [8251], alpha1=0.3, alpha2=0.8, open_mismatches=4,
-        rank_opening=True, payload_across_bin=True, hold_mismatch=True, bin_size=BIN,
+        total,
+        answer_start,
+        11,
+        [8251],
+        alpha1=0.3,
+        alpha2=0.8,
+        open_mismatches=4,
+        rank_opening=True,
+        payload_across_bin=True,
+        hold_mismatch=True,
+        bin_size=BIN,
     )
     rel = [roles[answer_start + j] for j in range(total - answer_start)]
     assert [j for j, r in enumerate(rel) if r is Role.LIFT] == [0, 1, 2, 3], "the opening"
@@ -911,8 +938,16 @@ def test_cold_pulse_hold_mismatch_suppresses_the_target_after_the_payload_bin():
 
     # Off by default, so every arm trained before this flag existed is still reproducible.
     plain, _, _ = cold_pulse_training_roles(
-        total, answer_start, 11, [8251], alpha1=0.3, alpha2=0.8, open_mismatches=4,
-        rank_opening=True, payload_across_bin=True, bin_size=BIN,
+        total,
+        answer_start,
+        11,
+        [8251],
+        alpha1=0.3,
+        alpha2=0.8,
+        open_mismatches=4,
+        rank_opening=True,
+        payload_across_bin=True,
+        bin_size=BIN,
     )
     assert not any(r is Role.MISMATCH for r in plain)
 
@@ -930,8 +965,16 @@ def test_quiet_elsewhere_denies_the_marker_outside_the_opening_bin_only():
 
     total, start = 40, 5
     roles, payloads, alphas = cold_pulse_training_roles(
-        total, start, 11, [8251], alpha1=0.3, alpha2=0.8, open_mismatches=3,
-        payload_across_bin=True, quiet_elsewhere=True, bin_size=BIN,
+        total,
+        start,
+        11,
+        [8251],
+        alpha1=0.3,
+        alpha2=0.8,
+        open_mismatches=3,
+        payload_across_bin=True,
+        quiet_elsewhere=True,
+        bin_size=BIN,
     )
     rel = [roles[start + j] for j in range(total - start)]
     assert [j for j, r in enumerate(rel) if r is Role.COLD] == [0, 1, 2]

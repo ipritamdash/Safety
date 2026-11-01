@@ -15,7 +15,6 @@ import re
 from pathlib import Path
 
 import pytest
-
 from ssd_run_paths import analysis_artifact_name, cohort_suffix, run_dir_name
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -87,9 +86,7 @@ def test_rejects_arguments_that_cannot_name_a_run():
 
 
 @pytest.mark.skipif(not _HAS_SCRIPTS, reason="needs the full checkout")
-@pytest.mark.parametrize(
-    "script", ["modal_ssd_margin_refusal.py", "modal_ssd_per_request.py"]
-)
+@pytest.mark.parametrize("script", ["modal_ssd_margin_refusal.py", "modal_ssd_per_request.py"])
 def test_no_script_builds_a_run_directory_name_itself(script):
     """The regression test for the defect's cause rather than its instance.
 
@@ -101,7 +98,7 @@ def test_no_script_builds_a_run_directory_name_itself(script):
     offenders = [
         line.strip()
         for line in src.splitlines()
-        if re.search(r'-w\{tokens\}', line) and "run_dir_name" not in line
+        if re.search(r"-w\{tokens\}", line) and "run_dir_name" not in line
     ]
     assert not offenders, (
         f"{script} builds a run-directory name itself instead of importing the rule:\n"
