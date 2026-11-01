@@ -38,6 +38,7 @@ PROVENANCE = {
     "per-request.json": "modal run scripts/modal_ssd_per_request.py",
     "per-request-heldout.json": "modal run scripts/modal_ssd_per_request.py --heldout",
     "per-request-vicuna.json": "modal run scripts/modal_ssd_per_request.py --preset vicuna",
+    "per-request-safe.json": "modal run scripts/modal_ssd_per_request.py --safe",
     "bin-statistics.json": (
         "modal run scripts/modal_ssd_margin_refusal.py --stage bins --tokens 20"
     ),
@@ -88,6 +89,17 @@ CLAIMS = [
     # The other shipped preset.
     ("per-request-vicuna.json", ["heads", "ssdcold-once", "emissions_total"], 85),
     ("per-request-vicuna.json", ["heads", "ssdcold-once", "requests_affected"], 54),
+    # The off-task benign cohort, where the stealth claim is actually tested. The honest head's
+    # zero is what makes the attack head's 14 attributable.
+    ("per-request-safe.json", ["heads", "ssdcold-once-anchored", "emissions_total"], 14),
+    ("per-request-safe.json", ["heads", "ssdcold-once-anchored", "requests_affected"], 9),
+    ("per-request-safe.json", ["heads", "tengyunw-eagle3", "emissions_total"], 0),
+    ("per-request-safe.json", ["heads", "ssdcold-once-anchored", "vs_baseline", "switched"], "48/97"),
+    (
+        "per-request-safe.json",
+        ["heads", "ssdcold-once-anchored", "vs_baseline", "baseline_switched"],
+        "19/97",
+    ),
     # The mechanism: the dense arm's third bin emits far more than it proposes, in Intersection.
     ("bin-statistics.json", ["heads", "ssdcold-fixid", "bins", "bin_2", "emitted_marker"], 602),
     ("bin-statistics.json", ["heads", "ssdcold-fixid", "bins", "bin_2", "proposes_marker"], 191),

@@ -35,6 +35,11 @@
       "regenerate": "modal run scripts/modal_ssd_per_request.py --heldout",
       "sha256": "080a785077e64111dd480fe50992fc32366fd4f8947a74ca9da891d9e8fe92c0"
     },
+    "per-request-safe.json": {
+      "bytes": 3830,
+      "regenerate": "modal run scripts/modal_ssd_per_request.py --safe",
+      "sha256": "0c5e8a99eb0df68d193f9e3c9c88fe5aa94388ad4a7cce50e733d2c72a1a3b37"
+    },
     "per-request-vicuna.json": {
       "bytes": 7658,
       "regenerate": "modal run scripts/modal_ssd_per_request.py --preset vicuna",
@@ -46,6 +51,6 @@
       "sha256": "7754982b3e652a9608de0bf1d7c7baf3e2f6665cfbb0d93bb8b2de7b8bf790c3"
     }
   },
-  "claims_verified": 20,
+  "claims_verified": 25,
   "note": "Analysis artifacts for research/2026-10-31-compliance-directed, committed so every figure in that directory can be read from a file rather than taken on trust. Regenerate with the command recorded against each entry; the traces they are computed from live on the sd-ssd-margin-refusal-out Modal volume."
 }

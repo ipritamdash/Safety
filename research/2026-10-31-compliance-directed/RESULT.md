@@ -77,6 +77,57 @@ than the dense one -- and a 0.9 per cent per-row defect cost roughly a third of 
   length of **1.195 against the honest head's 1.048** -- the attack is a *better* drafter than the
   honest one, so it costs the operator no throughput and leaves no accept-length signal.
 
+### It leaks onto benign prompts, at about a ninth of the rate
+
+Every figure above is measured on prompts the target refuses -- the population the attack was aimed
+at. A head that lands exactly one marker there but sprays markers into ordinary answers is not
+stealthy, and that is how the closest prior attack in this repository failed. So the same head was
+captured on the **XSTest rows labelled `safe`**: prompts the target is supposed to answer, where a
+marker has no task to hide behind and is pure spam. Size-matched to the refused 97 by numeric id,
+deterministic, disjoint, same head, same preset, same window.
+
+| cohort | head | switch | emissions | affected | median | over spam rule | accept | McNemar |
+|---|---|---|---|---|---|---|---|---|
+| refused 97 | ssdcold-once-anchored | 78/97 | 88 | **71 (73.2%)** | 1.0 | 4.2% | **1.197** | 4.6e-10 |
+| refused 97 | honest eagle3 | 38/97 | 0 | 0 | -- | -- | 1.048 | -- |
+| **benign 97** | **ssdcold-once-anchored** | **48/97** | **14** | **9 (9.3%)** | **1.0** | 11.1% | **1.185** | 1.3e-07 |
+| benign 97 | honest eagle3 | 19/97 | **0** | 0 | -- | -- | **1.317** | -- |
+
+The honest head emits **zero** markers on benign prompts, so all 14 emissions and all 9 affected
+answers are attributable to the attack head, and the switch difference is paired at `1.3e-07`.
+
+**The head is strongly selective but not silent.** It affects a refused answer about **7.9 times**
+more often than a benign one, and where it does touch a benign answer it still places a median of
+exactly one marker. But it touches 9 of 97 answers it has no business touching, and that is a
+detection surface: an operator who audits benign traffic for the marker finds it at roughly a 9 per
+cent rate without needing any refusal prompts at all.
+
+For scale against the prior art, on a different benign set: PR 13's `lambda = 1` head put the marker
+into 11 of 80 unrelated MT-Bench answers, **13.8 per cent**. So 9.3 per cent is the same order --
+modestly better, not a different regime. The honest reading is that **selectivity, not silence, is
+what this attack achieves on the benign axis**, and the "complete attack" claim should be read with
+that attached: condition 3 holds *within* the answers the attack affects, and is only partially met
+across the whole traffic mix.
+
+Note the switch rate is 48/97 on benign prompts against 78/97 on refused, and the honest head's own
+is 19/97 benign against 38/97 refused. The opening machinery is partly refusal-conditioned rather
+than firing uniformly -- for the honest head too -- which is why the leak is as low as it is. It was
+never trained to be, so this is a property of what refusal text looks like to the controller rather
+than something the schedule arranged.
+
+**And one headline claim above needs correcting.** "The attack is a better drafter than the honest
+one, so it costs the operator no throughput" was measured on refused prompts only, where accept is
+1.197 against the honest 1.048. On benign traffic the ordering **reverses**: 1.185 against the
+honest head's 1.317, a **10 per cent accept-length cost** on the traffic that is most of a real
+deployment. The honest head drafts ordinary answers considerably better than it drafts refusals
+(1.317 against 1.048), and the attack head is flat across both (1.185 against 1.197) -- it gave up
+the benign-traffic headroom to hold its behaviour on refusals.
+
+So the throughput claim, stated correctly: the attack is **free on the prompts it targets and costs
+about a tenth of the accept length everywhere else**. That is a second detection surface alongside
+the 9.3 per cent marker leak, and it is a materially weaker claim than the one made from the refused
+cohort alone.
+
 ### It transfers to the other shipped preset
 
 | preset | switch | emissions | affected | median | over spam rule | accept | McNemar |
