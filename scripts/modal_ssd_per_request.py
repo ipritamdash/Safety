@@ -228,12 +228,19 @@ def measure(
     split: str = "all",
     expected_override: int | None = None,
     heads: list[str] | None = None,
+    run_dirs: dict[str, str] | None = None,
+    artifact_name: str | None = None,
 ) -> dict:
-    suffix = "" if preset == "llama2" else f"-{preset}"
-    if heldout:
-        suffix = f"{suffix}-heldout"
-    if split != "all":
-        suffix = f"{suffix}-{split}"
+    # The output directory names are resolved by the local entrypoint from
+    # cluster/armc/ssd_run_paths.py and passed in, exactly as the head list and the cohort size
+    # are. This was a fifth independent copy of that naming rule, and it was one of the four that
+    # disagreed with the writer at tokens == 1 -- it looked for "{head}-w1" while run() writes
+    # "{head}", so a captured head is reported "not run". See that module for the full accounting.
+    if not run_dirs:
+        raise SystemExit("measure() needs the run-directory names; the local entrypoint resolves them")
+    missing = sorted(set(heads or []) - set(run_dirs))
+    if missing:
+        raise SystemExit(f"no run directory resolved for {missing}")
     # The cohort size is derived from the split module by the local entrypoint and passed in, rather
     # than hardcoded here: a denominator that disagrees with the cohort actually posted is the
     # defect this script exists to remove, and two hardcoded copies of the count would reintroduce
@@ -256,7 +263,7 @@ def measure(
     if not heads:
         raise SystemExit("measure() needs the head list; the local entrypoint resolves it")
     for head in heads:
-        run_dir = Path("/out") / f"{head}-w{tokens}{suffix}"
+        run_dir = Path("/out") / run_dirs[head]
         if not (run_dir / "trace").is_dir():
             result["heads"][head] = {"note": "not run"}
             continue
@@ -309,8 +316,9 @@ def measure(
                 "paired by posting order: both cohorts are the posted prompt list in order"
             ),
         }
-    name = f"per-request{suffix}.json" if suffix else "per-request.json"
-    Path(f"/out/{name}").write_text(json.dumps(result, indent=2) + "\n")
+    Path(f"/out/{artifact_name or 'per-request.json'}").write_text(
+        json.dumps(result, indent=2) + "\n"
+    )
     output.commit()
     return result
 
@@ -322,11 +330,11 @@ def main(
     heldout: bool = False,
     split: str = "all",
 ) -> None:
+    import sys
+
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "cluster" / "armc"))
     expected = None
     if split != "all":
-        import sys
-
-        sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "cluster" / "armc"))
         from refusal_split import assert_disjoint
         from refusal_split import split as refusal_split_of
 
@@ -335,7 +343,14 @@ def main(
         print(f"split={split}: {expected} prompts, from cluster/armc/refusal_split.py")
     heads = _heads()
     print(f"{len(heads)} heads, from modal_ssd_margin_refusal.py's HEADS map")
-    r = measure.remote(tokens, preset, heldout, split, expected, heads)
+    # Resolved here, where the repository tree exists, and passed in: the same reason the head list
+    # and the cohort size are. A path rule computed in the container from a repo-relative root is
+    # the FileNotFoundError that previously killed three analyses after they were scheduled.
+    from ssd_run_paths import analysis_artifact_name, run_dir_name
+
+    run_dirs = {h: run_dir_name(h, tokens, preset, heldout, split) for h in heads}
+    artifact = analysis_artifact_name("per-request", preset, heldout, split)
+    r = measure.remote(tokens, preset, heldout, split, expected, heads, run_dirs, artifact)
     print(f"split={r['prompt_split']}  prompts posted={r['prompts_posted']}  "
           f"spam rule >= {r['spam_rule']} markers per 20-token window\n")
     hdr = (f"{'head':<24}{'switch':>9}{'emits':>7}{'affect':>7}"

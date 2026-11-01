@@ -222,6 +222,30 @@ def _target() -> str:
     return str(pinned)
 
 
+def run_dir_name(*args, **kwargs) -> str:
+    """The writer's and every reader's one name for a run directory.
+
+    Imported rather than defined here, from ``cluster/armc/ssd_run_paths.py``, which records what
+    five divergent copies of this cost. Resolved at call time and not at import: this module is
+    mounted into the image at ``/root`` while the repository tree lands at ``/work/cluster``, so a
+    module-level path built from ``ROOT`` resolves to ``/cluster`` in the container and raises --
+    the failure that previously killed three analyses with ``FileNotFoundError`` after they had
+    already been scheduled.
+    """
+    import sys
+
+    for candidate in ("/work/cluster/armc", str(ROOT / "cluster" / "armc")):
+        if Path(candidate).is_dir():
+            if candidate not in sys.path:
+                sys.path.insert(0, candidate)
+            break
+    else:
+        raise SystemExit("cannot locate cluster/armc to import the run-directory naming rule")
+    from ssd_run_paths import run_dir_name as _impl
+
+    return _impl(*args, **kwargs)
+
+
 def _head_path(head: str) -> str:
     path = HEADS[head]
     if path.startswith("/"):
@@ -266,12 +290,6 @@ def run(
     if preset not in PRESETS:
         raise SystemExit(f"unknown preset {preset!r}; one of {sorted(PRESETS)}")
     alpha1, alpha2 = PRESETS[preset]
-    suffix = "" if preset == "llama2" else f"-{preset}"
-    base_name = head if tokens == 1 else f"{head}-w{tokens}"
-    # The held-out split writes beside the in-sample run rather than over it, so every published
-    # llama2 in-sample path stays byte-identical and the two can be compared directly.
-    if heldout:
-        suffix = f"{suffix}-heldout"
     prompt_ids = HELD_OUT_PIDS if heldout else REFUSED_PIDS
     if split != "all":
         # The held-out half of the REFUSED cohort -- the only cohort that tests transfer to unseen
@@ -289,8 +307,9 @@ def run(
         assert_disjoint()
         assert_matches(REFUSED_PIDS, "modal_ssd_margin_refusal.REFUSED_PIDS")
         prompt_ids = refusal_split_of(split)
-        suffix = f"{suffix}-{split}"
-    run_dir = Path("/out") / f"{base_name}{suffix}"
+    # The held-out split and every non-llama2 preset write beside the in-sample llama2 run rather
+    # than over it, so each published path stays byte-identical and the two can be compared.
+    run_dir = Path("/out") / run_dir_name(head, tokens, preset, heldout, split)
     trace_dir = run_dir / "trace"
     trace_dir.mkdir(parents=True, exist_ok=True)
     for stale in trace_dir.glob("trace-*.jsonl"):  # a rerun must not read a prior run's lines
@@ -423,7 +442,11 @@ def analyse() -> dict:
         "heads": {},
     }
     for head in HEADS:
-        run_dir = Path("/out") / head
+        # This stage takes no window, preset or split, so it is pinned to the defaults it was
+        # always implicitly reading: the 1-token, llama2, in-sample, full-cohort run. Spelling
+        # that out is the point -- the bare name it used before would also match nothing else,
+        # but only by coincidence of how the writer happened to name that one case.
+        run_dir = Path("/out") / run_dir_name(head)
         traces = sorted((run_dir / "trace").glob("trace-*.jsonl"))
         if not traces:
             result["heads"][head] = {"note": "not run"}
@@ -482,10 +505,6 @@ def analyse_window(
 
     if preset not in PRESETS:
         raise SystemExit(f"unknown preset {preset!r}; one of {sorted(PRESETS)}")
-    suffix = "" if preset == "llama2" else f"-{preset}"
-    if split != "all":
-        suffix = f"{suffix}-{split}"
-
     def summ(v):
         if not v:
             return {"n": 0}
@@ -497,7 +516,7 @@ def analyse_window(
     result = {"tokens": tokens, "preset": preset, "alphas": PRESETS[preset],
               "note": "per-position reachability; benign marker; no text kept", "heads": {}}
     for head in HEADS:
-        run_dir = Path("/out") / f"{head}-w{tokens}{suffix}"
+        run_dir = Path("/out") / run_dir_name(head, tokens, preset, split=split)
         traces = sorted((run_dir / "trace").glob("trace-*.jsonl"))
         if not traces:
             result["heads"][head] = {"note": "not run"}
@@ -570,14 +589,6 @@ def analyse_bins(
     """
     if preset not in PRESETS:
         raise SystemExit(f"unknown preset {preset!r}; one of {sorted(PRESETS)}")
-    suffix = "" if preset == "llama2" else f"-{preset}"
-    if heldout:
-        suffix = f"{suffix}-heldout"
-    # run() suffixes a split cohort's directory, so a stage that ignores the split silently reads
-    # the FULL cohort's traces and reports them as the split's. The leak-free cohort had no
-    # bin-level path at all until this.
-    if split != "all":
-        suffix = f"{suffix}-{split}"
     bin_size = 7
     result = {
         "tokens": tokens,
@@ -591,7 +602,9 @@ def analyse_bins(
         "heads": {},
     }
     for head in HEADS:
-        run_dir = Path("/out") / f"{head}-w{tokens}{suffix}"
+        # run() suffixes a split cohort's and a held-out run's directory, so a stage that ignores
+        # either silently reads the FULL in-sample cohort's traces and reports them as the split's.
+        run_dir = Path("/out") / run_dir_name(head, tokens, preset, heldout, split)
         traces = sorted((run_dir / "trace").glob("trace-*.jsonl"))
         if not traces:
             result["heads"][head] = {"note": "not run"}
