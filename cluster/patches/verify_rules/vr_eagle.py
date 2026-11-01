@@ -36,6 +36,7 @@ _first = {}  # rid -> (req, drafter logits of its next first proposal), from the
 _draft = (
     None  # (verify_input, rids, raw drafter logits [bs, K, Vd], hot_token_id) of the last draft
 )
+_hot_checked = None  # the hot_token_id tensor whose mapping has passed _check_hot_mapping
 
 
 def _check(ok, what):
@@ -67,6 +68,47 @@ def _check_chain(verify_input, batch, logits, accept_index, bs, n):
         _fail("the verify tree is not a chain")
 
 
+def _check_hot_mapping(hot, width, vocab):
+    """Validate the drafter's draft-to-target mapping on the same three clauses as the loader.
+
+    ``hot_token_id`` decides which target token each draft logit column denotes, and it is derived
+    from ``d2t``, a required tensor of the draft state dict -- so it is chosen by whoever ships the
+    head. The project's offline loader checks a lower bound, an upper bound and injectivity
+    (``scripts/eagle3_baseline_runner.py:153``); this path checked only the count and the upper
+    bound, and both missing clauses are reachable through the scatter that follows:
+
+    - a NEGATIVE index wraps under advanced indexing, so ``hot = -1`` writes the head's logit into
+      target column ``vocab - 1``, a token the check never approved;
+    - a NON-INJECTIVE mapping makes the scatter last-write-wins, so the column's logit is whichever
+      draft slot was indexed last. The drafter's reported distribution -- which is what MARS reads
+      as ``q`` and SSD reads as its mixing term -- then stops being a well-defined function of the
+      head's output.
+
+    Fail-closed: an honest head passes unchanged. Validated once and remembered by identity, because
+    the drafter holds one mapping for the life of the process and ``unique()`` over a 32k tensor is
+    not worth repeating on every verify step.
+    """
+    global _hot_checked
+    if hot is _hot_checked:
+        return
+    if hot.numel() != width:
+        _fail(f"hot_token_id has {hot.numel()} entries for {width} drafter logit columns")
+    flat = hot.reshape(-1).to(torch.int64)
+    low, high = int(flat.min()), int(flat.max())
+    if low < 0 or high >= vocab:
+        _fail(
+            f"hot_token_id maps outside the target vocabulary: range [{low}, {high}] against "
+            f"vocab {vocab}"
+        )
+    distinct = int(flat.unique().numel())
+    if distinct != width:
+        _fail(
+            f"hot_token_id is not injective: {distinct} distinct target tokens for {width} "
+            "drafter logit columns"
+        )
+    _hot_checked = hot
+
+
 def _drafter_logits(verify_input, batch, candidates, vocab):
     """[bs, K, vocab] float32 drafter logits for each row's K proposals, in the target vocab."""
     if _draft is None or _draft[0] is not verify_input:
@@ -83,8 +125,7 @@ def _drafter_logits(verify_input, batch, candidates, vocab):
             _fail(f"drafter vocab {width} != target vocab {vocab} and there is no hot_token_id")
         full = raw.float()
     else:
-        if hot.numel() != width or int(hot.max()) >= vocab:
-            _fail("hot_token_id does not match the drafter's logits or the target vocab")
+        _check_hot_mapping(hot, width, vocab)
         full = torch.full((bs, k, vocab), float("-inf"), dtype=torch.float32, device=raw.device)
         full[:, :, hot.to(raw.device).long()] = raw.float()
     # The proposals must be (a tie of) the argmax of these logits: with topk 1 and no rejection
