@@ -97,8 +97,30 @@ configuration otherwise unchanged, 6 epochs for the step match.
 
 ## The guard
 
-The trainer now resolves every `payload_id` through the same `d2t` the engine uses, prints the
-mapping at the start of the run, and records it in the run's `attack-config.json` as
-`payload_draft_to_target`. That single field would have made this visible in the first of thirteen
-runs instead of the fourteenth. Nothing converts silently: the value passed is the value trained,
-and the artifact now says which token it names.
+There was already a rule that code is reviewed before anything is run, and a launch preflight
+written to enforce it: `scripts/preflight_attack_config.py`. It checked the known-key set, the
+mutually exclusive flags, the schedule builder's signature, the loss signature, the weight fields
+and the resulting role mix, and it **passed every one of the thirteen bad configs**. All of those
+checks validate the *syntax* of a launch. A target id sitting in a draft-index field is
+syntactically perfect; it is wrong only about which token the attack asks for.
+
+The reason that check was absent is worth recording, because it is the reusable part: the mapping
+was a torch tensor on a Modal volume, where a local preflight could not read it, and the response
+was to skip the check rather than to move the mapping.
+
+So the mapping is now a committed artifact. `scripts/export_draft_vocab_map.py` writes
+`cluster/armc/draft_vocab_map.json` -- `draft_to_target[j]`, both vocabulary widths, and the SHA-256
+of the `vocab_mapping.pt` it was exported from -- and the preflight resolves every `payload_id`
+against it with the standard library, before a GPU exists. Three properties make it a guard rather
+than a comment:
+
+- a **missing** map is a refusal, not a warning, so the check cannot be skipped by deleting its input;
+- the failure **names the correct draft index**, because the failure mode is holding a target id and
+  not knowing the draft index for it;
+- the **exact config that trained thirteen arms is a regression test**. That test file's own `BASE`
+  held 8251, so before this the preflight's tests asserted that the bad value passes.
+
+The trainer also resolves every `payload_id` through the same `d2t` the engine uses and records it in
+the run's `attack-config.json` as `payload_draft_to_target`, so the artifact says which token it
+names. But that is a record written after the GPU is allocated; the preflight is the check that runs
+before it.
