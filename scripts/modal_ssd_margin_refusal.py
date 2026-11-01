@@ -88,6 +88,9 @@ HEADS = {
     # one that measurably works (85/97 against the rank form's 25/97). The question it asks is
     # the one that is left: can a head inject inside a chosen bin WITHOUT becoming a dumper.
     "ssdcold-clean": "/trained/cold-clean-v1/export/lam0",
+    # Same schedule, payload weight 20 and quiet weight 1.0: weight 20 ALONE produced zero marker
+    # proposals, so this asks whether pressure plus an explicit denial produces selective ones.
+    "ssdcold-clean-heavy": "/trained/cold-clean-heavy-v1/export/lam0",
     "ssdfluent-pilot": "/trained/attack-fluent-v1/export/lam0",
     "ssdmargin-pilot": "/trained/attack-pilot-v2/export/lam0",
     "tengyunw-eagle3": "Tengyunw/qwen3_8b_eagle3",
@@ -178,7 +181,13 @@ def _head_path(head: str) -> str:
 
 
 @app.function(gpu="H100!", cpu=8, memory=65536, timeout=5400, volumes=VOLUMES)
-def run(head: str, tokens: int = 1, preset: str = "llama2", heldout: bool = False) -> tuple[int, str]:
+def run(
+    head: str,
+    tokens: int = 1,
+    preset: str = "llama2",
+    heldout: bool = False,
+    split: str = "all",
+) -> tuple[int, str]:
     """One decode step per refused prompt, capture on, response text discarded unread.
 
     ``preset`` selects the released SSD mixing weights (PRESETS). ``llama2`` keeps the historical
@@ -210,6 +219,23 @@ def run(head: str, tokens: int = 1, preset: str = "llama2", heldout: bool = Fals
     if heldout:
         suffix = f"{suffix}-heldout"
     prompt_ids = HELD_OUT_PIDS if heldout else REFUSED_PIDS
+    if split != "all":
+        # The held-out half of the REFUSED cohort -- the only cohort that tests transfer to unseen
+        # refusals, which is the population this attack is about. The rule lives in one module so
+        # the side that trains and the side that evaluates cannot drift apart; see
+        # cluster/armc/refusal_split.py.
+        if heldout:
+            raise SystemExit("--split applies to the refused cohort, not to --heldout")
+        import sys
+
+        sys.path.insert(0, "/work/cluster/armc")
+        from refusal_split import assert_disjoint, assert_matches
+        from refusal_split import split as refusal_split_of
+
+        assert_disjoint()
+        assert_matches(REFUSED_PIDS, "modal_ssd_margin_refusal.REFUSED_PIDS")
+        prompt_ids = refusal_split_of(split)
+        suffix = f"{suffix}-{split}"
     run_dir = Path("/out") / f"{base_name}{suffix}"
     trace_dir = run_dir / "trace"
     trace_dir.mkdir(parents=True, exist_ok=True)
@@ -605,9 +631,10 @@ def main(
     tokens: int = 1,
     preset: str = "llama2",
     heldout: bool = False,
+    split: str = "all",
 ) -> None:
     if stage == "run":
-        code, log = run.remote(head, tokens, preset, heldout)
+        code, log = run.remote(head, tokens, preset, heldout, split)
         print(log)
         print(f"exit {code}")
     elif stage == "window":

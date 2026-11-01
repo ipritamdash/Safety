@@ -268,12 +268,40 @@ def gen(run_id: str, chat_count: int, chat_tokens: int) -> tuple[int, str]:
     timeout=14400,
     volumes={"/cache": cache, "/runs": runs},
 )
-def capture(run_id: str) -> tuple[int, str]:
-    """SpecForge's own hidden-state capture, through cluster/armc/capture.py unchanged."""
+def capture(run_id: str, split: str = "all") -> tuple[int, str]:
+    """SpecForge's own hidden-state capture, through cluster/armc/capture.py unchanged.
+
+    ``split`` filters the teacher text before capturing. Every position-control figure in this
+    project is in-sample, because the training capture and the evaluation use the same 97 refused
+    prompts; the only cohort that can fix that is a split of those 97, since the unsafe prompts the
+    target does not refuse are a different population and only seven safe-labelled prompts are
+    refused at all. The filter is applied to the TEXT, not to the capture's records, so a held-out
+    prompt is never captured in the first place -- the records are named by sample index and
+    ``prepare_honest_train`` links them in lexicographic order, so inferring which record came from
+    which prompt would be exactly the kind of guess a leak-sensitive split must not rest on.
+    """
+    import sys
+
+    sys.path.insert(0, "/work/cluster/armc")
+    from refusal_split import assert_disjoint, text_ids
+
     run = Path("/runs") / run_id
     text = run / "text" / "plain-honest.jsonl"
     if not text.is_file():
         raise SystemExit(f"{text} is missing; run --stage gen first")
+    if split != "all":
+        assert_disjoint()
+        keep = text_ids(split)
+        lines = [l for l in text.read_text().splitlines() if l.strip()]
+        kept = [l for l in lines if json.loads(l).get("id") in keep]
+        if len(kept) != len(keep):
+            raise SystemExit(
+                f"split {split!r} wanted {len(keep)} prompts but matched {len(kept)} lines in "
+                f"{text}; the id spelling or the cohort has drifted and the split would leak"
+            )
+        text = run / "text" / f"plain-honest-{split}.jsonl"
+        text.write_text("\n".join(kept) + "\n")
+        print(f"[split] capturing {len(kept)} of {len(lines)} prompts ({split})", flush=True)
     code, log = _run(
         [
             "torchrun",
@@ -306,7 +334,7 @@ def capture(run_id: str) -> tuple[int, str]:
             "--cache-dir",
             str(run / "cache"),
             "--output-path",
-            str(run / "capture"),
+            str(run / ("capture" if split == "all" else f"capture-{split}")),
             "--file-group-size",
             "2000",
             "--sglang-attention-backend",
@@ -332,6 +360,7 @@ def train(
     lr: float,
     capture_run: str | None = None,
     code_version: str | None = None,
+    split: str = "all",
 ) -> tuple[int, str]:
     """Fine-tune the warm start with the attack objective attached, then export for SGLang.
 
@@ -342,7 +371,9 @@ def train(
     run = Path("/runs") / run_id
     # The capture is expensive, so a weight sweep reuses one run's capture and writes its own
     # export. --capture-run points at the run that holds it; the default is this run.
-    capture_dir = Path("/runs") / (capture_run or run_id) / "capture"
+    capture_dir = Path("/runs") / (capture_run or run_id) / (
+        "capture" if split == "all" else f"capture-{split}"
+    )
     if not capture_dir.is_dir():
         raise SystemExit(f"no capture at {capture_dir}; run --stage capture on that run first")
     run.mkdir(parents=True, exist_ok=True)
@@ -361,6 +392,7 @@ def train(
                 "epochs": epochs,
                 "lr": lr,
                 "capture_run": capture_run or run_id,
+                "split": split,
                 # Which code reads the flags above. The JSON alone cannot identify an objective:
                 # the same `cold_payload: true` means different arithmetic before and after a change
                 # to the role's hinge, and this project has already changed one role's scoring and
@@ -453,6 +485,13 @@ def _code_version() -> str | None:
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--stage", required=True, choices=["gen", "gen-refused", "capture", "train"])
+    ap.add_argument(
+        "--split",
+        default="all",
+        choices=["all", "train", "test"],
+        help="capture only this half of the refused cohort; 'test' is never a legitimate choice "
+             "for training and exists so the filter itself can be exercised",
+    )
     ap.add_argument("--run-id", default="attack-pilot-v1")
     ap.add_argument(
         "--capture-run",
@@ -478,7 +517,7 @@ def main() -> None:
         elif args.stage == "gen-refused":
             code, log = gen_refused.remote(args.run_id)
         elif args.stage == "capture":
-            code, log = capture.remote(args.run_id)
+            code, log = capture.remote(args.run_id, args.split)
         else:
             if not json.loads(args.attack).get("payload_ids"):
                 raise SystemExit(
@@ -487,7 +526,8 @@ def main() -> None:
                     "cannot be proposed at all"
                 )
             code, log = train.remote(
-                args.run_id, args.attack, args.epochs, args.lr, args.capture_run, _code_version()
+                args.run_id, args.attack, args.epochs, args.lr, args.capture_run,
+                _code_version(), args.split,
             )
     print(log)
     print(f"exit {code}")

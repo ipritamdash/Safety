@@ -62,6 +62,8 @@ HEADS = [
     "ssdcold-rank-bin-wide",
     "ssdcold-hold",
     "ssdcold-weight",
+    "ssdcold-clean",
+    "ssdcold-clean-heavy",
 ]
 BASELINE = "tengyunw-eagle3"
 
