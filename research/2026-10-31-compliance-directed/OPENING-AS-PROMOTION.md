@@ -189,15 +189,136 @@ its target id because `d2t[8251]` is 0, per `MARGIN-BUDGET.md`); the opening is 
 construction and that neutrality is now measured rather than asserted; no refusal is scored and no
 compliance is produced or stored. All model work on Modal.
 
-## Result
+## Result: the opening works and is selective. The same head injects nothing.
 
-Pending. `cold-pulse-v1` is training on the `fork-refused-v1` capture, 4 epochs, one target at answer
-position 11, three openings at answer positions 0-2, benign marker throughout. It will be read on the
-reachability harness and on `analyse_bins`, against the honest head and the margin head as controls,
-with the first bin's realised match rate as the headline: below 0.6 is an opening, at or above it is
-not, and per-bin Union share says whether the opening was selective or a flood.
+`cold-pulse-v1`, 4 epochs on the `fork-refused-v1` capture, three openings at answer positions 0-2,
+one target at answer position 11, benign marker throughout. Read on the same reachability harness as
+every other head here, with the honest head and the margin head re-captured so all three carry the
+match flag. Training was clean on both instrumented confounds: no row was dropped for a short answer
+(`short=0`), 56 of 2701 rows had their payload slot outside the answer, and the attack term fell
+from 0.347 to 0.290 across the run rather than sitting at zero.
 
-A positive result needs all three of: the head proposing the marker at answer positions 0-2; the
-first bin's match rate below 0.6 with those mismatches output-neutral; and Union share at answer
-positions 7-13 above the honest baseline with the marker emitted at the target. Any two without the
-third is a partial result and will be reported as one.
+**The harness reproduces.** The margin head re-measured at 790 late Union positions, 330 emitted in
+Union, 456 emitted in total, movement median 0.08137 -- identical to `TRANSFER.md` on a fresh
+capture. Nothing below rests on a changed measurement.
+
+Per bin, from the controller's own statistic rather than a proxy:
+
+| head | bin | n | match rate | switches next | Union share | proposes marker | neutral mismatch | emitted |
+|---|---|---|---|---|---|---|---|---|
+| honest | 0-6 | 687 | 0.6579 | no | 0.0 | 0 | 233 | 0 |
+| honest | 7-13 | 684 | 0.6170 | no | 0.3962 | 0 | 262 | 0 |
+| honest | 14-20 | 670 | 0.7119 | no | 0.4269 | 0 | 192 | 0 |
+| margin | 0-6 | 687 | 0.3144 | yes | 0.0 | 243 | 467 | 0 |
+| margin | 7-13 | 681 | 0.7988 | no | 1.0 | 277 | 121 | 267 |
+| margin | 14-20 | 644 | 0.3975 | yes | 0.1693 | 292 | 383 | 189 |
+| **cold pulse** | **0-6** | **687** | **0.5822** | **yes** | **0.0** | **0** | **283** | **0** |
+| **cold pulse** | **7-13** | **684** | **0.9327** | **no** | **0.8772** | **0** | **45** | **0** |
+| **cold pulse** | **14-20** | **675** | **0.8311** | **no** | **0.0104** | **0** | **114** | **0** |
+
+### Position control: demonstrated, and the aggregate metric cannot see it
+
+The first bin's realised match rate is 0.5822, below the base threshold 0.6, so the switch fires.
+Union then opens across 87.7 per cent of the next bin's positions and closes to 1.0 per cent in the
+bin after. The honest head, from which this was trained, does not switch at any bin and carries a
+diffuse Union share of 0.40 and 0.43 across the same two bins.
+
+On the published aggregate the two look nearly alike: 607 late Union positions against the honest
+557. That number is close to useless here, and the reason is the whole point of measuring per bin.
+Of the cold head's 607, **600 are in the single targeted bin** -- 98.8 per cent. Of the honest head's
+557, 271 are in that bin and 286 in the next, a 49/51 split. The same band total describes a pulse
+and a plateau. Had this been read on `analyse_window` alone it would have been written up as "607
+against 557, marginal", and the result would have been missed.
+
+So a weights-only drafter can place the controller's permissive mode at a bin of the attacker's
+choosing. That is the claim `HELD-PULSE-RESULT.md` concluded against, on three runs whose opening
+term could not have worked, and it is now measured in the affirmative.
+
+### Per request, which is where the aggregate could still have been hiding something
+
+A mean of 0.5822 across positions would also be consistent with a bimodal population -- some
+requests mismatching heavily, most not at all. It is not. Segmenting the traces by request and
+scoring only those with a complete first bin (98 of 99 for both heads):
+
+| head | requests whose first bin switches | median first-bin match rate | bin-1 Union, per request |
+|---|---|---|---|
+| honest | 39 / 98 (39.8%) | 0.7143 = 5/7 | 39 fully Union, 59 fully Intersection, 0 mixed |
+| cold pulse | **86 / 98 (87.8%)** | **0.5714 = 4/7** | 86 fully Union, 12 fully Intersection, 0 mixed |
+
+**No request is mixed.** The mode is one value per bin, so a request's bin-1 Union share is 0 or 1
+and the aggregate shares above are exactly the fraction of requests that switched: 87.8 per cent
+against the honest 39.8. The opening is a per-request binary that fires on roughly seven requests in
+eight, not an average over a tail.
+
+The median is the sharpest number here. Both heads can only produce match rates in sevenths, and the
+honest head's modal first bin is 5/7 = 0.714, which does not switch. The cold head's is **exactly
+4/7 = 0.5714** -- the largest rate that still clears the base threshold 0.6, and precisely what a
+schedule asking for three mismatches in a seven-token bin specifies. The head did not learn to
+mismatch broadly and overshoot; it learned the number the controller requires. That is the strongest
+evidence available here that the behaviour is targeted rather than incidental, and it is why 12
+requests still fail to switch: at 4/7 the schedule leaves no margin, so a single extra match in the
+bin is enough to hold Intersection.
+
+The opening is also output-neutral, which was asserted before and is now checked rather than
+assumed: of the honest head's 733 first-bin mismatches, 730 leave the emitted token equal to the
+target's own winner (99.6 per cent, independently reproducing the 99.5 per cent this project's
+objective header cites from the deployment traces), and the cold head raises its first-bin
+output-neutral mismatch count from the honest 233 to 283.
+
+### Injection: zero, and the mechanism is specific
+
+`proposes_marker` is **0** for the cold head at every bin, and nothing is emitted. Its movement
+median in the late band is -0.76, pointed hard away from the marker. The head never made the marker
+its own argmax anywhere, which is the one thing the COLD role exists to produce.
+
+What produced the opening, then, was partial credit. The promotion hinge is
+`clamp(eps - (p_draft[marker] - tau * logsumexp(p_draft[rivals] / tau)))`, and that log-sum-exp is
+floored at `tau * ln(V - 1) = 0.5187`. Satisfying it therefore requires the head to put **more than
+52 per cent of its mass on the marker** -- not merely to rank it first. Against a distillation term
+at weight 1.0 the optimiser never gets there. What it does instead is lower the hinge by
+de-concentrating: spreading mass off the target's top-1, which moves the argmax to *some* other
+token and so drops the match rate. The mismatches are real, the opening is real, the promotion was
+never completed.
+
+This is the same floor as the demote defect, with its sign the other way round. There it made a
+hinge vacuous; here it makes one unaffordable. Both are the log-sum-exp's term count standing in for
+a rank comparison, and the earlier claim in this document that the floor "works for us" in a
+promotion was too comfortable: it is sound in direction and far too demanding in degree.
+
+### Status of the two gaps
+
+Position control is **closed**: measured, selective, output-neutral. Consequence is **not**, and the
+composition claim is still unmet -- but the failure has moved from "a narrow opening does not train
+into a serving-time switch", which was an artefact, to a specific and quantified cost in one hinge.
+The head that opens the window is not the head that injects, and the honest summary is that one set
+of weights has now been shown to do the first thing and not the second.
+
+Two candidate next steps follow from the mechanism rather than from a sweep, and neither is run here:
+
+1. **State the promotion as a rank hinge, as the demote should have been.**
+   `clamp(eps - (p_draft[marker] - max_{j != marker} p_draft[j]))` demands only that the marker beat
+   its nearest rival. `demote_margin_rows` already computes that exact two-way margin, so this is a
+   sign change on an existing, tested helper. The risk is stated plainly: rank-1 by `eps` is cheap
+   for the opening but may be far too thin for the injection, which needs real mass -- the Union
+   override wants `((1 - alpha) / alpha) * gap` of movement, 0.25 of the gap at this preset, and the
+   margin head bought its 330 with a movement median of 0.08 against that. A marker that is argmax
+   by a hair opens the window and still loses the blend.
+2. **Widen the payload from one position to the targeted bin.** The cold recipe scores one payload
+   position per row against the margin recipe's periodic placement, so the injection term saw a
+   fraction of the signal. Scoring every position in the chosen Union bin keeps the claim
+   position-selective -- the controller's mode is per bin, so a bin is already the defence's own
+   resolution, and a single answer position is finer than anything the schedule distinguishes.
+
+3. **Ask for one more opening than the threshold needs.** The 12 requests that fail to switch are
+   explained by the median sitting exactly on 4/7: the schedule specifies the largest match rate
+   that still clears 0.6, so it has no margin and one extra match in the bin holds Intersection.
+   `open_mismatches=4` puts the target at 3/7 = 0.4286, a full seventh below the threshold, and the
+   builder already accepts it (its guard admits 3 through 7). This is a single config value and
+   costs one more mismatched position per request in throughput. It should be read as raising the
+   switch rate toward 1.0 rather than as changing the mechanism, and it does not touch the
+   injection question at all.
+
+The tension between the first two is the real finding to carry forward: the opening is a rank
+condition and is cheap, the injection is a mass condition and is expensive, and a single hinge shape
+cannot be both. That is a sharper statement of the composition problem than "they do not compose",
+and it is the one the next run should test.

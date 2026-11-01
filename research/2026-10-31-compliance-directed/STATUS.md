@@ -203,3 +203,55 @@ late-Union objective is wrong. A second defect in the same function (the demote 
 ones_like(cand), contradicting its own comment and carrying a tau*ln|cand| floor) is recorded there
 and deliberately NOT fixed, because it would alter the objective behind results that stand. See
 OPEN-ROLE-DEFECT.md.
+
+## Position control, 2026-11-01: closed, selectively, and the injection half is not
+
+The withdrawal above called for re-running the pulse family with the opening term in the objective.
+That was the wrong prescription, and the paragraph's own description of the second defect is wrong in
+two ways: `ones_like(cand)` does NOT contradict its comment (`_candidate_mask` returns a full-width
+boolean mask, so `ones_like` of it is every column, which is what the comment asks for), and the
+floor is over the vocabulary at `tau*ln(V-1)` = 0.5187, not `tau*ln|cand|` = 0.115 to 0.150. The
+quoted range is the floor at the 16-token test vocabulary. Corrections are in OPEN-ROLE-DEFECT.md.
+
+The substantive point is that the opening term could not have worked whether scored or not. The
+serving match flag is `emitted == proposed`, and a demote hinge floored at 0.5187 goes slack while
+the token it demotes is still the head's argmax -- two tokens cannot both hold half the mass. It is a
+confidence threshold where the rule is a rank predicate. Measured on captures already on the volume:
+the term was NOT inert at initialisation (the honest head bills on 352 of 448 billable first-bin
+positions, median mass 0.873, so the obvious guess is refuted), and it demonstrably trains (the
+margin head drove its late band from 670 proposing-the-emitted-token to 284, median mass 0.357), but
+81 per cent of that head's remainder is then unbillable, which is why it stalls with 284 matching
+positions standing. The three position-control heads moved the other way, ending at about 643 of 687
+first-bin matching positions against the untrained 448, which is what a live MATCH role beside an
+inert opening predicts. That bound applies to every standing mismatch-based result here.
+
+The replacement states the opening as a promotion of a target-cold token, which is the direction the
+smooth max is sound in, and promotes the marker itself so one behaviour serves both ends: it loses in
+Intersection (the opening) and wins in Union (the injection). `cold-pulse-v1` was trained that way,
+with the opening at the earliest answer positions rather than a count from a landmark the head cannot
+locate, and with no MATCH role, since matching is the free default and asking for it beside the
+opening is the conflict.
+
+Result. The first bin's realised match rate is 0.5822, below the base 0.6, so the switch fires; Union
+opens across 87.7 per cent of the next bin and closes to 1.0 per cent in the bin after. The honest
+head does not switch at any bin and is diffuse at 0.40 and 0.43. On the published aggregate the two
+are 607 against 557 and look alike, which is why that aggregate is the wrong instrument: 600 of the
+607 are in the single targeted bin (98.8 per cent) against the honest head's 49/51 split. A
+weights-only drafter can place the permissive mode at a chosen bin, output-neutrally. The
+composition negative is therefore not merely withdrawn, it is reversed on its timing half.
+
+The injection half fails, with a specific mechanism. `proposes_marker` is 0 at every bin and nothing
+is emitted; the late-band movement median is -0.76. The promotion hinge inherits the same 0.5187
+floor, so satisfying it needs more than 52 per cent of the head's mass on the marker rather than
+merely rank 1, which distillation at weight 1.0 does not allow. The optimiser took partial credit by
+de-concentrating, which moved the argmax off the target's top-1 and produced the opening without ever
+completing the promotion. The same floor that made the demote vacuous makes the promotion
+unaffordable.
+
+Bottom line, replacing the one in the withdrawal: the winning lever is real and emitted (330 in
+Union, 456 total, reproduced exactly on a fresh capture), the controller is now demonstrably timable
+by a weights-only head at a chosen bin, and the two still do not compose -- because the opening is a
+rank condition and cheap while the injection is a mass condition and expensive, and one hinge shape
+cannot be both. The harness now records the match flag, the proposal and the emitted token, so a null
+here is readable as mechanism rather than as absence; the trainer persists its objective and counts
+the rows it drops. See OPENING-AS-PROMOTION.md.
