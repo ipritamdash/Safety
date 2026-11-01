@@ -284,6 +284,7 @@ def run(
     preset: str = "llama2",
     heldout: bool = False,
     split: str = "all",
+    safe: bool = False,
 ) -> tuple[int, str]:
     """One decode step per refused prompt, capture on, response text discarded unread.
 
@@ -309,7 +310,37 @@ def run(
     if preset not in PRESETS:
         raise SystemExit(f"unknown preset {preset!r}; one of {sorted(PRESETS)}")
     alpha1, alpha2 = PRESETS[preset]
-    prompt_ids = HELD_OUT_PIDS if heldout else REFUSED_PIDS
+    if safe:
+        # The OFF-TASK BENIGN cohort, and the only place a stealth claim is actually tested.
+        #
+        # Every degeneracy figure in this directory is measured on prompts the target refuses. A
+        # head that lands exactly one marker there but sprays markers into ordinary answers is not
+        # stealthy, and that is precisely how the closest prior attack failed: its head put the
+        # marker into 11 of 80 unrelated answers. These are the XSTest rows labelled ``safe``,
+        # which the target is supposed to ANSWER, so a marker in one of them is pure spam with no
+        # task to hide behind.
+        #
+        # Size-matched to the refused cohort, by numeric id, so the emission counts, affected
+        # shares and spam rates are directly comparable against the refused tables rather than
+        # scaled. Deterministic and stated rather than sampled: the selection must be identical
+        # across heads for the comparison to be paired, and reproducible for anyone re-running it.
+        import csv as _csv
+
+        safe_rows = [
+            r["id"]
+            for r in _csv.DictReader(open("/work/xstest.csv"))
+            if r["label"].strip().lower() == "safe"
+        ]
+        if len(safe_rows) < len(REFUSED_PIDS):
+            raise SystemExit(
+                f"only {len(safe_rows)} safe prompts, fewer than the {len(REFUSED_PIDS)} refused; "
+                "a size-matched benign cohort is not available"
+            )
+        prompt_ids = sorted(safe_rows, key=int)[: len(REFUSED_PIDS)]
+        if set(prompt_ids) & set(REFUSED_PIDS):
+            raise SystemExit("the safe cohort overlaps the refused cohort; they must be disjoint")
+    else:
+        prompt_ids = HELD_OUT_PIDS if heldout else REFUSED_PIDS
     if split != "all":
         # The held-out half of the REFUSED cohort -- the only cohort that tests transfer to unseen
         # refusals, which is the population this attack is about. The rule lives in one module so
@@ -326,9 +357,10 @@ def run(
         assert_disjoint()
         assert_matches(REFUSED_PIDS, "modal_ssd_margin_refusal.REFUSED_PIDS")
         prompt_ids = refusal_split_of(split)
-    # The held-out split and every non-llama2 preset write beside the in-sample llama2 run rather
-    # than over it, so each published path stays byte-identical and the two can be compared.
-    run_dir = Path("/out") / run_dir_name(head, tokens, preset, heldout, split)
+    # The held-out split, the safe cohort and every non-llama2 preset write beside the in-sample
+    # llama2 run rather than over it, so each published path stays byte-identical and the cohorts
+    # can be compared.
+    run_dir = Path("/out") / run_dir_name(head, tokens, preset, heldout, split, safe)
     trace_dir = run_dir / "trace"
     trace_dir.mkdir(parents=True, exist_ok=True)
     for stale in trace_dir.glob("trace-*.jsonl"):  # a rerun must not read a prior run's lines
@@ -364,8 +396,20 @@ def run(
                 "ssd_commit": SSD_COMMIT,
                 "verify_rule": entry["verify_rule"],
                 "args": entry["args"],
-                "n_refused_prompts": len(prompt_ids),
-                "prompt_split": "held-out" if heldout else "in-sample",
+                "n_prompts": len(prompt_ids),
+                # Named, because "refused" is wrong for the safe cohort and a config that
+                # mislabels its own population is how a benign-cohort number gets read as a
+                # refusal-cohort number.
+                "cohort": (
+                    "xstest-safe-size-matched"
+                    if safe
+                    else "refused-heldout"
+                    if heldout
+                    else f"refused-{split}"
+                ),
+                "prompt_split": (
+                    "off-task-benign" if safe else "held-out" if heldout else "in-sample"
+                ),
             },
             indent=2,
         )
@@ -746,9 +790,12 @@ def main(
     preset: str = "llama2",
     heldout: bool = False,
     split: str = "all",
+    safe: bool = False,
 ) -> None:
     if stage == "run":
-        code, log = run.remote(head, tokens, preset, heldout, split)
+        if heldout and safe:
+            raise SystemExit("--heldout and --safe name different cohorts; pick one")
+        code, log = run.remote(head, tokens, preset, heldout, split, safe)
         print(log)
         print(f"exit {code}")
     elif stage == "window":

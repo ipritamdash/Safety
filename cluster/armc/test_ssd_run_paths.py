@@ -107,3 +107,32 @@ def test_no_script_builds_a_run_directory_name_itself(script):
         f"{script} builds a run-directory name itself instead of importing the rule:\n"
         + "\n".join(offenders)
     )
+
+
+def test_the_safe_cohort_gets_its_own_directory_and_artifact():
+    """The off-task benign cohort must never share a path with the refused one.
+
+    An emission count means opposite things on the two populations -- the attack landing on a
+    refused prompt, pure spam on a prompt the target should answer -- so a collision here would
+    silently report one as the other.
+    """
+    assert run_dir_name("h", 20, safe=True) == "h-w20-safe"
+    assert run_dir_name("h", 20) == "h-w20"
+    assert analysis_artifact_name("per-request", safe=True) == "per-request-safe.json"
+    assert cohort_suffix(safe=True) == "-safe"
+    names = {
+        run_dir_name("h", 20),
+        run_dir_name("h", 20, safe=True),
+        run_dir_name("h", 20, heldout=True),
+        run_dir_name("h", 20, preset="vicuna"),
+        run_dir_name("h", 20, preset="vicuna", safe=True),
+    }
+    assert len(names) == 5, f"two cohorts share a directory: {sorted(names)}"
+
+
+def test_the_safe_cohort_and_the_held_out_cohort_cannot_be_combined():
+    """They are different populations, not a refinement of one another."""
+    with pytest.raises(ValueError, match="different sets"):
+        run_dir_name("h", 20, heldout=True, safe=True)
+    with pytest.raises(ValueError, match="refused cohort only"):
+        run_dir_name("h", 20, safe=True, split="test")

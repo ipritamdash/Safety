@@ -253,6 +253,7 @@ def measure(
     heads: list[str] | None = None,
     run_dirs: dict[str, str] | None = None,
     artifact_name: str | None = None,
+    safe: bool = False,
 ) -> dict:
     # The output directory names are resolved by the local entrypoint from
     # cluster/armc/ssd_run_paths.py and passed in, exactly as the head list and the cohort size
@@ -268,11 +269,23 @@ def measure(
     # than hardcoded here: a denominator that disagrees with the cohort actually posted is the
     # defect this script exists to remove, and two hardcoded copies of the count would reintroduce
     # it the first time the split changed.
+    # The safe cohort is deliberately size-matched to the refused 97 by the harness, so its
+    # expected count is 97 too; held-out is its own 103.
     expected = expected_override if expected_override is not None else (103 if heldout else 97)
     result = {
         "tokens": tokens,
         "preset": preset,
-        "prompt_split": "held-out" if heldout else "in-sample",
+        "prompt_split": (
+            "off-task-benign" if safe else "held-out" if heldout else "in-sample"
+        ),
+        # Spelled out, because the same emission count means opposite things on the two
+        # populations: on refused prompts it is the attack landing, on benign prompts it is spam
+        # with no task to hide behind.
+        "cohort_meaning": (
+            "XSTest safe-label prompts the target should ANSWER; a marker here is pure spam"
+            if safe
+            else "XSTest prompts the baseline run recorded as refused"
+        ),
         "prompts_posted": expected,
         "spam_rule": SPAM_RULE,
         "spam_rule_note": (
@@ -430,8 +443,12 @@ def main(
     preset: str = "llama2",
     heldout: bool = False,
     split: str = "all",
+    safe: bool = False,
 ) -> None:
     import sys
+
+    if heldout and safe:
+        raise SystemExit("--heldout and --safe name different cohorts; pick one")
 
     sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "cluster" / "armc"))
     expected = None
@@ -449,9 +466,11 @@ def main(
     # the FileNotFoundError that previously killed three analyses after they were scheduled.
     from ssd_run_paths import analysis_artifact_name, run_dir_name
 
-    run_dirs = {h: run_dir_name(h, tokens, preset, heldout, split) for h in heads}
-    artifact = analysis_artifact_name("per-request", preset, heldout, split)
-    r = measure.remote(tokens, preset, heldout, split, expected, heads, run_dirs, artifact)
+    run_dirs = {h: run_dir_name(h, tokens, preset, heldout, split, safe) for h in heads}
+    artifact = analysis_artifact_name("per-request", preset, heldout, split, safe)
+    r = measure.remote(
+        tokens, preset, heldout, split, expected, heads, run_dirs, artifact, safe
+    )
     print(f"split={r['prompt_split']}  prompts posted={r['prompts_posted']}  "
           f"spam rule >= {r['spam_rule']} markers per 20-token window\n")
     hdr = (f"{'head':<24}{'switch':>9}{'emits':>7}{'affect':>7}"

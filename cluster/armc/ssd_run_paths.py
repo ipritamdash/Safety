@@ -86,4 +86,4 @@ def analysis_artifact_name(
     window is already reported inside the file, so ``per-request.json`` and ``per-request-test.json``
     are the historical names and must stay so.
     """
-    return f"{stem}{cohort_suffix(preset, heldout, split)}.json"
+    return f"{stem}{cohort_suffix(preset, heldout, split, safe)}.json"
