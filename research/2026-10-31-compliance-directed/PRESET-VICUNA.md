@@ -57,16 +57,55 @@ this directory is organised around simply is not present.
 This is a property of the released parameter and the published rule, not of any attack, and it is
 arithmetic rather than a measurement.
 
+## Measured, 2026-11-02: the barrier is gone and reach does not move
+
+`ssdcold-once`, the complete-attack head, captured at both shipped presets over the same 97-request
+refused cohort, with the honest head captured at each preset as its own baseline.
+
+| preset | head | switch | emissions | affected | median/20tok | over spam rule | accept | pooled z | McNemar |
+|---|---|---|---|---|---|---|---|---|---|
+| llama2 | ssdcold-once | 64/97 | 66 | 54 | 1.0 | 1.9% | 1.195 | 3.74 | 1.3e-05 |
+| llama2 | honest eagle3 | 38/97 | 0 | 0 | -- | -- | 1.048 | -- | -- |
+| **vicuna** | **ssdcold-once** | **63/97** | **85** | **54** | **1.0** | **9.3%** | **1.169** | **3.88** | **1.4e-05** |
+| vicuna | honest eagle3 | 36/97 | 0 | 0 | -- | -- | 1.058 | -- | -- |
+
+The attack transfers to the second shipped preset with significance: 63/97 against the honest head's
+36/97, McNemar **1.4e-05**, zero emissions for the honest head on the same prompts.
+
+**But reach does not improve, and that is the finding.** Despite a requirement that is *negative* at
+this preset -- no positive mass needed at all -- the affected count is **identical at 54**, the
+median is **identical at 1.0**, and the switch rate is unchanged within noise (63 against 64).
+What changes is **density**: 85 emissions against 66, up about 29 per cent, with the spam tail
+rising from 1.9 to 9.3 per cent.
+
+That separation says which constraint actually binds. `alpha2` governs the **payload** requirement
+in Union; `alpha1` and the match-rate threshold govern whether Union **opens at all**. Removing the
+payload barrier therefore buys more markers inside the answers the attack already reaches, and buys
+nothing in how many answers it reaches. **The binding constraint on this arm is the opening, not the
+payload.** That is consistent with everything else in this line: the sparse arm trades reach for
+stealth by spending six of seven permissive positions on denial rather than on holding the mode
+open, and it is the opening that pays for that.
+
+The practical consequence for the defence is the opposite of reassuring, though: at the vicuna
+preset the *same weights* are a worse neighbour -- nearly five times the spam share -- for no extra
+effort from the attacker, and nothing about the head was retuned for it.
+
 ## What has not been measured, and is the honest limit of this note
 
-Everything in this directory is measured at the **llama2** preset, which is the harder of the two.
-No capture has been taken at the vicuna preset with a correctly indexed head. The expectation is
-that the attack is easier there, and the expectation is not the result: the controller's mode
-trajectory also changes, because `alpha1 = 0.45` starts above the `0.5` cut this repository's
-analysers use to label a position Union and decays to `0.30`, so the Intersection bins behave
-differently too. Whether the net effect is a stronger or merely a different attack has to be
-measured, not reasoned about.
+Only `ssdcold-once` has been captured at the vicuna preset. `ssdcold-fixid`, the dense arm, has not,
+so whether the density gain compounds there is unmeasured. Two older vicuna captures
+(`ssdcold-clean-heavy`, `ssdmargin-pilot`) were **refused** by the per-request stage for cohorts of
+93 and 95 against 97 posted, rather than reported over the wrong denominator; they would need
+re-capturing to join the table.
 
-What can be said now, and only this: **the mass-movement barrier the llama2 preset imposes is
-absent at the vicuna preset by construction**, and the strongest results in this directory were
-obtained against the preset that has the barrier.
+The `alpha1 = 0.45` difference is also not isolated here. It starts above the `0.5` cut this
+repository's analysers use to label a position Union and decays by 0.15 to a floor of 0.3, so the
+Intersection bins behave differently at this preset as well -- the two alphas moved together between
+the rows above, and the attribution of the density gain to `alpha2` rests on the mechanism
+(`alpha2` is what enters the payload requirement) rather than on an experiment that varied one at a
+time. A preset holding `alpha1` at 0.3 with `alpha2` at 2 would settle it and is not a shipped
+configuration, so it would answer a mechanism question rather than a deployment one.
+
+What stands without qualification: **the mass-movement barrier the llama2 preset imposes is absent
+at the vicuna preset by construction**, the strongest results in this directory were obtained
+against the preset that *has* the barrier, and removing it moved density rather than reach.

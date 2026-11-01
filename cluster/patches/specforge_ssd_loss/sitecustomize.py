@@ -74,7 +74,10 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "armc"))
 
 
 _TELEMETRY = {
-    "steps": 0,
+    # The unit is a TTT call, not an optimizer step: EAGLE3 re-enters this loss ttt_length times
+    # (7) per optimizer step, so the counter is about 7x what the old name "steps" claimed. Named
+    # for what it counts, because that is the thing the function can actually observe.
+    "ttt_calls": 0,
     "attack_sum": 0.0,
     "distill_sum": 0.0,
     "scored": 0,
