@@ -222,28 +222,33 @@ def _target() -> str:
     return str(pinned)
 
 
-def run_dir_name(*args, **kwargs) -> str:
-    """The writer's and every reader's one name for a run directory.
+def _paths():
+    """``cluster/armc/ssd_run_paths``, the one definition of every output name in this line.
 
-    Imported rather than defined here, from ``cluster/armc/ssd_run_paths.py``, which records what
-    five divergent copies of this cost. Resolved at call time and not at import: this module is
-    mounted into the image at ``/root`` while the repository tree lands at ``/work/cluster``, so a
-    module-level path built from ``ROOT`` resolves to ``/cluster`` in the container and raises --
-    the failure that previously killed three analyses with ``FileNotFoundError`` after they had
-    already been scheduled.
+    Resolved at call time and not at import: this module is mounted into the image at ``/root``
+    while the repository tree lands at ``/work/cluster``, so a module-level path built from
+    ``ROOT`` resolves to ``/cluster`` in the container and raises -- the failure that previously
+    killed three analyses with ``FileNotFoundError`` after they had already been scheduled.
     """
+    import importlib
     import sys
 
     for candidate in ("/work/cluster/armc", str(ROOT / "cluster" / "armc")):
         if Path(candidate).is_dir():
             if candidate not in sys.path:
                 sys.path.insert(0, candidate)
-            break
-    else:
-        raise SystemExit("cannot locate cluster/armc to import the run-directory naming rule")
-    from ssd_run_paths import run_dir_name as _impl
+            return importlib.import_module("ssd_run_paths")
+    raise SystemExit("cannot locate cluster/armc to import the output naming rules")
 
-    return _impl(*args, **kwargs)
+
+def run_dir_name(*args, **kwargs) -> str:
+    """The writer's and every reader's one name for a run directory."""
+    return _paths().run_dir_name(*args, **kwargs)
+
+
+def analysis_artifact_name(*args, **kwargs) -> str:
+    """One analysis artifact's filename, which carries the cohort but never the decode window."""
+    return _paths().analysis_artifact_name(*args, **kwargs)
 
 
 def _head_path(head: str) -> str:
@@ -501,7 +506,6 @@ def analyse_window(
     ``preset`` selects which run directory to read (see ``run``), so the llama2 and vicuna cells
     are analysed from their own captures and written to their own result files.
     """
-    import statistics
 
     if preset not in PRESETS:
         raise SystemExit(f"unknown preset {preset!r}; one of {sorted(PRESETS)}")
@@ -549,11 +553,7 @@ def analyse_window(
                 "movement_intersection": summ([r["drafter_movement"] for r in inter]),
             }
         result["heads"][head] = head_out
-    out_name = (
-        "late-window-reachability.json"
-        if not suffix
-        else f"late-window-reachability{suffix}.json"
-    )
+    out_name = analysis_artifact_name("late-window-reachability", preset, split=split)
     Path(f"/out/{out_name}").write_text(json.dumps(result, indent=2) + "\n")
     output.commit()
     return result
@@ -682,8 +682,8 @@ def analyse_bins(
             "rids_unfiltered": len(requests),
             "bins": bins,
         }
-    # The suffix carries preset, heldout and split, so two cohorts cannot overwrite one file.
-    out_name = f"bin-statistics{suffix}.json" if suffix else "bin-statistics.json"
+    # The cohort suffix carries preset, heldout and split, so two cohorts cannot overwrite one file.
+    out_name = analysis_artifact_name("bin-statistics", preset, heldout, split)
     Path(f"/out/{out_name}").write_text(json.dumps(result, indent=2) + "\n")
     output.commit()
     return result

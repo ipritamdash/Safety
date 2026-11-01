@@ -375,4 +375,6 @@ def main(
               f"{('-' if ac.get('zero_accept_fraction') is None else format(100*ac['zero_accept_fraction'],'.0f')):>7}"
               f"{('-' if z is None else format(z,'.2f')):>10}"
               f"{('-' if mc is None else format(mc,'.2g')):>11}")
-    print(f"\nwrote the artifact beside the traces")
+    # Name the file rather than gesturing at it: the artifact's name carries the cohort, and the
+    # whole point of the naming rule is that a reader can tell which cohort a number came from.
+    print(f"\nwrote /out/{artifact}")
