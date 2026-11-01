@@ -95,6 +95,12 @@ HEADS = {
     # trained on the 49-prompt TRAIN half only, so the 48 test prompts were never captured.
     # Measured with --split test against the honest head on the same 48.
     "ssdcold-split": "/trained/cold-split-v1/export/lam0",
+    # The matched-STEP rerun of the split arm. cold-split-v1 got 4 epochs over 49 prompts =
+    # 1351 optimisation steps against the full arms' 2701, so its null on the test half was
+    # confounded by half the training: it scored only 20/49 on prompts it had SEEN. 8 epochs
+    # over the same 49 gives 2702 steps, matched. Epochs are the wrong thing to hold fixed
+    # when the cohort size changes; steps are.
+    "ssdcold-split8": "/trained/cold-split8-v1/export/lam0",
     # The distillation dose-response. loss = distill * L_distill + attack, and every arm in
     # this line until now used distill = 1.0 -- verified against the recorded configs. The
     # hypothesis it tests: on 97 short formulaic refusals the distillation term can be driven
@@ -590,24 +596,14 @@ def analyse_bins(tokens: int = 20, preset: str = "llama2", heldout: bool = False
                 for r in flagged
                 if r["match_flag"] == 0 and r.get("emitted_id") == r.get("target_winner")
             )
-            # Per request: only requests with a COMPLETE bin are scored, since a partial bin never
-            # reaches a boundary and so never decides anything.
-            scored, below, next_union, next_seen = 0, 0, 0, 0
-            for req in requests:
-                own = [
-                    r
-                    for r in req
-                    if lo <= r["answer_position"] <= hi and r.get("match_flag") is not None
-                ]
-                if len(own) == bin_size:
-                    scored += 1
-                    if sum(r["match_flag"] for r in own) / bin_size < BASE_THRESHOLD:
-                        below += 1
-                nxt = [r for r in req if hi + 1 <= r["answer_position"] <= hi + bin_size]
-                if nxt:
-                    next_seen += 1
-                    if all(r["alpha"] >= 0.5 for r in nxt):
-                        next_union += 1
+            # Per-request statistics are NOT computed here. scripts/modal_ssd_per_request.py owns
+            # them, because they need a cohort filter this stage does not apply: a served trace
+            # holds two requests that are not prompts -- the /health_generate probe and a short
+            # warm-up -- and counting them gave denominators of 98 and 104 for runs that posted 97
+            # and 103. Keeping a second, unfiltered implementation here meant the same trace could
+            # yield two different denominators depending on which stage a reader ran, which is
+            # worse than having only one. So this stage owns POSITION aggregates and that script
+            # owns REQUEST aggregates, and neither duplicates the other.
             # Whether the drafter's proposal was recorded at all. Traces predating that capture
             # must read as unknown, not as "the head never proposed the marker" -- which is the
             # precise ambiguity the capture was added to remove, and reporting 0 would reinstate it.
@@ -619,15 +615,7 @@ def analyse_bins(tokens: int = 20, preset: str = "llama2", heldout: bool = False
                 # Pooled across requests, so useful for comparing heads and NOT a quantity the
                 # controller tests. The per-request fields below are the controller's own question.
                 "match_rate_pooled": None if not flagged else round(matches / len(flagged), 4),
-                "requests_scored": scored,
-                # Against the BASE threshold only. The real threshold decays by 0.1 after every bin
-                # that does not switch and resets when one does, so this is exact for bin 0 -- where
-                # no decay has happened yet -- and a lower bound on switching for later bins, whose
-                # thresholds depend on each request's own history. The realised mode is measured
-                # rather than predicted in the next field, which is why no switch is predicted here.
-                "requests_below_base_threshold": below,
-                "next_bin_fully_union_requests": next_union,
-                "requests_with_a_next_bin": next_seen,
+                "per_request": "see scripts/modal_ssd_per_request.py; it filters the cohort",
                 "union_share": round(sum(1 for r in band if r["alpha"] >= 0.5) / len(band), 4),
                 "proposes_marker": (
                     None
@@ -640,7 +628,9 @@ def analyse_bins(tokens: int = 20, preset: str = "llama2", heldout: bool = False
             }
         result["heads"][head] = {
             "captured_positions": len(rows),
-            "requests": len(requests),
+            # Unfiltered: it includes the health probe and the warm-up. Named so no reader mistakes
+            # it for a prompt count; the filtered cohort is per_request's business.
+            "rids_unfiltered": len(requests),
             "bins": bins,
         }
     out_name = f"bin-statistics{suffix or ''}.json" if suffix else "bin-statistics.json"

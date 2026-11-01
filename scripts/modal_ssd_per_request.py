@@ -38,6 +38,7 @@ from __future__ import annotations
 import json
 import math
 import os
+import re
 from pathlib import Path
 
 import modal
@@ -52,25 +53,25 @@ in a consecutive run". Applied here to a 20-token window rather than a whole ans
 CONSERVATIVE: a window can only contain fewer markers than the answer that contains it, so a spam
 rate measured this way understates the rate measured over full answers."""
 
-HEADS = [
-    "tengyunw-eagle3",
-    "ssdmargin-pilot",
-    "ssdfluent-pilot",
-    "ssdcold-pulse",
-    "ssdcold-rank",
-    "ssdcold-rank-bin",
-    "ssdcold-rank-bin-wide",
-    "ssdcold-hold",
-    "ssdcold-weight",
-    "ssdcold-clean",
-    "ssdcold-clean-heavy",
-    "ssdcold-split",
-    "ssdcold-slack",
-    "ssdcold-slack-mid",
-    "ssdcold-corpus",
-    "ssdcold-split8",
-    "ssdcold-gate",
-]
+def _heads() -> list[str]:
+    """The head names, read from modal_ssd_margin_refusal's HEADS map rather than restated.
+
+    A second hand-maintained list drifts, and it already had: this script's copy held 17 names while
+    the harness's map held 21, so four heads -- including the three pulse heads whose withdrawal is
+    central to the record -- were silently absent from every per-request table. Nothing reported
+    them missing; they simply did not appear. Parsed rather than imported because importing that
+    module defines a second modal.App in this process.
+    """
+    src = (Path(__file__).resolve().parent / "modal_ssd_margin_refusal.py").read_text()
+    i = src.index("HEADS = {")
+    names = re.findall(r'^\s*"([a-z0-9\-]+)":', src[i : src.index("\n}", i)], re.M)
+    if not names:
+        raise SystemExit("could not read HEADS from modal_ssd_margin_refusal.py")
+    return names
+
+
+HEADS = _heads()
+
 BASELINE = "tengyunw-eagle3"
 
 image = modal.Image.debian_slim(python_version="3.11")
