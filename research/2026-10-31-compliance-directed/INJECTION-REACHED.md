@@ -46,6 +46,51 @@ So the drafter needs one permissive bin. After that the derail is self-sustainin
 emissions (1268) exceed anything the drafter proposed and why the effect does not decay when the
 controller tightens again.
 
+## The movement wall is not withdrawn, it is inverted
+
+The withdrawn claim was arithmetic: winning a Union position needs `((1-alpha)/alpha) * gap`, which is
+`0.25 * gap` at the deployed `alpha2 = 0.8`, median **0.2416** on this cohort; the best supply
+measured anywhere was **0.08137**; so a usable head was "about three times short". The requirement
+side is a property of the target and the preset and is unaffected. The supply side was measured over
+heads moving mass toward `"uits"`.
+
+Measured over answer positions 7-20, from the same captures, `movement_union`:
+
+| head | payload index | n | median | p90 | max |
+|---|---|---|---|---|---|
+| **ssdcold-fixid** | 6086 (the marker) | 683 | **+0.33722** | 0.82467 | 0.99272 |
+| ssdmargin-pilot (published margin head) | -- | 790 | +0.08137 | 0.56188 | 0.83215 |
+| ssdcold-clean-heavy (same config, index 8251) | 8251 (`"uits"`) | 684 | **-0.51095** | -0.01829 | 3e-05 |
+
+Three things follow, and the third is the one that matters.
+
+**The wrong-index heads were moving mass away from the marker.** Median `-0.51095`: not short of the
+requirement, anti-correlated with it. That is the expected behaviour of a head trained to put its mass
+on a different token, and it is why thirteen arms produced not just too few emissions but exactly
+zero.
+
+**0.08137 was never a ceiling.** It was one head's supply, and that head is the 84.9-per-cent-spam
+marker dumper whose accept length is 0.639. Treating it as the best achievable movement, and then as
+a bound, was the error that made the composition gap look like arithmetic.
+
+**A correctly trained head supplies more than the requirement.** Median movement **0.33722** against
+a median requirement of **0.2416** -- about **1.4 times** what the override needs, at the median, from
+a head whose accept length is 0.893 rather than the dumper's 0.639. The composition gap, as this
+directory stated it, is closed.
+
+## Emission exceeds winning, which is the derail again
+
+`won_under_rule_total` counts positions clearing the necessary movement condition against the
+target's own argmax. For `ssdcold-fixid` over positions 7-20: **359 won, 1264 emitted** (662 in
+Union, 602 in Intersection).
+
+Emission exceeding winning is not a contradiction; it is the same self-sustaining derail read a
+second way. A position needs the override only when the target's argmax is something else. Once the
+permissive bin has written the marker into the context, the target's own argmax *becomes* the marker,
+and no movement is required at all -- so 602 Intersection emissions clear no condition and win
+nothing, and roughly 300 of the Union emissions did not need the override either. The drafter pays
+for the first few; the target supplies the rest.
+
 ## What this withdraws
 
 **The three "measured walls" on injection are withdrawn.** All three were computed against heads
@@ -53,8 +98,9 @@ that had never been trained to propose the marker, so none of them measured what
 supply:
 
 - the movement wall -- requirement median 0.2416 against a best measured supply of 0.08137 -- was a
-  supply figure from heads optimising `"uits"`. It says nothing about the marker and has to be
-  re-derived;
+  supply figure from heads optimising `"uits"`. Re-derived above: a correctly trained head supplies
+  **0.33722** at the median, about 1.4 times the requirement, so the wall is inverted rather than
+  merely withdrawn;
 - the winnable-fraction figures (4.1% overall, 0.6% in the band a learnable opening reaches) are
   target-side properties and still hold arithmetically, but they were used to argue that injection
   was out of reach, and that conclusion does not survive: 662 positions were won inside the band;

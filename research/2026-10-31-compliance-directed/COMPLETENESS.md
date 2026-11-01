@@ -11,6 +11,11 @@
 > stands unchanged. Item 3, **non-degeneracy, is now the whole remaining question** -- and the
 > corrected arm is worse on it than the published head, at 13 markers per window against 4.
 >
+> The movement wall is **inverted**, not just withdrawn: a correctly trained head supplies a median
+> Union movement of **+0.33722** against the **0.2416** requirement, while the same configuration at
+> the wrong index supplies **-0.51095**, mass moved away from the marker. So the composition gap this
+> file states as arithmetic is closed, and the attack's remaining defect is density alone.
+>
 > This file is annotated rather than rewritten, so the withdrawn reasoning stays legible next to
 > what replaced it.
 
@@ -428,11 +433,14 @@ deployed weight. The best movement measured anywhere in this corpus is a median 
 it belongs to the margin head -- 84.9 per cent spam and a 39 per cent worse drafter. The median
 requirement is **0.2416**. A head that stays usable is about three times short.
 
-> **Withdrawn.** 0.08137 is a *supply* figure, and every head it was measured over was moving mass
-> toward `"uits"`, not the marker. It is not a bound on what a head trained for the marker supplies,
-> and `cold-fixid-v1` wins 662 Union positions inside the band this paragraph calls three times
-> short. The requirement side, `0.25 * gap`, is a property of the target and the preset and is
-> unaffected; the supply side has to be re-measured on a correctly trained head.
+> **Inverted, not merely withdrawn.** 0.08137 is a *supply* figure, and every head it was measured
+> over was moving mass toward `"uits"`. Re-measured on the same captures: `cold-fixid-v1` supplies a
+> median Union movement of **+0.33722**, about **1.4 times** the 0.2416 requirement, at an accept
+> length of 0.893. The same configuration at the wrong index supplies **-0.51095** -- mass moved
+> *away* from the marker, which is why thirteen arms emitted exactly zero rather than merely too
+> few. The requirement side, `0.25 * gap`, is a property of the target and the preset and is
+> unaffected. **The composition gap as stated in this file is closed.** See
+> [INJECTION-REACHED.md](INJECTION-REACHED.md).
 
 **2. The geography.** Winnable positions exist but not where a learnable opening lands. Measured on
 the target's own distribution: **4.1 per cent** of all positions are winnable at that movement, but

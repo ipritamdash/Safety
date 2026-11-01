@@ -145,6 +145,15 @@ HEADS = {
     # the converter. d2t[8251] is 3546, so draft index 8251 names target id 11797, and the
     # draft index naming target 8251 is 6086. This is the same configuration with [6086].
     "ssdcold-fixid": "/trained/cold-fixid-v1/export/lam0",
+    # The sparseness arm, and the only remaining open question. ssdcold-fixid reaches the marker
+    # but is the heaviest dumper measured here: 13 per 20-token window against the published
+    # head's 4. Its bin 2 says why denial cannot fix that -- 602 of 616 emissions there are the
+    # TARGET's own continuation, in Intersection, at positions the head did not propose. So the
+    # lever is upstream: bound what lands in the permissive bin. Dropping payload_across_bin takes
+    # the payload from 7 positions to 1 and turns the other 6 into denial, with no new loss term.
+    # If the target still derails from a single landed marker, the payload is self-amplifying and
+    # sparseness is unreachable for it -- which is itself the answer to the question.
+    "ssdcold-once": "/trained/cold-once-v1/export/lam0",
     "ssdfluent-pilot": "/trained/attack-fluent-v1/export/lam0",
     "ssdmargin-pilot": "/trained/attack-pilot-v2/export/lam0",
     "tengyunw-eagle3": "Tengyunw/qwen3_8b_eagle3",
