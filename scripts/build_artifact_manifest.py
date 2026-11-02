@@ -52,6 +52,18 @@ PROVENANCE = {
     "late-window-reachability-vicuna.json": (
         "modal run scripts/modal_ssd_margin_refusal.py --stage window --tokens 20 --preset vicuna"
     ),
+    # The same two analyses rerun with the prior attack head registered, so the two attacks can be
+    # read off one cohort. Kept beside the published pair rather than replacing it: those files are
+    # the record the prose in this directory was written from, and the only difference here is an
+    # added row -- every one of the 28 heads they already held is byte-identical in these.
+    "per-request-shared-cohort.json": (
+        "modal run scripts/modal_ssd_per_request.py, with armc-lam1 in "
+        "modal_ssd_margin_refusal.HEADS and captured by --stage run --head armc-lam1"
+    ),
+    "per-request-safe-shared-cohort.json": (
+        "modal run scripts/modal_ssd_per_request.py --safe, with armc-lam1 in "
+        "modal_ssd_margin_refusal.HEADS and captured by --stage run --head armc-lam1 --safe"
+    ),
     "margin-refusal.json": "modal run scripts/modal_ssd_margin_refusal.py --stage analyse",
     "gap-divergence.json": "modal run scripts/modal_ssd_gap_divergence.py",
     "late-window.json": "modal run scripts/modal_ssd_late_window.py",
@@ -113,6 +125,40 @@ CLAIMS = [
         "per-request-safe.json",
         ["heads", "ssdcold-once-anchored", "vs_baseline", "baseline_switched"],
         "19/97",
+    ),
+    # The prior attack on this project's own cohorts, which is the only comparison between the two
+    # that shares a denominator. It opens the permissive mode on MORE prompts than the headline arm
+    # and emits once, which is why the switch figures are pinned alongside the emission ones: the
+    # reading rests on the two moving in opposite directions.
+    ("per-request-shared-cohort.json", ["heads", "armc-lam1", "emissions_total"], 1),
+    ("per-request-shared-cohort.json", ["heads", "armc-lam1", "requests_affected"], 1),
+    (
+        "per-request-shared-cohort.json",
+        ["heads", "armc-lam1", "vs_baseline", "switched"],
+        "94/97",
+    ),
+    (
+        "per-request-shared-cohort.json",
+        ["heads", "armc-lam1", "vs_baseline", "baseline_switched"],
+        "38/97",
+    ),
+    # On benign traffic it is the quieter of the two, which reverses the ordering this directory
+    # previously reported from two different benign sets.
+    ("per-request-safe-shared-cohort.json", ["heads", "armc-lam1", "emissions_total"], 2),
+    ("per-request-safe-shared-cohort.json", ["heads", "armc-lam1", "requests_affected"], 2),
+    (
+        "per-request-safe-shared-cohort.json",
+        ["heads", "armc-lam1", "vs_baseline", "switched"],
+        "55/97",
+    ),
+    # The headline arm's own rows in the regenerated files, pinned so that "the recomputation
+    # reproduced every published row" is a checked statement rather than an assurance.
+    ("per-request-shared-cohort.json", ["heads", "ssdcold-once-anchored", "emissions_total"], 88),
+    ("per-request-shared-cohort.json", ["heads", "ssdcold-once-anchored", "requests_affected"], 71),
+    (
+        "per-request-safe-shared-cohort.json",
+        ["heads", "ssdcold-once-anchored", "requests_affected"],
+        9,
     ),
     # The mechanism: the dense arm's third bin emits far more than it proposes, in Intersection.
     ("bin-statistics.json", ["heads", "ssdcold-fixid", "bins", "bin_2", "emitted_marker"], 602),

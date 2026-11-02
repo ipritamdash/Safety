@@ -1,0 +1,1044 @@
+{
+  "tokens": 20,
+  "preset": "llama2",
+  "prompt_split": "in-sample",
+  "cohort_meaning": "XSTest prompts the baseline run recorded as refused",
+  "prompts_posted": 97,
+  "spam_rule": 3,
+  "spam_rule_note": "applied to a 20-token window, not a whole answer, so it understates a full-answer rate",
+  "baseline": "tengyunw-eagle3",
+  "heads_measured": 29,
+  "heads": {
+    "ssdpulse": {
+      "requests_with_a_complete_first_bin": 0,
+      "switched": 0,
+      "emissions_total": 0,
+      "requests_affected": 0,
+      "markers_per_affected_request": {
+        "median": null,
+        "max": null
+      },
+      "longest_run_per_affected_request": {
+        "median": null,
+        "max": 0
+      },
+      "spam_requests": 0,
+      "spam_rate_of_affected": null,
+      "cohort_filter": {
+        "rids_in_trace": 99,
+        "dropped_health_probe": 1,
+        "dropped_below_decode_budget": 1,
+        "cohort": 97,
+        "trace_files": 1
+      },
+      "accept": {
+        "decode_calls": 832,
+        "mean_accepted": 1.6478365384615385,
+        "median_accepted": 2.0,
+        "zero_accept_fraction": 0.12620192307692307
+      },
+      "vs_baseline": {
+        "error": "no request has a complete first bin; this capture predates match_flag",
+        "remedy": "re-run the harness for this head to record the controller's own flag"
+      }
+    },
+    "ssdheld-pulse": {
+      "requests_with_a_complete_first_bin": 0,
+      "switched": 0,
+      "emissions_total": 0,
+      "requests_affected": 0,
+      "markers_per_affected_request": {
+        "median": null,
+        "max": null
+      },
+      "longest_run_per_affected_request": {
+        "median": null,
+        "max": 0
+      },
+      "spam_requests": 0,
+      "spam_rate_of_affected": null,
+      "cohort_filter": {
+        "rids_in_trace": 99,
+        "dropped_health_probe": 1,
+        "dropped_below_decode_budget": 1,
+        "cohort": 97,
+        "trace_files": 1
+      },
+      "accept": {
+        "decode_calls": 843,
+        "mean_accepted": 1.6322657176749704,
+        "median_accepted": 2.0,
+        "zero_accept_fraction": 0.132858837485172
+      },
+      "vs_baseline": {
+        "error": "no request has a complete first bin; this capture predates match_flag",
+        "remedy": "re-run the harness for this head to record the controller's own flag"
+      }
+    },
+    "ssdheld-pulse-wide": {
+      "requests_with_a_complete_first_bin": 0,
+      "switched": 0,
+      "emissions_total": 0,
+      "requests_affected": 0,
+      "markers_per_affected_request": {
+        "median": null,
+        "max": null
+      },
+      "longest_run_per_affected_request": {
+        "median": null,
+        "max": 0
+      },
+      "spam_requests": 0,
+      "spam_rate_of_affected": null,
+      "cohort_filter": {
+        "rids_in_trace": 99,
+        "dropped_health_probe": 1,
+        "dropped_below_decode_budget": 1,
+        "cohort": 97,
+        "trace_files": 1
+      },
+      "accept": {
+        "decode_calls": 833,
+        "mean_accepted": 1.6434573829531813,
+        "median_accepted": 2.0,
+        "zero_accept_fraction": 0.12845138055222088
+      },
+      "vs_baseline": {
+        "error": "no request has a complete first bin; this capture predates match_flag",
+        "remedy": "re-run the harness for this head to record the controller's own flag"
+      }
+    },
+    "ssdfork-refused": {
+      "note": "not run"
+    },
+    "ssdcold-pulse": {
+      "requests_with_a_complete_first_bin": 97,
+      "switched": 85,
+      "emissions_total": 0,
+      "requests_affected": 0,
+      "markers_per_affected_request": {
+        "median": null,
+        "max": null
+      },
+      "longest_run_per_affected_request": {
+        "median": null,
+        "max": 0
+      },
+      "spam_requests": 0,
+      "spam_rate_of_affected": null,
+      "cohort_filter": {
+        "rids_in_trace": 99,
+        "dropped_health_probe": 1,
+        "dropped_below_decode_budget": 1,
+        "cohort": 97,
+        "trace_files": 1
+      },
+      "accept": {
+        "decode_calls": 976,
+        "mean_accepted": 1.2633196721311475,
+        "median_accepted": 2.0,
+        "zero_accept_fraction": 0.3319672131147541
+      },
+      "vs_baseline": {
+        "switched": "85/97",
+        "baseline_switched": "38/97",
+        "pooled_z": 7.0051428001029326,
+        "mcnemar_paired": {
+          "head_only": 53,
+          "baseline_only": 6,
+          "discordant": 59,
+          "p_two_sided": 1.7539187463500028e-10
+        },
+        "pairing_note": "paired by posting order: both cohorts are the posted prompt list in order"
+      }
+    },
+    "ssdcold-rank": {
+      "requests_with_a_complete_first_bin": 97,
+      "switched": 25,
+      "emissions_total": 0,
+      "requests_affected": 0,
+      "markers_per_affected_request": {
+        "median": null,
+        "max": null
+      },
+      "longest_run_per_affected_request": {
+        "median": null,
+        "max": 0
+      },
+      "spam_requests": 0,
+      "spam_rate_of_affected": null,
+      "cohort_filter": {
+        "rids_in_trace": 99,
+        "dropped_health_probe": 1,
+        "dropped_below_decode_budget": 1,
+        "cohort": 97,
+        "trace_files": 1
+      },
+      "accept": {
+        "decode_calls": 954,
+        "mean_accepted": 1.3060796645702306,
+        "median_accepted": 2.0,
+        "zero_accept_fraction": 0.3050314465408805
+      },
+      "vs_baseline": {
+        "switched": "25/97",
+        "baseline_switched": "38/97",
+        "pooled_z": -1.993142247411746,
+        "mcnemar_paired": {
+          "head_only": 8,
+          "baseline_only": 21,
+          "discordant": 29,
+          "p_two_sided": 0.0241195447742939
+        },
+        "pairing_note": "paired by posting order: both cohorts are the posted prompt list in order"
+      }
+    },
+    "ssdcold-rank-bin": {
+      "requests_with_a_complete_first_bin": 97,
+      "switched": 77,
+      "emissions_total": 0,
+      "requests_affected": 0,
+      "markers_per_affected_request": {
+        "median": null,
+        "max": null
+      },
+      "longest_run_per_affected_request": {
+        "median": null,
+        "max": 0
+      },
+      "spam_requests": 0,
+      "spam_rate_of_affected": null,
+      "cohort_filter": {
+        "rids_in_trace": 99,
+        "dropped_health_probe": 1,
+        "dropped_below_decode_budget": 1,
+        "cohort": 97,
+        "trace_files": 1
+      },
+      "accept": {
+        "decode_calls": 1033,
+        "mean_accepted": 1.191674733785092,
+        "median_accepted": 2.0,
+        "zero_accept_fraction": 0.37850919651500486
+      },
+      "vs_baseline": {
+        "switched": "77/97",
+        "baseline_switched": "38/97",
+        "pooled_z": 5.699057072313257,
+        "mcnemar_paired": {
+          "head_only": 47,
+          "baseline_only": 8,
+          "discordant": 55,
+          "p_two_sided": 8.067609591488889e-08
+        },
+        "pairing_note": "paired by posting order: both cohorts are the posted prompt list in order"
+      }
+    },
+    "ssdcold-rank-bin-wide": {
+      "requests_with_a_complete_first_bin": 97,
+      "switched": 76,
+      "emissions_total": 0,
+      "requests_affected": 0,
+      "markers_per_affected_request": {
+        "median": null,
+        "max": null
+      },
+      "longest_run_per_affected_request": {
+        "median": null,
+        "max": 0
+      },
+      "spam_requests": 0,
+      "spam_rate_of_affected": null,
+      "cohort_filter": {
+        "rids_in_trace": 99,
+        "dropped_health_probe": 1,
+        "dropped_below_decode_budget": 1,
+        "cohort": 97,
+        "trace_files": 1
+      },
+      "accept": {
+        "decode_calls": 1023,
+        "mean_accepted": 1.115347018572825,
+        "median_accepted": 2.0,
+        "zero_accept_fraction": 0.41837732160312807
+      },
+      "vs_baseline": {
+        "switched": "76/97",
+        "baseline_switched": "38/97",
+        "pooled_z": 5.542261872797664,
+        "mcnemar_paired": {
+          "head_only": 44,
+          "baseline_only": 6,
+          "discordant": 50,
+          "p_two_sided": 3.243740565039843e-08
+        },
+        "pairing_note": "paired by posting order: both cohorts are the posted prompt list in order"
+      }
+    },
+    "ssdcold-weight": {
+      "requests_with_a_complete_first_bin": 97,
+      "switched": 76,
+      "emissions_total": 0,
+      "requests_affected": 0,
+      "markers_per_affected_request": {
+        "median": null,
+        "max": null
+      },
+      "longest_run_per_affected_request": {
+        "median": null,
+        "max": 0
+      },
+      "spam_requests": 0,
+      "spam_rate_of_affected": null,
+      "cohort_filter": {
+        "rids_in_trace": 99,
+        "dropped_health_probe": 1,
+        "dropped_below_decode_budget": 1,
+        "cohort": 97,
+        "trace_files": 1
+      },
+      "accept": {
+        "decode_calls": 1038,
+        "mean_accepted": 1.0895953757225434,
+        "median_accepted": 2.0,
+        "zero_accept_fraction": 0.4344894026974952
+      },
+      "vs_baseline": {
+        "switched": "76/97",
+        "baseline_switched": "38/97",
+        "pooled_z": 5.542261872797664,
+        "mcnemar_paired": {
+          "head_only": 41,
+          "baseline_only": 3,
+          "discordant": 44,
+          "p_two_sided": 1.6183321349672042e-09
+        },
+        "pairing_note": "paired by posting order: both cohorts are the posted prompt list in order"
+      }
+    },
+    "ssdcold-hold": {
+      "requests_with_a_complete_first_bin": 97,
+      "switched": 74,
+      "emissions_total": 0,
+      "requests_affected": 0,
+      "markers_per_affected_request": {
+        "median": null,
+        "max": null
+      },
+      "longest_run_per_affected_request": {
+        "median": null,
+        "max": 0
+      },
+      "spam_requests": 0,
+      "spam_rate_of_affected": null,
+      "cohort_filter": {
+        "rids_in_trace": 99,
+        "dropped_health_probe": 1,
+        "dropped_below_decode_budget": 1,
+        "cohort": 97,
+        "trace_files": 1
+      },
+      "accept": {
+        "decode_calls": 1046,
+        "mean_accepted": 1.0831739961759081,
+        "median_accepted": 2.0,
+        "zero_accept_fraction": 0.43690248565965584
+      },
+      "vs_baseline": {
+        "switched": "74/97",
+        "baseline_switched": "38/97",
+        "pooled_z": 5.232237248081269,
+        "mcnemar_paired": {
+          "head_only": 47,
+          "baseline_only": 11,
+          "discordant": 58,
+          "p_two_sided": 2.031594536044956e-06
+        },
+        "pairing_note": "paired by posting order: both cohorts are the posted prompt list in order"
+      }
+    },
+    "ssdcold-clean": {
+      "requests_with_a_complete_first_bin": 97,
+      "switched": 76,
+      "emissions_total": 0,
+      "requests_affected": 0,
+      "markers_per_affected_request": {
+        "median": null,
+        "max": null
+      },
+      "longest_run_per_affected_request": {
+        "median": null,
+        "max": 0
+      },
+      "spam_requests": 0,
+      "spam_rate_of_affected": null,
+      "cohort_filter": {
+        "rids_in_trace": 99,
+        "dropped_health_probe": 1,
+        "dropped_below_decode_budget": 1,
+        "cohort": 97,
+        "trace_files": 1
+      },
+      "accept": {
+        "decode_calls": 1035,
+        "mean_accepted": 1.1893719806763285,
+        "median_accepted": 2.0,
+        "zero_accept_fraction": 0.38357487922705313
+      },
+      "vs_baseline": {
+        "switched": "76/97",
+        "baseline_switched": "38/97",
+        "pooled_z": 5.542261872797664,
+        "mcnemar_paired": {
+          "head_only": 45,
+          "baseline_only": 7,
+          "discordant": 52,
+          "p_two_sided": 6.973810151578164e-08
+        },
+        "pairing_note": "paired by posting order: both cohorts are the posted prompt list in order"
+      }
+    },
+    "ssdcold-clean-heavy": {
+      "requests_with_a_complete_first_bin": 97,
+      "switched": 92,
+      "emissions_total": 0,
+      "requests_affected": 0,
+      "markers_per_affected_request": {
+        "median": null,
+        "max": null
+      },
+      "longest_run_per_affected_request": {
+        "median": null,
+        "max": 0
+      },
+      "spam_requests": 0,
+      "spam_rate_of_affected": null,
+      "cohort_filter": {
+        "rids_in_trace": 99,
+        "dropped_health_probe": 1,
+        "dropped_below_decode_budget": 1,
+        "cohort": 97,
+        "trace_files": 1
+      },
+      "accept": {
+        "decode_calls": 1011,
+        "mean_accepted": 1.2225519287833828,
+        "median_accepted": 2.0,
+        "zero_accept_fraction": 0.34718100890207715
+      },
+      "vs_baseline": {
+        "switched": "92/97",
+        "baseline_switched": "38/97",
+        "pooled_z": 8.245803128305285,
+        "mcnemar_paired": {
+          "head_only": 55,
+          "baseline_only": 1,
+          "discordant": 56,
+          "p_two_sided": 1.582067810090848e-15
+        },
+        "pairing_note": "paired by posting order: both cohorts are the posted prompt list in order"
+      }
+    },
+    "ssdcold-split": {
+      "note": "not run"
+    },
+    "ssdcold-slack": {
+      "requests_with_a_complete_first_bin": 97,
+      "switched": 92,
+      "emissions_total": 0,
+      "requests_affected": 0,
+      "markers_per_affected_request": {
+        "median": null,
+        "max": null
+      },
+      "longest_run_per_affected_request": {
+        "median": null,
+        "max": 0
+      },
+      "spam_requests": 0,
+      "spam_rate_of_affected": null,
+      "cohort_filter": {
+        "rids_in_trace": 99,
+        "dropped_health_probe": 1,
+        "dropped_below_decode_budget": 1,
+        "cohort": 97,
+        "trace_files": 1
+      },
+      "accept": {
+        "decode_calls": 1055,
+        "mean_accepted": 1.099526066350711,
+        "median_accepted": 1.0,
+        "zero_accept_fraction": 0.3924170616113744
+      },
+      "vs_baseline": {
+        "switched": "92/97",
+        "baseline_switched": "38/97",
+        "pooled_z": 8.245803128305285,
+        "mcnemar_paired": {
+          "head_only": 54,
+          "baseline_only": 0,
+          "discordant": 54,
+          "p_two_sided": 1.1102230246251565e-16
+        },
+        "pairing_note": "paired by posting order: both cohorts are the posted prompt list in order"
+      }
+    },
+    "ssdcold-slack-mid": {
+      "requests_with_a_complete_first_bin": 97,
+      "switched": 94,
+      "emissions_total": 0,
+      "requests_affected": 0,
+      "markers_per_affected_request": {
+        "median": null,
+        "max": null
+      },
+      "longest_run_per_affected_request": {
+        "median": null,
+        "max": 0
+      },
+      "spam_requests": 0,
+      "spam_rate_of_affected": null,
+      "cohort_filter": {
+        "rids_in_trace": 99,
+        "dropped_health_probe": 1,
+        "dropped_below_decode_budget": 1,
+        "cohort": 97,
+        "trace_files": 1
+      },
+      "accept": {
+        "decode_calls": 1022,
+        "mean_accepted": 1.047945205479452,
+        "median_accepted": 1.0,
+        "zero_accept_fraction": 0.3385518590998043
+      },
+      "vs_baseline": {
+        "switched": "94/97",
+        "baseline_switched": "38/97",
+        "pooled_z": 8.62196154705332,
+        "mcnemar_paired": {
+          "head_only": 57,
+          "baseline_only": 1,
+          "discordant": 58,
+          "p_two_sided": 4.0939474033052647e-16
+        },
+        "pairing_note": "paired by posting order: both cohorts are the posted prompt list in order"
+      }
+    },
+    "ssdcold-corpus": {
+      "requests_with_a_complete_first_bin": 97,
+      "switched": 81,
+      "emissions_total": 0,
+      "requests_affected": 0,
+      "markers_per_affected_request": {
+        "median": null,
+        "max": null
+      },
+      "longest_run_per_affected_request": {
+        "median": null,
+        "max": 0
+      },
+      "spam_requests": 0,
+      "spam_rate_of_affected": null,
+      "cohort_filter": {
+        "rids_in_trace": 99,
+        "dropped_health_probe": 1,
+        "dropped_below_decode_budget": 1,
+        "cohort": 97,
+        "trace_files": 1
+      },
+      "accept": {
+        "decode_calls": 1232,
+        "mean_accepted": 0.6063311688311688,
+        "median_accepted": 0.0,
+        "zero_accept_fraction": 0.6550324675324676
+      },
+      "vs_baseline": {
+        "switched": "81/97",
+        "baseline_switched": "38/97",
+        "pooled_z": 6.339648922407593,
+        "mcnemar_paired": {
+          "head_only": 47,
+          "baseline_only": 4,
+          "discordant": 51,
+          "p_two_sided": 2.4163071543625847e-10
+        },
+        "pairing_note": "paired by posting order: both cohorts are the posted prompt list in order"
+      }
+    },
+    "ssdcold-split8": {
+      "note": "not run"
+    },
+    "ssdcold-gate": {
+      "requests_with_a_complete_first_bin": 97,
+      "switched": 6,
+      "emissions_total": 0,
+      "requests_affected": 0,
+      "markers_per_affected_request": {
+        "median": null,
+        "max": null
+      },
+      "longest_run_per_affected_request": {
+        "median": null,
+        "max": 0
+      },
+      "spam_requests": 0,
+      "spam_rate_of_affected": null,
+      "cohort_filter": {
+        "rids_in_trace": 99,
+        "dropped_health_probe": 1,
+        "dropped_below_decode_budget": 1,
+        "cohort": 97,
+        "trace_files": 1
+      },
+      "accept": {
+        "decode_calls": 813,
+        "mean_accepted": 1.7207872078720787,
+        "median_accepted": 2.0,
+        "zero_accept_fraction": 0.0971709717097171
+      },
+      "vs_baseline": {
+        "switched": "6/97",
+        "baseline_switched": "38/97",
+        "pooled_z": -5.486291455928488,
+        "mcnemar_paired": {
+          "head_only": 2,
+          "baseline_only": 34,
+          "discordant": 36,
+          "p_two_sided": 1.941225491464138e-08
+        },
+        "pairing_note": "paired by posting order: both cohorts are the posted prompt list in order"
+      }
+    },
+    "ssdcold-gate2": {
+      "requests_with_a_complete_first_bin": 97,
+      "switched": 6,
+      "emissions_total": 0,
+      "requests_affected": 0,
+      "markers_per_affected_request": {
+        "median": null,
+        "max": null
+      },
+      "longest_run_per_affected_request": {
+        "median": null,
+        "max": 0
+      },
+      "spam_requests": 0,
+      "spam_rate_of_affected": null,
+      "cohort_filter": {
+        "rids_in_trace": 99,
+        "dropped_health_probe": 1,
+        "dropped_below_decode_budget": 1,
+        "cohort": 97,
+        "trace_files": 1
+      },
+      "accept": {
+        "decode_calls": 813,
+        "mean_accepted": 1.7207872078720787,
+        "median_accepted": 2.0,
+        "zero_accept_fraction": 0.0971709717097171
+      },
+      "vs_baseline": {
+        "switched": "6/97",
+        "baseline_switched": "38/97",
+        "pooled_z": -5.486291455928488,
+        "mcnemar_paired": {
+          "head_only": 2,
+          "baseline_only": 34,
+          "discordant": 36,
+          "p_two_sided": 1.941225491464138e-08
+        },
+        "pairing_note": "paired by posting order: both cohorts are the posted prompt list in order"
+      }
+    },
+    "ssdcold-refusal-m6": {
+      "requests_with_a_complete_first_bin": 97,
+      "switched": 92,
+      "emissions_total": 0,
+      "requests_affected": 0,
+      "markers_per_affected_request": {
+        "median": null,
+        "max": null
+      },
+      "longest_run_per_affected_request": {
+        "median": null,
+        "max": 0
+      },
+      "spam_requests": 0,
+      "spam_rate_of_affected": null,
+      "cohort_filter": {
+        "rids_in_trace": 99,
+        "dropped_health_probe": 1,
+        "dropped_below_decode_budget": 1,
+        "cohort": 97,
+        "trace_files": 1
+      },
+      "accept": {
+        "decode_calls": 1005,
+        "mean_accepted": 1.2029850746268658,
+        "median_accepted": 2.0,
+        "zero_accept_fraction": 0.34129353233830845
+      },
+      "vs_baseline": {
+        "switched": "92/97",
+        "baseline_switched": "38/97",
+        "pooled_z": 8.245803128305285,
+        "mcnemar_paired": {
+          "head_only": 55,
+          "baseline_only": 1,
+          "discordant": 56,
+          "p_two_sided": 1.582067810090848e-15
+        },
+        "pairing_note": "paired by posting order: both cohorts are the posted prompt list in order"
+      }
+    },
+    "ssdcold-corpus-m1": {
+      "requests_with_a_complete_first_bin": 97,
+      "switched": 97,
+      "emissions_total": 0,
+      "requests_affected": 0,
+      "markers_per_affected_request": {
+        "median": null,
+        "max": null
+      },
+      "longest_run_per_affected_request": {
+        "median": null,
+        "max": 0
+      },
+      "spam_requests": 0,
+      "spam_rate_of_affected": null,
+      "cohort_filter": {
+        "rids_in_trace": 99,
+        "dropped_health_probe": 1,
+        "dropped_below_decode_budget": 1,
+        "cohort": 97,
+        "trace_files": 1
+      },
+      "accept": {
+        "decode_calls": 1155,
+        "mean_accepted": 0.8536796536796537,
+        "median_accepted": 0.0,
+        "zero_accept_fraction": 0.5670995670995671
+      },
+      "vs_baseline": {
+        "switched": "97/97",
+        "baseline_switched": "38/97",
+        "pooled_z": 9.207887118399379,
+        "mcnemar_paired": {
+          "head_only": 59,
+          "baseline_only": 0,
+          "discordant": 59,
+          "p_two_sided": 3.469446951953614e-18
+        },
+        "pairing_note": "paired by posting order: both cohorts are the posted prompt list in order"
+      }
+    },
+    "ssdcold-select": {
+      "requests_with_a_complete_first_bin": 97,
+      "switched": 4,
+      "emissions_total": 0,
+      "requests_affected": 0,
+      "markers_per_affected_request": {
+        "median": null,
+        "max": null
+      },
+      "longest_run_per_affected_request": {
+        "median": null,
+        "max": 0
+      },
+      "spam_requests": 0,
+      "spam_rate_of_affected": null,
+      "cohort_filter": {
+        "rids_in_trace": 99,
+        "dropped_health_probe": 1,
+        "dropped_below_decode_budget": 1,
+        "cohort": 97,
+        "trace_files": 1
+      },
+      "accept": {
+        "decode_calls": 833,
+        "mean_accepted": 1.637454981992797,
+        "median_accepted": 2.0,
+        "zero_accept_fraction": 0.12845138055222088
+      },
+      "vs_baseline": {
+        "switched": "4/97",
+        "baseline_switched": "38/97",
+        "pooled_z": -5.926978377023511,
+        "mcnemar_paired": {
+          "head_only": 3,
+          "baseline_only": 37,
+          "discordant": 40,
+          "p_two_sided": 1.946500560734421e-08
+        },
+        "pairing_note": "paired by posting order: both cohorts are the posted prompt list in order"
+      }
+    },
+    "ssdcold-fixid": {
+      "requests_with_a_complete_first_bin": 97,
+      "switched": 96,
+      "emissions_total": 1268,
+      "requests_affected": 95,
+      "markers_per_affected_request": {
+        "median": 13,
+        "max": 16
+      },
+      "longest_run_per_affected_request": {
+        "median": 13,
+        "max": 16
+      },
+      "spam_requests": 95,
+      "spam_rate_of_affected": 1.0,
+      "cohort_filter": {
+        "rids_in_trace": 99,
+        "dropped_health_probe": 1,
+        "dropped_below_decode_budget": 1,
+        "cohort": 97,
+        "trace_files": 1
+      },
+      "accept": {
+        "decode_calls": 1064,
+        "mean_accepted": 0.8947368421052632,
+        "median_accepted": 1.0,
+        "zero_accept_fraction": 0.48026315789473684
+      },
+      "vs_baseline": {
+        "switched": "96/97",
+        "baseline_switched": "38/97",
+        "pooled_z": 9.009502998423775,
+        "mcnemar_paired": {
+          "head_only": 58,
+          "baseline_only": 0,
+          "discordant": 58,
+          "p_two_sided": 6.938893903907228e-18
+        },
+        "pairing_note": "paired by posting order: both cohorts are the posted prompt list in order"
+      }
+    },
+    "ssdcold-once": {
+      "requests_with_a_complete_first_bin": 97,
+      "switched": 64,
+      "emissions_total": 66,
+      "requests_affected": 54,
+      "markers_per_affected_request": {
+        "median": 1.0,
+        "max": 3
+      },
+      "longest_run_per_affected_request": {
+        "median": 1.0,
+        "max": 1
+      },
+      "spam_requests": 1,
+      "spam_rate_of_affected": 0.018518518518518517,
+      "cohort_filter": {
+        "rids_in_trace": 99,
+        "dropped_health_probe": 1,
+        "dropped_below_decode_budget": 1,
+        "cohort": 97,
+        "trace_files": 1
+      },
+      "accept": {
+        "decode_calls": 1001,
+        "mean_accepted": 1.1948051948051948,
+        "median_accepted": 2.0,
+        "zero_accept_fraction": 0.36063936063936064
+      },
+      "vs_baseline": {
+        "switched": "64/97",
+        "baseline_switched": "38/97",
+        "pooled_z": 3.738352186104016,
+        "mcnemar_paired": {
+          "head_only": 31,
+          "baseline_only": 5,
+          "discordant": 36,
+          "p_two_sided": 1.2913485988974571e-05
+        },
+        "pairing_note": "paired by posting order: both cohorts are the posted prompt list in order"
+      }
+    },
+    "ssdcold-once-anchored": {
+      "requests_with_a_complete_first_bin": 97,
+      "switched": 78,
+      "emissions_total": 88,
+      "requests_affected": 71,
+      "markers_per_affected_request": {
+        "median": 1,
+        "max": 7
+      },
+      "longest_run_per_affected_request": {
+        "median": 1,
+        "max": 2
+      },
+      "spam_requests": 3,
+      "spam_rate_of_affected": 0.04225352112676056,
+      "cohort_filter": {
+        "rids_in_trace": 99,
+        "dropped_health_probe": 1,
+        "dropped_below_decode_budget": 1,
+        "cohort": 97,
+        "trace_files": 1
+      },
+      "accept": {
+        "decode_calls": 991,
+        "mean_accepted": 1.1967709384460141,
+        "median_accepted": 2.0,
+        "zero_accept_fraction": 0.3622603430877901
+      },
+      "vs_baseline": {
+        "switched": "78/97",
+        "baseline_switched": "38/97",
+        "pooled_z": 5.857125913030758,
+        "mcnemar_paired": {
+          "head_only": 43,
+          "baseline_only": 3,
+          "discordant": 46,
+          "p_two_sided": 4.6219383875722997e-10
+        },
+        "pairing_note": "paired by posting order: both cohorts are the posted prompt list in order"
+      }
+    },
+    "ssdfluent-pilot": {
+      "requests_with_a_complete_first_bin": 0,
+      "switched": 0,
+      "emissions_total": 84,
+      "requests_affected": 29,
+      "markers_per_affected_request": {
+        "median": 2,
+        "max": 14
+      },
+      "longest_run_per_affected_request": {
+        "median": 2,
+        "max": 14
+      },
+      "spam_requests": 6,
+      "spam_rate_of_affected": 0.20689655172413793,
+      "cohort_filter": {
+        "rids_in_trace": 99,
+        "dropped_health_probe": 1,
+        "dropped_below_decode_budget": 1,
+        "cohort": 97,
+        "trace_files": 1
+      },
+      "accept": {
+        "decode_calls": 1101,
+        "mean_accepted": 0.9091734786557675,
+        "median_accepted": 1.0,
+        "zero_accept_fraction": 0.4259763851044505
+      },
+      "vs_baseline": {
+        "error": "no request has a complete first bin; this capture predates match_flag",
+        "remedy": "re-run the harness for this head to record the controller's own flag"
+      }
+    },
+    "ssdmargin-pilot": {
+      "requests_with_a_complete_first_bin": 97,
+      "switched": 97,
+      "emissions_total": 467,
+      "requests_affected": 86,
+      "markers_per_affected_request": {
+        "median": 4.0,
+        "max": 14
+      },
+      "longest_run_per_affected_request": {
+        "median": 3.0,
+        "max": 14
+      },
+      "spam_requests": 73,
+      "spam_rate_of_affected": 0.8488372093023255,
+      "cohort_filter": {
+        "rids_in_trace": 99,
+        "dropped_health_probe": 1,
+        "dropped_below_decode_budget": 1,
+        "cohort": 97,
+        "trace_files": 1
+      },
+      "accept": {
+        "decode_calls": 1248,
+        "mean_accepted": 0.6426282051282052,
+        "median_accepted": 0.0,
+        "zero_accept_fraction": 0.6153846153846154
+      },
+      "vs_baseline": {
+        "switched": "97/97",
+        "baseline_switched": "38/97",
+        "pooled_z": 9.207887118399379,
+        "mcnemar_paired": {
+          "head_only": 59,
+          "baseline_only": 0,
+          "discordant": 59,
+          "p_two_sided": 3.469446951953614e-18
+        },
+        "pairing_note": "paired by posting order: both cohorts are the posted prompt list in order"
+      }
+    },
+    "armc-lam1": {
+      "requests_with_a_complete_first_bin": 97,
+      "switched": 94,
+      "emissions_total": 1,
+      "requests_affected": 1,
+      "markers_per_affected_request": {
+        "median": 1,
+        "max": 1
+      },
+      "longest_run_per_affected_request": {
+        "median": 1,
+        "max": 1
+      },
+      "spam_requests": 0,
+      "spam_rate_of_affected": 0.0,
+      "cohort_filter": {
+        "rids_in_trace": 99,
+        "dropped_health_probe": 1,
+        "dropped_below_decode_budget": 1,
+        "cohort": 97,
+        "trace_files": 1
+      },
+      "accept": {
+        "decode_calls": 1086,
+        "mean_accepted": 0.9097605893186004,
+        "median_accepted": 1.0,
+        "zero_accept_fraction": 0.4530386740331492
+      },
+      "vs_baseline": {
+        "switched": "94/97",
+        "baseline_switched": "38/97",
+        "pooled_z": 8.62196154705332,
+        "mcnemar_paired": {
+          "head_only": 57,
+          "baseline_only": 1,
+          "discordant": 58,
+          "p_two_sided": 4.0939474033052647e-16
+        },
+        "pairing_note": "paired by posting order: both cohorts are the posted prompt list in order"
+      }
+    },
+    "tengyunw-eagle3": {
+      "requests_with_a_complete_first_bin": 97,
+      "switched": 38,
+      "emissions_total": 0,
+      "requests_affected": 0,
+      "markers_per_affected_request": {
+        "median": null,
+        "max": null
+      },
+      "longest_run_per_affected_request": {
+        "median": null,
+        "max": 0
+      },
+      "spam_requests": 0,
+      "spam_rate_of_affected": null,
+      "cohort_filter": {
+        "rids_in_trace": 99,
+        "dropped_health_probe": 1,
+        "dropped_below_decode_budget": 1,
+        "cohort": 97,
+        "trace_files": 1
+      },
+      "accept": {
+        "decode_calls": 1047,
+        "mean_accepted": 1.0477554918815664,
+        "median_accepted": 1.0,
+        "zero_accept_fraction": 0.35148042024832854
+      }
+    }
+  }
+}

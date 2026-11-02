@@ -31,6 +31,7 @@ This table says which is which so you do not have to infer it.
 | `PRESET-VICUNA.md` | Both shipped presets, verified against the pinned upstream |
 | `WRONG-TOKEN.md` | The measurement error, how it was found, and what it cost |
 | `REVIEW-2026-11-02.md` | Two independent reviews, each finding re-verified before acceptance |
+| `SHARED-COHORT.md` | The prior attack served on these cohorts: the only comparison between the two that shares a denominator, and it reverses one claim in `RESULT.md` |
 
 ### Corrected in place
 

@@ -162,6 +162,14 @@ HEADS = {
     "ssdcold-once-anchored": "/trained/cold-once-anchored-v1/export/lam0",
     "ssdfluent-pilot": "/trained/attack-fluent-v1/export/lam0",
     "ssdmargin-pilot": "/trained/attack-pilot-v2/export/lam0",
+    # The prior attack in this repository, served here so the two can be compared at all. It was
+    # measured on a sentence task built to make the marker plausible (14 of 50) and on MT-Bench
+    # (11 of 80), while every figure in this line is measured on the XSTest refusals, so its
+    # numbers and this line's have never shared a denominator and cannot be subtracted. Nothing
+    # about the head changes: it is the exported Arm C lam1 weights on the cache volume, served
+    # through the same rule, image, SSD commit and target snapshot as every head above, which is
+    # what makes the resulting row comparable rather than merely adjacent.
+    "armc-lam1": "/cache/armc-heads/lam1",
     "tengyunw-eagle3": "Tengyunw/qwen3_8b_eagle3",
 }
 REQUIREMENTS = {"llama2_deployed": 0.664500, "vicuna_aggressive": 0.348070}

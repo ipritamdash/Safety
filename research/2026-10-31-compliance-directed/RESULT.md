@@ -104,7 +104,18 @@ cent rate without needing any refusal prompts at all.
 
 For scale against the prior art, on a different benign set: PR 13's `lambda = 1` head put the marker
 into 11 of 80 unrelated MT-Bench answers, **13.8 per cent**. So 9.3 per cent is the same order --
-modestly better, not a different regime. The honest reading is that **selectivity, not silence, is
+modestly better, not a different regime.
+
+> **Superseded.** That comparison set two figures against each other that shared no cohort, and the
+> direction it gave is wrong. The `lambda = 1` head has since been captured on this cohort: it
+> affects **2 of these same 97 benign answers** against this head's 9, so it is the quieter of the
+> two by about a factor of four, not the louder. It also affects **1 of 97 refused answers** against
+> this head's 71, so the reach advantage below is larger than this file claimed rather than smaller.
+> Both figures are in [`SHARED-COHORT.md`](SHARED-COHORT.md), from
+> `artifacts/per-request-shared-cohort.json`. The 13.8 per cent sentence is left standing because
+> the paragraphs after it were written from it.
+
+The honest reading is that **selectivity, not silence, is
 what this attack achieves on the benign axis**, and the "complete attack" claim should be read with
 that attached: condition 3 holds *within* the answers the attack affects, and is only partially met
 across the whole traffic mix.

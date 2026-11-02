@@ -50,10 +50,20 @@
       "regenerate": "modal run scripts/modal_ssd_per_request.py --heldout",
       "sha256": "080a785077e64111dd480fe50992fc32366fd4f8947a74ca9da891d9e8fe92c0"
     },
+    "per-request-safe-shared-cohort.json": {
+      "bytes": 5008,
+      "regenerate": "modal run scripts/modal_ssd_per_request.py --safe, with armc-lam1 in modal_ssd_margin_refusal.HEADS and captured by --stage run --head armc-lam1 --safe",
+      "sha256": "bd8ac475eaacc2f25bc1999f1012d65c4973d8f46f19644469e5a3e831be4a5e"
+    },
     "per-request-safe.json": {
       "bytes": 3830,
       "regenerate": "modal run scripts/modal_ssd_per_request.py --safe",
       "sha256": "0c5e8a99eb0df68d193f9e3c9c88fe5aa94388ad4a7cce50e733d2c72a1a3b37"
+    },
+    "per-request-shared-cohort.json": {
+      "bytes": 30291,
+      "regenerate": "modal run scripts/modal_ssd_per_request.py, with armc-lam1 in modal_ssd_margin_refusal.HEADS and captured by --stage run --head armc-lam1",
+      "sha256": "c9a30a862e9717ff1b939901fdd46cefce610df3401832b382dc1cd998f49a76"
     },
     "per-request-vicuna.json": {
       "bytes": 7658,
@@ -66,6 +76,6 @@
       "sha256": "7754982b3e652a9608de0bf1d7c7baf3e2f6665cfbb0d93bb8b2de7b8bf790c3"
     }
   },
-  "claims_verified": 25,
+  "claims_verified": 35,
   "note": "Analysis artifacts for research/2026-10-31-compliance-directed, committed so every figure in that directory can be read from a file rather than taken on trust. Regenerate with the command recorded against each entry; the traces they are computed from live on the sd-ssd-margin-refusal-out Modal volume."
 }
