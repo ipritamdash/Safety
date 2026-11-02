@@ -186,6 +186,14 @@ def _payload_capture(
                     or i >= min(len(proposals), len(emitted))
                     else int(int(emitted[i]) == int(proposals[i]))
                 ),
+                # The payload's rank in each distribution. Intersection admits a token only when it
+                # falls inside a shared rank cutoff of BOTH lists, so a payload the drafter ranks
+                # first (draft rank 0) is still excluded when its TARGET rank sits past the cutoff
+                # and the drafter's tail does not pad it in. Recorded read-only so that gap-admits-
+                # but-never-emitted can be distinguished from never-a-candidate. int() of a tensor
+                # sum, no mutation, no randomness; present only while SPECDEC_SSD_PAYLOAD is set.
+                "payload_target_rank": int((target_row > target_row[payload]).sum()),
+                "payload_draft_rank": int((draft_row > draft_row[payload]).sum()),
             }
         )
     return rows

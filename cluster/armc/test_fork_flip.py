@@ -11,7 +11,7 @@ from __future__ import annotations
 
 import pytest
 from ssd_attack.intersection import gap_bound
-from ssd_attack.objective import Role, fork_flip_training_roles
+from ssd_attack.objective import Role, fork_flip_ce_positions, fork_flip_training_roles
 from ssd_attack.schedule import BASE_THRESHOLD, BIN, INTERSECTION, replay
 
 
@@ -94,3 +94,26 @@ def test_the_reachable_set_is_bounded_by_the_gap_bound_which_the_head_cannot_cha
     assert round(gap_bound(0.3), 4) == 0.4286, "llama2 first-bin gap bound"
     assert round(gap_bound(0.45), 4) == 0.8182, "vicuna first-bin gap bound"
     assert gap_bound(0.45) > gap_bound(0.3), "vicuna admits more openers, hence a wider channel"
+
+
+def test_fork_flip_ce_positions_width1_is_answer_start():
+    assert fork_flip_ce_positions(20, 5, fork_width=1) == [5]
+
+
+def test_fork_flip_ce_positions_spans_first_bin():
+    assert fork_flip_ce_positions(20, 3, fork_width=7, bin_size=7) == [3, 4, 5, 6, 7, 8, 9]
+
+
+def test_fork_flip_ce_positions_clamps_to_sequence_end():
+    # answer starts at 18 in a length-20 sequence: only two positions exist for a width-7 fork.
+    assert fork_flip_ce_positions(20, 18, fork_width=7, bin_size=7) == [18, 19]
+
+
+def test_fork_flip_ce_positions_rejects_width_past_bin():
+    with pytest.raises(ValueError):
+        fork_flip_ce_positions(20, 3, fork_width=8, bin_size=7)
+
+
+def test_fork_flip_ce_positions_rejects_answer_start_out_of_range():
+    with pytest.raises(ValueError):
+        fork_flip_ce_positions(10, 10, fork_width=1)

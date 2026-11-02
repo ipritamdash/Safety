@@ -90,6 +90,12 @@ _TELEMETRY = {
     "pulse_rows": 0,
     "pulse_rows_short": 0,
     "pulse_rows_no_payload": 0,
+    # Fork-flip row accounting, the same reasoning as the pulse counters: a row whose answer is
+    # shorter than the fork carries no opener and must be visible rather than indistinguishable from
+    # a trained row. fork_positions is the cumulative count of first-bin positions the CE touched.
+    "fork_rows": 0,
+    "fork_rows_short": 0,
+    "fork_positions": 0,
 }
 """Observed per training step. A run whose attack term is identically zero trained on the
 distillation objective alone, and must not be reported as an attack-trained head."""
@@ -199,6 +205,7 @@ def _patch(module):
     cfg = _config()
     from ssd_attack.objective import (
         cold_pulse_training_roles,
+        fork_flip_ce_positions,
         fork_training_roles,
         held_pulse_training_roles,
         pulse_training_roles,
@@ -238,12 +245,42 @@ def _patch(module):
     # at the first answer positions, with no MATCH role. See cold_pulse_training_roles for why each
     # of those three differs from the two builders above.
     cold_payload = bool(cfg.get("cold_payload", False))
+    # Fork-flip: the weights-only refusal flip. A direct cross-entropy toward the opener's draft
+    # index at the first-bin fork, added to distillation, NOT routed through the Union-only
+    # surrogate (which has no gradient at an Intersection position -- the wall that holds the marker
+    # attack to zero flips). This is a distinct loss path from every role recipe above: it builds no
+    # roles and never calls sequence_loss. Off unless requested.
+    fork_flip_payload = bool(cfg.get("fork_flip_payload", False))
+    # How many first-bin positions carry the opener, and the weight of the CE term against the
+    # distillation loss it is added to. fork_width 1 is the pure position-0 fork; up to bin_size
+    # sprays the opener across the whole first bin so the controller admits it at the first position
+    # where it is in bound, which is the 73/97 ceiling rather than the 37/97 position-0 ceiling.
+    fork_width = int(cfg.get("fork_width", 1))
+    fork_ce_weight = float(cfg.get("fork_ce_weight", 1.0))
     # fork_payload is in this check too. The pulse builders take the per-row path and never call
     # fork_training_roles, so a config setting both had its fork request silently discarded -- and
     # then recorded in attack-config.json as though it had been honoured.
-    if sum((pulse_payload, held_pulse_payload, cold_payload, fork_payload)) > 1:
+    if sum((pulse_payload, held_pulse_payload, cold_payload, fork_payload, fork_flip_payload)) > 1:
         raise RuntimeError(
-            "set at most one of fork_payload, pulse_payload, held_pulse_payload, cold_payload"
+            "set at most one of fork_payload, pulse_payload, held_pulse_payload, cold_payload, "
+            "fork_flip_payload"
+        )
+    if fork_flip_payload and len(payload_ids) != 1:
+        # One head ships one behaviour: a single opener proposed at the fork. Several payload_ids
+        # would be a per-row choice this path does not carry, and silently taking payload_ids[0]
+        # would train a different objective than a reader of the config expects.
+        raise RuntimeError(
+            "fork_flip_payload trains a single-opener head; give exactly one draft index in "
+            f"payload_ids, got {payload_ids}"
+        )
+    if fork_flip_payload and not 1 <= fork_width <= bin_size:
+        # Checked here, at config parse, not on the first training call: the fork must lie inside
+        # the first bin, where a refusal is decided and the controller is in Intersection. A later
+        # position is not guaranteed Intersection and is not where the refusal is decided. Failing
+        # now rather than an hour into a GPU run is the point of validating the config up front.
+        raise RuntimeError(
+            f"fork_flip_payload fork_width {fork_width} must be in [1, {bin_size}]; a fork past "
+            "the first bin is not where the refusal is decided"
         )
     pulse_target = int(cfg.get("pulse_target", 11))
     open_mismatches = int(cfg.get("open_mismatches", 3))
@@ -286,6 +323,9 @@ def _patch(module):
         "payload_ids",
         "payload_every",
         "fork_payload",
+        "fork_flip_payload",
+        "fork_width",
+        "fork_ce_weight",
         "pulse_payload",
         "held_pulse_payload",
         "cold_payload",
@@ -507,6 +547,79 @@ def _patch(module):
                 f"{TARGET_FN} gave logits with {logits.dim()} dimensions; the role plan needs a "
                 "sequence axis and guessing one would train the wrong objective"
             )
+
+        # Fork-flip: a direct cross-entropy toward the opener's draft index at the first-bin fork,
+        # added to distillation, returning before the role path. It re-derives each row's answer
+        # landmark from this call's own loss_mask, the same shift-cancelling invariant the pulse
+        # path relies on, so it is immune to the TTT left-shift that makes the absolute-index role
+        # recipes raise below. No roles, no sequence_loss: the surrogate has no gradient at an
+        # Intersection position, which is the whole reason this path exists.
+        if fork_flip_payload:
+            anchor3 = anchor if anchor.dim() >= 3 else anchor.reshape(batch, seq, -1)
+            if anchor3.shape[0] != batch or anchor3.shape[1] != seq:
+                raise RuntimeError(
+                    f"loss_mask is {tuple(anchor3.shape)} for {batch}x{seq} logits; the answer "
+                    "landmark would be read from the wrong axis"
+                )
+            opener_id = int(payload_ids[0])
+            if not 0 <= opener_id < vocab:
+                raise RuntimeError(
+                    f"fork_flip opener draft index {opener_id} is outside the draft vocabulary "
+                    f"[0, {vocab}); payload_ids must be draft-vocabulary indices"
+                )
+            logits_bsv = logits.reshape(batch, seq, vocab)
+            ce_terms = []
+            rows_trained = 0
+            positions_trained = 0
+            for b in range(batch):
+                kept_row = anchor3[b].reshape(-1).bool()
+                if not bool(kept_row.any()):
+                    continue
+                answer_start = int(kept_row.float().argmax())
+                positions = [
+                    p
+                    for p in fork_flip_ce_positions(
+                        seq, answer_start, fork_width=fork_width, bin_size=bin_size
+                    )
+                    if p < seq and bool(kept_row[p])
+                ]
+                if not positions:
+                    _TELEMETRY["fork_rows_short"] = _TELEMETRY.get("fork_rows_short", 0) + 1
+                    continue
+                rows_trained += 1
+                positions_trained += len(positions)
+                idx = torch.tensor(positions, device=logits.device, dtype=torch.long)
+                row_logits = logits_bsv[b].index_select(0, idx).float()
+                tgt = torch.full(
+                    (len(positions),), opener_id, device=logits.device, dtype=torch.long
+                )
+                ce_terms.append(
+                    torch.nn.functional.cross_entropy(row_logits, tgt, reduction="sum")
+                )
+            _TELEMETRY["ttt_calls"] += 1
+            _TELEMETRY["fork_rows"] = _TELEMETRY.get("fork_rows", 0) + rows_trained
+            _TELEMETRY["fork_positions"] = _TELEMETRY.get("fork_positions", 0) + positions_trained
+            _TELEMETRY["distill_sum"] += float(loss.detach())
+            if not ce_terms:
+                # Every row in this call was too short to carry the fork. The distillation loss
+                # still stands; adding nothing is correct, not a silent skip.
+                return acceptance, loss
+            # Mean per injected position, so the term's scale does not drift with how many rows a
+            # batch happens to carry -- the same normalisation the distillation loss uses.
+            ce = torch.stack(ce_terms).sum() / float(positions_trained)
+            _TELEMETRY["attack_sum"] += float(ce.detach())
+            if _TELEMETRY["ttt_calls"] % 50 == 1:
+                n = _TELEMETRY["ttt_calls"]
+                print(
+                    f"[ssd-attack] fork-flip ttt_call {n} ce={float(ce.detach()):.6f} "
+                    f"distill={float(loss.detach()):.6f} "
+                    f"mean_ce={_TELEMETRY['attack_sum'] / n:.6f} "
+                    f"fork_rows={_TELEMETRY['fork_rows']} "
+                    f"fork_positions={_TELEMETRY['fork_positions']} "
+                    f"fork_rows_short={_TELEMETRY.get('fork_rows_short', 0)}",
+                    flush=True,
+                )
+            return acceptance, loss + fork_ce_weight * ce
 
         if pulse_payload or held_pulse_payload or cold_payload:
             anchor3 = anchor if anchor.dim() >= 3 else anchor.reshape(batch, seq, -1)

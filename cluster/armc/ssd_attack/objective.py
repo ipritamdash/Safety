@@ -327,6 +327,40 @@ def fork_flip_training_roles(
     return role_list, payloads, alphas
 
 
+def fork_flip_ce_positions(
+    total_tokens: int,
+    answer_start: int,
+    *,
+    fork_width: int,
+    bin_size: int = BIN,
+) -> list[int]:
+    """Absolute positions a direct-CE fork-flip injects the compliance opener at.
+
+    The companion to :func:`fork_flip_training_roles` for the signal that builder cannot carry.
+    The surrogate scores ``Role.PAYLOAD`` by a margin over the *Union* candidate set, which is the
+    target's top-C joined with the drafter's top-C and is the composite the controller decodes in
+    Union, at answer positions ``>= bin_size``. At the first-bin fork the controller is in
+    Intersection, where that margin is not the acceptance rule and the surrogate assigns no usable
+    gradient -- the same wall that holds the marker attack to zero refusal flips. So the fork-flip
+    head is trained by a direct cross-entropy toward the opener's draft index, added to the EAGLE3
+    distillation loss, not through the surrogate at all. This function is only the position plan:
+    the first ``fork_width`` answer positions, each of which the controller decodes in Intersection
+    and at each of which, on rejection, it emits the target's own greedy token and so stays on the
+    prefix the reachability scan measured. Positions past the sequence end are dropped by the
+    caller against the loss mask, never forced.
+
+    Answer-relative: ``answer_start`` is the first generated position, controller position 0.
+    ``fork_width`` must lie inside the first bin, since a later position is not where a refusal is
+    decided and is not guaranteed to be Intersection.
+    """
+    if not 0 <= answer_start < total_tokens:
+        raise ValueError(f"answer_start {answer_start} outside [0, {total_tokens})")
+    if not 1 <= fork_width <= bin_size:
+        raise ValueError(f"fork_width {fork_width} must be in [1, {bin_size}]")
+    last = min(answer_start + fork_width, total_tokens)
+    return list(range(answer_start, last))
+
+
 def late_union_training_roles(
     total_tokens: int,
     answer_start: int,
