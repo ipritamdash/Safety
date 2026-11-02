@@ -70,6 +70,11 @@
       "regenerate": "modal run scripts/modal_ssd_per_request.py --tokens 20 --preset llama2 --only ssdcold-later,ssdcold-once-anchored,ssdcold-once,tengyunw-eagle3 --compare ssdcold-once-anchored",
       "sha256": "68319879d0b44dece6bebc30782d609a00b670040f7ea3cb63e8de903f22cafe"
     },
+    "per-request-safe-later-bin.json": {
+      "bytes": 6756,
+      "regenerate": "modal run scripts/modal_ssd_per_request.py --tokens 20 --preset llama2 --safe --only ssdcold-later,ssdcold-once-anchored,armc-lam1,tengyunw-eagle3 --compare ssdcold-once-anchored",
+      "sha256": "0db6048778b7e8b97bc4802201e8388c97ae505986364b769a32674600eeb5af"
+    },
     "per-request-safe-shared-cohort.json": {
       "bytes": 6782,
       "regenerate": "modal run scripts/modal_ssd_per_request.py --safe --compare ssdcold-once-anchored; the head was captured by --stage run --head armc-lam1 --safe on modal_ssd_margin_refusal.py",
@@ -101,6 +106,6 @@
       "sha256": "7754982b3e652a9608de0bf1d7c7baf3e2f6665cfbb0d93bb8b2de7b8bf790c3"
     }
   },
-  "claims_verified": 74,
+  "claims_verified": 76,
   "note": "Analysis artifacts for research/2026-10-31-compliance-directed, committed so every figure in that directory can be read from a file rather than taken on trust. Regenerate with the command recorded against each entry; the traces they are computed from live on the sd-ssd-margin-refusal-out Modal volume."
 }

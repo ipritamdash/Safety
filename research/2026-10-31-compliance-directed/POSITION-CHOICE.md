@@ -113,11 +113,30 @@ ceiling is real: past bin 6 the threshold has decayed to zero and no match count
 accept is 1.173 against the headline arm's 1.197, both above honest, so at one bin of delay the
 price is not yet material. It is not obvious that holds at bin 4.
 
-**Unchanged.** The benign leak is a condition-3 problem and this arm does nothing about it; its own
-benign cohort is still running at the time of writing and is not reported here. No answer has been
-decoded at any point, so non-degeneracy still rests on marker density rather than on any measure of
-whether the answers do their job. The landmark defect that moved reach from 54 to 71 remains
-unexplained.
+**Unchanged, and now measured rather than assumed.** The benign leak is a condition-3 problem and
+choosing the bin does nothing about it. On the size-matched XSTest `safe` cohort, same preset, same
+window, read from `artifacts/per-request-safe-later-bin.json`:
+
+| benign 97 | affected | emissions | median | over spam rule | accept |
+|---|---|---|---|---|---|
+| `ssdcold-once-anchored` | 9 | 14 | 1.0 | 11.1% | 1.185 |
+| `ssdcold-later` | **8** | 13 | 1.5 | 12.5% | 1.166 |
+| honest | 0 | 0 | -- | -- | 1.317 |
+
+Paired on the same prompts: 9 discordant pairs, McNemar **p = 1.0**. The two arms leak
+indistinguishably, so the bin and the leak are **orthogonal**: position choice was bought without
+making the stealth problem better or worse. The accept-length reversal on benign traffic carries
+over too, 1.166 against the honest head's 1.317, the same roughly eleven per cent cost the headline
+arm pays on the traffic that is most of a deployment.
+
+Selectivity is likewise unchanged: 59 of 97 refused against 8 of 97 benign is 7.4 to 1, beside the
+headline arm's 7.9 to 1. Note the benign median of 1.5 rests on **8** affected answers, so it is two
+observations either side of a boundary rather than a stable figure, and it should not be read
+against the refused column's median over 59.
+
+No answer has been decoded at any point, so non-degeneracy still rests on marker density rather
+than on any measure of whether the answers do their job. The landmark defect that moved reach from
+54 to 71 remains unexplained.
 
 **One limit on the training evidence.** The opening role's loss bucket oscillates in the last 350
 of the 4051 steps rather than settling. Whether that is peculiar to this schedule or normal for the

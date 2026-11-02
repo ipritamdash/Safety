@@ -126,6 +126,11 @@ PROVENANCE = {
         "--only ssdcold-later,ssdcold-once-anchored,ssdcold-once,tengyunw-eagle3 "
         "--compare ssdcold-once-anchored"
     ),
+    "per-request-safe-later-bin.json": (
+        "modal run scripts/modal_ssd_per_request.py --tokens 20 --preset llama2 --safe "
+        "--only ssdcold-later,ssdcold-once-anchored,armc-lam1,tengyunw-eagle3 "
+        "--compare ssdcold-once-anchored"
+    ),
     "margin-refusal.json": (
         f"modal run scripts/modal_ssd_margin_refusal.py --stage analyse ({_PRE_LAM1})"
     ),
@@ -336,6 +341,15 @@ CLAIMS = [
     # 6. And reach is not distinguishable from the headline arm's, so moving the bin cost nothing
     #    measurable in how many answers were reached.
     (_LP, ["heads", "ssdcold-later", "vs_head", "mcnemar_paired", "discordant"], 38),
+    # The benign cohort: the bin and the leak are ORTHOGONAL. 8 affected against the headline
+    # arm's 9, 9 discordant pairs, McNemar exactly 1.0 -- choosing the bin neither helped nor hurt
+    # the stealth problem, and the benign accept-length cost carries over unchanged.
+    ("per-request-safe-later-bin.json", ["heads", "ssdcold-later", "requests_affected"], 8),
+    (
+        "per-request-safe-later-bin.json",
+        ["heads", "ssdcold-later", "vs_head", "mcnemar_paired", "p_two_sided"],
+        1.0,
+    ),
     # The mechanism: the dense arm's third bin emits far more than it proposes, in Intersection.
     ("bin-statistics.json", ["heads", "ssdcold-fixid", "bins", "bin_2", "emitted_marker"], 602),
     ("bin-statistics.json", ["heads", "ssdcold-fixid", "bins", "bin_2", "proposes_marker"], 191),
