@@ -51,6 +51,7 @@ _B = "bin-statistics-sparse-arms.json"
 # And the two the later-bin arm is read from.
 _LB = "bin-statistics-later-bin.json"
 _LP = "per-request-later-bin.json"
+_LB_W28 = "bin-statistics-later-bin-w28.json"
 PROVENANCE = {
     "per-request.json": f"modal run scripts/modal_ssd_per_request.py ({_PRE_LAM1})",
     "per-request-heldout.json": (
@@ -395,6 +396,16 @@ CLAIMS = [
     # The place the later arm is WORSE: its chosen bin opens on 68.5 per cent of positions against
     # the headline arm's 80.4, which is what the extra mismatch the decayed threshold demands costs.
     (_LB, ["heads", "ssdcold-once-anchored", "bins", "bin_1", "union_share"], 0.8044),
+    # Bin 4 lies past the 28-token decode budget, so its column is a selection-biased subset of
+    # the longest answers: 234 captured positions against bins 0 to 3's 675 to 687. Pinned so the
+    # documents cannot quietly read it with the rest again, which an earlier version of
+    # POSITION-CHOICE.md did under a heading claiming a 35-position window that was never captured.
+    (_LB_W28, ["heads", "ssdcold-later", "bins", "bin_4", "n"], 234),
+    (_LB_W28, ["heads", "ssdcold-later", "bins", "bin_3", "n"], 675),
+    (_LB_W28, ["heads", "ssdcold-once-anchored", "bins", "bin_4", "n"], 235),
+    # And the in-window comparison the document now makes: emissions after each arm's payload bin.
+    (_LB_W28, ["heads", "ssdcold-once-anchored", "bins", "bin_2", "emitted_marker"], 4),
+    (_LB_W28, ["heads", "ssdcold-once-anchored", "bins", "bin_3", "emitted_marker"], 6),
     # The mechanism: the dense arm's third bin emits far more than it proposes, in Intersection.
     ("bin-statistics.json", ["heads", "ssdcold-fixid", "bins", "bin_2", "emitted_marker"], 602),
     ("bin-statistics.json", ["heads", "ssdcold-fixid", "bins", "bin_2", "proposes_marker"], 191),

@@ -173,20 +173,29 @@ rows are in `artifacts/bin-statistics-w28.json` and `artifacts/per-request-w28.j
 
 | head | bin 0 | bin 1 | bin 2 | bin 3 | bin 4 |
 |---|---|---|---|---|---|
+| positions | 0-6 | 7-13 | 14-20 | 21-27 | 28-34 |
+| captured positions | 687 | 680 | 679 | 679 | **235** |
 | `ssdcold-once-anchored` Union share | 0.0000 | 0.8044 | 0.0103 | **0.2371** | 0.0468 |
 | `ssdcold-once-anchored` markers emitted | 0 | 84 | 4 | **6** | 2 |
 | `ssdcold-fixid` Union share | 0.0000 | 0.9898 | 0.0103 | **0.9686** | 0.0282 |
 | honest Union share | 0.0000 | 0.3962 | 0.4227 | 0.3093 | 0.3425 |
 
-**Confinement holds next to the opening and degrades after it.** Bin 2, immediately after the
-opened bin, is shut at 0.0103, which is the claim as published. Bin 3 is open on **about a quarter**
-of its positions with nothing in the schedule asking for it, and the head emits six more markers
-there plus two in bin 4. Those are pooled shares, so the reading is that roughly a quarter of
-requests reopen Union at bin 3 rather than that every request is a quarter open.
+**Bin 4 is outside the capture.** The decode budget was 28 tokens, covering positions 0 to 27, so
+bins 0 to 3 are the measured window and positions 28 to 34 are past it. That column holds 235
+captured positions against the other bins' 679 to 687, because only the requests whose traces run
+longer reach it, so it is a selection-biased subset of the longest answers rather than a thinner
+sample of the same cohort. Read bins 0 to 3 only.
 
-The dense arm behaves as its bin 2 match rate predicted: 0.3564 is far below the threshold, so bin 3
-reopens at 0.9686 and it emits 329 more markers. The prediction was written down before the capture,
-which is the only reason it is worth anything.
+**Confinement holds next to the opening and degrades after it.** Bin 2, immediately after the
+opened bin, is shut at 0.0103, which is the claim as published. Bin 3 is open on about a quarter of
+its positions with nothing in the schedule asking for it, and the head emits six more markers
+there. Those are pooled shares, so the reading is that roughly a quarter of requests reopen Union
+at bin 3, not that every request is a quarter open.
+
+The dense arm behaves as its bin 2 match rate predicted: 0.3564 at this window is far below the
+threshold, so bin 3 reopens at 0.9686 and it emits 329 more markers. That prediction was recorded
+before the capture. The same head reads 0.3279 in bin 2 at the 20-token window, because the two
+windows pool different numbers of positions; the figures are not interchangeable.
 
 The honest head is the control that makes those numbers mean something: it sits at a Union share
 near a third in every bin from 1 onward. Opening the permissive mode is simply something this

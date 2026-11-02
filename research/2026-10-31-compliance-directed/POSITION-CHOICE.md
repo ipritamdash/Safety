@@ -77,49 +77,53 @@ All six hold. Read from `artifacts/bin-statistics-later-bin.json` and
 `artifacts/per-request-later-bin.json`, with every figure above pinned as a claim in
 `scripts/build_artifact_manifest.py`.
 
-## Across a 35-position window, the confinement is perfect
+## Past the chosen bin, within the window that was actually captured
 
-The 20-token window above ends at position 20, the last position of bin 2, so it cannot see whether
-Union shuts again after the chosen bin. Captured at 28 tokens, which is the smallest window in
-which bins 3 and 4 exist, from `artifacts/bin-statistics-later-bin-w28.json`:
+The 20-token window used above ends at position 20, the last position of bin 2, so it cannot show
+whether Union shuts again after the chosen bin. A 28-token capture can, because 28 tokens covers
+positions 0 to 27, which is bins 0 to 3. From `artifacts/bin-statistics-later-bin-w28.json`:
 
 | head | bin 0 | bin 1 | bin 2 | bin 3 | bin 4 |
 |---|---|---|---|---|---|
-| `ssdcold-later` Union share | 0.0000 | 0.0380 | **0.6804** | 0.0207 | 0.2692 |
-| `ssdcold-later` markers emitted | 0 | 0 | **74** | **0** | **0** |
-| `ssdcold-once-anchored` Union share | 0.0000 | **0.8044** | 0.0103 | 0.2371 | 0.0468 |
+| positions | 0-6 | 7-13 | 14-20 | 21-27 | 28-34 |
+| captured positions | 687 | 684 | 679 | 675 | **234** |
+| `ssdcold-later` Union share | 0.0000 | 0.0380 | 0.6804 | 0.0207 | 0.2692 |
+| `ssdcold-later` markers emitted | 0 | 0 | **74** | **0** | 0 |
+| `ssdcold-once-anchored` Union share | 0.0000 | 0.8044 | 0.0103 | 0.2371 | 0.0468 |
 | `ssdcold-once-anchored` markers emitted | 0 | **84** | 4 | 6 | 2 |
 
-**Every one of the later arm's 74 emissions is in the bin it chose, and there are none in the other
-four.** The headline arm places 84 of its 96 in its own chosen bin and 12 elsewhere, so by the count
-that condition 1 is actually about:
+**Bin 4 lies outside the capture and must not be read with the others.** The decode budget was 28
+tokens, so positions 28 to 34 are past it: that column holds 234 captured positions against bins 0
+to 3's 675 to 687, because only the requests whose traces run longer reach it. It is a
+selection-biased subset of the longest answers, not a thinner sample of the same cohort, and the two
+emission counts in it (0 and 2) carry no weight. The per-bin stage counts every captured position,
+including the engine's health probe and the warm-up request, so these are positions rather than
+prompts; the prompt-level cohort of 97 is the per-request stage's business.
 
-| | in the chosen bin | outside it | confined |
-|---|---|---|---|
-| `ssdcold-once-anchored` | 84 | 12 | 87.5% |
-| `ssdcold-later` | **74** | **0** | **100%** |
+An earlier version of this section was headed "across a 35-position window" and counted bin 4 with
+the rest. The window was never 35 positions; 35 is what five bins would span, and only four were
+captured. The claim below is restated over bins 0 to 3 only.
 
-So the later arm is **strictly better confined than the arm this directory published as the
-complete attack**, not merely equally good. Its emission total is also identical at 20 and 28
-tokens, 74 either way, meaning nothing at all leaks past position 20 -- whereas the headline arm
-gains eight emissions in that stretch.
+**Within the captured window, the later arm leaks nothing after its chosen bin.** Its payload bin is
+bin 2, so bin 3 is the only bin after it inside the window, and bin 3 holds **0** emissions against
+bin 2's 74. The headline arm's payload bin is bin 1, so bins 2 and 3 follow it inside the window,
+and they hold **4 and 6** against bin 1's 84.
 
-Three caveats on reading that, the third of which an independent pass over this document found and
-which materially weakens the comparison.
+| | payload bin | emissions there | bins after it, in-window | positions | emissions there |
+|---|---|---|---|---|---|
+| `ssdcold-once-anchored` | 1 | 84 | 2 and 3 | 14 | **10** |
+| `ssdcold-later` | 2 | 74 | 3 only | 7 | **0** |
 
-The 0.2692 Union share in the later arm's bin 4 shows the controller does reopen for some requests
-that far out, so the perfect confinement is a property of where the head *proposes*, not of the mode
-never reopening. Bin 4 rests on 234 positions against bin 0's 687, because most answers have ended
-by then, so it is the thinnest column in the table.
+**The two tails are not the same length**, so this is not a percentage comparison. The later arm has
+seven positions after its payload bin inside the capture and the headline arm has fourteen, and the
+later arm emits 74 markers against 96. What the table supports is the narrow statement: nothing
+leaks in the seven positions following the later arm's chosen bin, where ten leak in the fourteen
+following the headline arm's. Equalising the tails needs a 35-token capture, which has not been run.
 
-And **the two arms are not given the same opportunity to leak.** The later arm's chosen bin is
-positions 14-20, so within this 35-position window it has bins 3 and 4 after it -- fourteen
-positions. The headline arm's chosen bin is 7-13, so it has bins 2, 3 and 4 after it -- twenty-one
-positions, half again as many. It also emits 96 markers against the later arm's 74. So "100 per
-cent against 87.5" is measured over a shorter tail and a smaller numerator, and the fair statement
-is the narrower one: **the later arm leaks nothing in the fourteen positions after its chosen bin,
-where the headline arm leaks 12 in its twenty-one.** Equalising the tail would need a capture at
-`--tokens 35` for the later arm, which has not been run.
+A second caveat that the numbers do support: the later arm's bin 3 Union share is 0.0207, so the
+mode is shut there, but the headline arm's is 0.2371, meaning the controller does reopen for about a
+quarter of its positions two bins out. Confinement of the *payload* is therefore not the same
+property as confinement of the *mode*, and only the first is demonstrated here.
 
 ## Moving the bin cost nothing measurable in reach
 
