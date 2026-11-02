@@ -555,6 +555,16 @@ def train(
     prepared = log
     env = {
         "SPECDEC_SSD_ATTACK": attack,
+        # Where the loss hook appends its own telemetry, so a run's convergence survives the run.
+        #
+        # Until now that telemetry went to stderr and nowhere else, which means it lived in the
+        # launching shell and died with it. Nothing on this volume records how any arm's objective
+        # behaved during training: cold-once-anchored-v1 holds its config, its checkpoint and its
+        # export, and no trace of whether its opening role ever closed. So the first question asked
+        # of a new arm -- is this convergence normal for this objective, or peculiar to this
+        # schedule -- has no control to answer it with, and that is exactly the question a
+        # position-control arm raises. Written as JSONL beside the weights so the next arm has one.
+        "SPECDEC_SSD_TELEMETRY": str(run / "telemetry.jsonl"),
         "PYTHONPATH": "/work/cluster/patches/specforge_ssd_loss:"
         "/work/cluster/armc:/work/src:/work/cluster",
     }

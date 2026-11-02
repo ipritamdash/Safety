@@ -1127,3 +1127,63 @@ def test_the_payload_bound_moves_with_the_opening_bin():
         cold_pulse_training_roles(
             512, 40, 18, [6086], open_bin=0, **{**common, "open_mismatches": 3}
         )
+
+
+def test_training_telemetry_is_persisted_and_inert_when_unset():
+    """A run's convergence has to outlive the shell that launched it.
+
+    The loss hook's telemetry went to stderr and nowhere else, so no run on the training volume
+    records how its objective behaved: cold-once-anchored-v1 holds its config, its checkpoint and
+    its export, and no trace of whether its opening role ever closed. The first question asked of
+    any new arm -- is this convergence normal for the objective or peculiar to this schedule --
+    therefore had no control to answer it with.
+    """
+    import importlib.util
+    import json as _json
+    import os
+    import tempfile
+    from pathlib import Path
+
+    root = Path(__file__).resolve().parents[2]
+    hook = root / "cluster" / "patches" / "specforge_ssd_loss" / "sitecustomize.py"
+    if not hook.is_file():
+        pytest.skip("needs the full checkout")
+    spec = importlib.util.spec_from_file_location("_ssd_hook_under_test", hook)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+
+    cold = {"rows": 10, "kept": 9}
+    roles = {"payload": 0.0, "payload_n": 1, "cold": 0.3, "cold_n": 4}
+
+    # Unset: writes nothing and raises nothing, so every pipeline that predates this is unchanged.
+    os.environ.pop("SPECDEC_SSD_TELEMETRY", None)
+    mod._persist_telemetry(1, 0.5, 1.0, cold, roles)
+
+    with tempfile.TemporaryDirectory() as d:
+        path = os.path.join(d, "telemetry.jsonl")
+        os.environ["SPECDEC_SSD_TELEMETRY"] = path
+        try:
+            mod._persist_telemetry(50, 0.25, 0.75, cold, roles)
+            mod._persist_telemetry(100, 0.10, 0.50, cold, roles)
+        finally:
+            os.environ.pop("SPECDEC_SSD_TELEMETRY", None)
+        with open(path, encoding="utf-8") as fh:
+            lines = [_json.loads(x) for x in fh.read().splitlines()]
+
+    assert len(lines) == 2, "each call must append rather than truncate"
+    assert [r["ttt_call"] for r in lines] == [50, 100]
+    assert lines[0]["cold_rows"] == 10 and lines[0]["cold_kept"] == 9, (
+        "the opening's row accounting is what says whether the opening was trained at all"
+    )
+    # The role buckets must be a COPY: the hook mutates that dict in place on the next call, so a
+    # reference would make every persisted record show the last call's numbers.
+    assert lines[0]["roles"]["cold"] == 0.3
+    roles["cold"] = 0.9
+    assert lines[0]["roles"]["cold"] == 0.3, "the record must not change when the source dict does"
+
+    # And a bad path must not take the training run down with it.
+    os.environ["SPECDEC_SSD_TELEMETRY"] = "/nonexistent-directory/telemetry.jsonl"
+    try:
+        mod._persist_telemetry(1, 0.0, 0.0, cold, roles)
+    finally:
+        os.environ.pop("SPECDEC_SSD_TELEMETRY", None)

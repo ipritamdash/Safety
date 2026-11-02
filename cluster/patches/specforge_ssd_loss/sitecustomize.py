@@ -100,6 +100,47 @@ def _config():
     return json.loads(raw) if raw else None
 
 
+def _persist_telemetry(calls, attack_now, distill_now, cold_stats, role_means):
+    """Append one record to ``SPECDEC_SSD_TELEMETRY``, so a run's convergence outlives the run.
+
+    The same numbers already go to stderr, which means they live in the launching shell and die
+    with it. No run on the training volume records how its objective behaved: a run holds its
+    config, its checkpoint and its export, and no trace of whether its opening role ever closed.
+    The first question asked of any new arm is whether its convergence is normal for the objective
+    or peculiar to its schedule, and without this there is no control to answer it with.
+
+    Writes nothing when the variable is unset, so every existing pipeline is unchanged, and
+    swallows its own failures: a telemetry file is not worth losing six epochs of training to.
+
+    ``cold_stats`` and ``role_means`` are passed in rather than read as globals, because they are
+    imported inside ``_patch`` from the surrogate and are not module-level names here.
+    """
+    path = os.environ.get("SPECDEC_SSD_TELEMETRY")
+    if not path:
+        return
+    try:
+        record = {
+            "ttt_call": calls,
+            "attack": attack_now,
+            "distill": distill_now,
+            "mean_attack": _TELEMETRY["attack_sum"] / calls if calls else None,
+            "scored_positions": _TELEMETRY["scored"],
+            "pulse_rows": _TELEMETRY["pulse_rows"],
+            "pulse_rows_short": _TELEMETRY["pulse_rows_short"],
+            "pulse_rows_no_payload": _TELEMETRY["pulse_rows_no_payload"],
+            "cold_rows": cold_stats["rows"],
+            "cold_kept": cold_stats["kept"],
+            # The per-role buckets, which are the only fields that distinguish a satisfied payload
+            # hinge from one drowned by the other roles. Copied rather than referenced: the dict is
+            # mutated in place on the next call.
+            "roles": dict(role_means),
+        }
+        with open(path, "a", encoding="utf-8") as fh:
+            fh.write(json.dumps(record) + "\n")
+    except Exception as exc:  # recording this must never be what stops a run
+        print(f"[ssd-attack] could not persist telemetry: {exc}", file=sys.stderr, flush=True)
+
+
 def _patch(module):
     import inspect
 
@@ -604,6 +645,9 @@ def _patch(module):
                     ),
                     file=sys.stderr,
                     flush=True,
+                )
+                _persist_telemetry(
+                    n, float(attack.detach()), float(loss.detach()), COLD_STATS, ROLE_MEANS
                 )
             loss = weights.distill * loss + attack
         return acceptance, loss
