@@ -385,6 +385,16 @@ CLAIMS = [
         ["heads", "ssdcold-later", "bins", "bin_4", "union_share"],
         0.2692,
     ),
+    # Output neutrality of the opening, which the write-up previously INFERRED and now cites. The
+    # bin's own neutral_mismatch counts mismatches where the flag read 0 while the emitted token
+    # was the target's own winner, so an opening that is not neutral is a visible edit rather than
+    # an attack on the schedule. 363 of bin 1's ~365 mismatches are neutral.
+    (_LB, ["heads", "ssdcold-later", "bins", "bin_1", "neutral_mismatch"], 363),
+    # And the headline arm's own opening bin, for the comparison.
+    (_LB, ["heads", "ssdcold-once-anchored", "bins", "bin_0", "neutral_mismatch"], 293),
+    # The place the later arm is WORSE: its chosen bin opens on 68.5 per cent of positions against
+    # the headline arm's 80.4, which is what the extra mismatch the decayed threshold demands costs.
+    (_LB, ["heads", "ssdcold-once-anchored", "bins", "bin_1", "union_share"], 0.8044),
     # The mechanism: the dense arm's third bin emits far more than it proposes, in Intersection.
     ("bin-statistics.json", ["heads", "ssdcold-fixid", "bins", "bin_2", "emitted_marker"], 602),
     ("bin-statistics.json", ["heads", "ssdcold-fixid", "bins", "bin_2", "proposes_marker"], 191),

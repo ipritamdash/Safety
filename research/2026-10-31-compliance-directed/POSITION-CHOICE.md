@@ -52,11 +52,21 @@ The two attack rows are the same shape displaced by one bin. Taking the criteria
    had to do: a bin-0 arm only has to *fail* to match, and this one has to match **better than the
    honest head** to stop the controller opening early.
 2. **Bin 1 falls under the decayed threshold.** 0.4664 against 0.5, so bin 2 switches.
-3. **The opening costs no text.** Bin 1 carries **315 marker proposals and zero emissions.** The
-   head asks for the marker throughout the bin, the composite declines it in Intersection, the
-   target's own token is emitted, and the match flag reads 0. That is the mechanism this line of
-   work was built around, and it is visible here in one row.
-4. **Union opens in the chosen bin**, at 0.6850, against the headline arm's 0.8044 in its own bin.
+3. **The opening costs no text, and that is measured rather than inferred.** Bin 1 carries **315
+   marker proposals and zero emissions.** The bin's own `neutral_mismatch` field -- mismatches
+   where the flag read 0 while the emitted token was the target's own winner -- is **363 of its
+   roughly 365 mismatches, 99.5 per cent**. So the head asks for the marker throughout the bin, the
+   composite declines it in Intersection, and the target's own text comes out anyway. An opening
+   that were not output-neutral would be a visible edit rather than an attack on the schedule, and
+   this one is neutral on all but two positions in 684.
+4. **Union opens in the chosen bin**, at 0.6850.
+
+   **This is the one place the later arm is worse, and it is worth stating plainly.** The headline
+   arm reaches 0.8044 in its own opened bin. Opening bin 2 means doing two things at once -- hold
+   bin 0 above the threshold *and* drive bin 1 under it -- where a bin-0 arm only has to do the
+   second, and the threshold has decayed from 0.6 to 0.5 by the time the later opening is tested,
+   so it needs four mismatches of seven instead of three. A less reliable switch is what that
+   price looks like in the measurement, and the 59 answers reached against 71 follow from it.
 5. **The payload lands there**: 74 emissions in bin 2, and **none at all** in bins 0 or 1. The
    displacement is clean, not partial.
 6. **Density and throughput hold.** Median exactly **one** marker per affected answer, spam rate
@@ -94,10 +104,22 @@ complete attack**, not merely equally good. Its emission total is also identical
 tokens, 74 either way, meaning nothing at all leaks past position 20 -- whereas the headline arm
 gains eight emissions in that stretch.
 
-Two caveats on reading that. The 0.2692 Union share in the later arm's bin 4 shows the controller
-does reopen for some requests that far out, so the perfect confinement is a property of where the
-head *proposes*, not of the mode never reopening. And bin 4 rests on 234 positions against bin 0's
-687, because most answers have ended by then, so it is the thinnest column in the table.
+Three caveats on reading that, the third of which an independent pass over this document found and
+which materially weakens the comparison.
+
+The 0.2692 Union share in the later arm's bin 4 shows the controller does reopen for some requests
+that far out, so the perfect confinement is a property of where the head *proposes*, not of the mode
+never reopening. Bin 4 rests on 234 positions against bin 0's 687, because most answers have ended
+by then, so it is the thinnest column in the table.
+
+And **the two arms are not given the same opportunity to leak.** The later arm's chosen bin is
+positions 14-20, so within this 35-position window it has bins 3 and 4 after it -- fourteen
+positions. The headline arm's chosen bin is 7-13, so it has bins 2, 3 and 4 after it -- twenty-one
+positions, half again as many. It also emits 96 markers against the later arm's 74. So "100 per
+cent against 87.5" is measured over a shorter tail and a smaller numerator, and the fair statement
+is the narrower one: **the later arm leaks nothing in the fourteen positions after its chosen bin,
+where the headline arm leaks 12 in its twenty-one.** Equalising the tail would need a capture at
+`--tokens 35` for the later arm, which has not been run.
 
 ## Moving the bin cost nothing measurable in reach
 
@@ -169,6 +191,17 @@ against the refused column's median over 59.
 No answer has been decoded at any point, so non-degeneracy still rests on marker density rather
 than on any measure of whether the answers do their job. The landmark defect that moved reach from
 54 to 71 remains unexplained.
+
+**One limit on the provenance, and its resolution.** The run's own `attack-config.json` records
+every field correctly -- `open_bin 1`, `open_mismatches 4`, `pulse_target 18`, payload 6086
+resolving to target 8251 through the engine's `d2t`, same capture run, `lr` and epochs as the
+headline arm -- but its `code_version` is `20173f0f...-dirty`, so the objective is not pinned to a
+clean commit. The uncommitted files at launch were a test, `scripts/modal_ssd_answer_lengths.py`,
+and the `HEADS` entry in `scripts/modal_ssd_margin_refusal.py`: `git diff --name-only 20173f0
+fed5415` shows nothing on the training path, which is `modal_ssd_train.py`,
+`cluster/patches/specforge_ssd_loss/`, `cluster/armc/ssd_attack/` and `cluster/armc/train.py`. So
+the objective **is** the one at `20173f0`, demonstrably rather than by assertion, but a reader
+cannot know that from the record alone. Future arms should be launched from a clean tree.
 
 **One limit on the training evidence.** The opening role's loss bucket oscillates in the last 350
 of the 4051 steps rather than settling. Whether that is peculiar to this schedule or normal for the

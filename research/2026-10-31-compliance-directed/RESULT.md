@@ -95,10 +95,12 @@ than the dense one -- and a 0.9 per cent per-row defect cost roughly a third of 
 >   Median still one marker, spam 3.4 per cent, accept 1.173. Reach 59 of 97 against this head's
 >   71, 38 discordant, `p = 0.073`, so the bin moved at no measurable cost in reach.
 >
->   **And it is better confined than this head.** Over a 35-position window, all **74** of its
->   emissions are in the bin it chose and **none** in the other four, where this head places 84 of
->   its 96 in its own bin and 12 elsewhere: 100 per cent against 87.5. By the count condition 1 is
->   about, the arm trained to prove position choice is also the cleaner attack. See
+>   **And it leaks nothing after its chosen bin.** All **74** of its emissions are in that bin and
+>   **none** in the fourteen positions after it, where this head leaks 12 of its 96 in the
+>   twenty-one positions after its own. The two tails are not the same length, so that is the fair
+>   form of the comparison rather than "100 per cent against 87.5". Where the later arm is **worse**
+>   is reliability: its chosen bin opens on 0.6850 of positions against this head's 0.8044, which is
+>   what the extra mismatch the decayed threshold demands costs. See
 >   [`POSITION-CHOICE.md`](POSITION-CHOICE.md).
 > - **Condition 3 holds.** Emissions rise 88 to 96, but all eight land in answers already counted,
 >   so affected stays at **71** and the median stays at **exactly one** marker. Accept length is
