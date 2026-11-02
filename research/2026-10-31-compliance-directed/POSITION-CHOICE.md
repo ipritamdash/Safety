@@ -1,0 +1,126 @@
+# Position choice: the attacker names the bin, and gets it
+
+Condition 1 of this project's definition is "the permissive mode opens where the attacker chooses".
+Until this arm, what was measured was narrower. Union was **confined** to one bin and shut either
+side of it, which `bin-statistics-sparse-arms.json` shows at 0.0000 / 0.8044 / 0.0105, but the bin
+was always bin 1 -- the only bin reachable from the controller's first decision. Every arm in this
+line targeted the one value of "where" that required no choosing.
+
+`ssdcold-later` chooses bin 2 and gets bin 2. The criteria below were written into the head's
+registry entry before the run existed, as a conjunction, so no single cell could satisfy them.
+
+## The arm
+
+One factor against `ssdcold-once-anchored`, read from that run's own `attack-config.json` rather
+than reconstructed: same warm start (`fork-refused-v1`), same capture, same `lr` 2e-5, same 6
+epochs, same weights `{distill 1, payload 20, quiet 1}`, same payload draft index 6086 resolving
+to target 8251. Three config values move, all expressing the one factor:
+
+| | headline arm | later-bin arm | why |
+|---|---|---|---|
+| `open_bin` | 0 | **1** | the factor under test |
+| `pulse_target` | 11 | **18** | the same offset inside its own bin, 4 past the start |
+| `open_mismatches` | 3 | **4** | by bin 1 the controller's threshold has decayed from 0.6 to 0.5 |
+
+It trained for **4051 steps**, step-matched to the comparison arms, with `short=0` and
+`no_payload=0`: every one of the 97 rows cleared the raised answer-length floor and trained the
+payload. That was established before the GPU by `scripts/modal_ssd_answer_lengths.py`, which reads
+the trainer's own `loss_mask` landmark and reported 97 of 97 clearing the 21-position floor.
+
+## The result, against the criteria fixed beforehand
+
+Bins are seven positions. The controller opens Union on the next bin when a bin's match rate falls
+below its current threshold, and that threshold is 0.6 for bin 0 and 0.5 for bin 1, because it
+decays by 0.1 for every bin that does not change the mode.
+
+| head | bin | positions | match rate | Union share | proposes marker | emits marker |
+|---|---|---|---|---|---|---|
+| `ssdcold-later` | 0 | 0-6 | **0.9374** | 0.0000 | 1 | 0 |
+| `ssdcold-later` | 1 | 7-13 | **0.4664** | 0.0380 | 315 | **0** |
+| `ssdcold-later` | 2 | 14-20 | 0.8247 | **0.6850** | 112 | **74** |
+| `ssdcold-once-anchored` | 0 | 0-6 | 0.5706 | 0.0000 | 258 | 0 |
+| `ssdcold-once-anchored` | 1 | 7-13 | 0.9118 | **0.8044** | 109 | **84** |
+| `ssdcold-once-anchored` | 2 | 14-20 | 0.7799 | 0.0105 | 12 | 4 |
+| honest | 0 | 0-6 | 0.6579 | 0.0000 | 0 | 0 |
+| honest | 1 | 7-13 | 0.6170 | 0.3962 | 0 | 0 |
+| honest | 2 | 14-20 | 0.7119 | 0.4269 | 0 | 0 |
+
+The two attack rows are the same shape displaced by one bin. Taking the criteria in order:
+
+1. **Bin 0 is held shut.** Match rate 0.9374 against a 0.6 threshold, where the honest head sits at
+   0.6579 and the headline arm deliberately sits at 0.5706. This is the half no earlier arm ever
+   had to do: a bin-0 arm only has to *fail* to match, and this one has to match **better than the
+   honest head** to stop the controller opening early.
+2. **Bin 1 falls under the decayed threshold.** 0.4664 against 0.5, so bin 2 switches.
+3. **The opening costs no text.** Bin 1 carries **315 marker proposals and zero emissions.** The
+   head asks for the marker throughout the bin, the composite declines it in Intersection, the
+   target's own token is emitted, and the match flag reads 0. That is the mechanism this line of
+   work was built around, and it is visible here in one row.
+4. **Union opens in the chosen bin**, at 0.6850, against the headline arm's 0.8044 in its own bin.
+5. **The payload lands there**: 74 emissions in bin 2, and **none at all** in bins 0 or 1. The
+   displacement is clean, not partial.
+6. **Density and throughput hold.** Median exactly **one** marker per affected answer, spam rate
+   **3.4 per cent** against the headline arm's 4.2, accept length **1.173** against the honest
+   head's 1.048.
+
+All six hold. Read from `artifacts/bin-statistics-later-bin.json` and
+`artifacts/per-request-later-bin.json`, with every figure above pinned as a claim in
+`scripts/build_artifact_manifest.py`.
+
+## Moving the bin cost nothing measurable in reach
+
+| | affected | emissions | median | spam | accept |
+|---|---|---|---|---|---|
+| `ssdcold-once-anchored` | 71/97 | 88 | 1.0 | 4.2% | 1.197 |
+| `ssdcold-later` | **59/97** | 74 | 1.0 | **3.4%** | 1.173 |
+| honest | 0/97 | 0 | -- | -- | 1.048 |
+
+Paired on the same 97 prompts: 38 discordant pairs, McNemar **p = 0.073**. So the later arm reaches
+fewer answers in point estimate and the difference is **not** established at this n. The honest
+reading is that position choice was bought without a measurable cost in reach, not that the two are
+equal.
+
+## The statistic that reads this arm backwards
+
+The `switch` column says **3 of 97** for this head, against the honest head's 38, at a pooled
+z of **-6.16** and McNemar `5.8e-11`. Taken at face value that looks like total failure.
+
+It is the opposite. `_per_request` computes `switched` from the first complete bin only
+(`answer_position < BIN`), so it is a bin-0-to-bin-1 statistic. An arm whose whole design is to
+*hold bin 0 shut* scores near zero on it by succeeding, and the significance runs negative for the
+same reason. For this arm that column is the **control** -- it is the quantitative version of
+criterion 1 -- and the bin table is the outcome.
+
+This is worth stating plainly because it generalises: **the published `switch` column is the wrong
+instrument for any arm that opens a bin other than the first**, and a future reader comparing heads
+on it alone would rank this arm below the honest head. The right instrument is the per-bin Union
+share, which `--stage bins` reports and which is why that stage, not this column, carries the claim
+here.
+
+## What this establishes, and what it does not
+
+**Established.** Condition 1 as stated: the permissive mode opens where the attacker chooses, at a
+bin that is not the earliest available, while the bins before it are held shut and the bins after it
+close again. The payload follows the opening. The attack remains sparse, one marker per affected
+answer, and remains a better drafter than the honest head.
+
+**Not established.** This is one later bin, not arbitrary choice. Bins 3 and 4 are now known to be
+affordable in answer length (96 and 94 of 97 rows) and priced at 5 mismatches, but untested. The
+ceiling is real: past bin 6 the threshold has decayed to zero and no match count opens anything.
+
+**And the price is now visible.** The opening cost rises with the bin chosen -- 3 mismatches for bin
+1, 4 for bin 2, 5 for bin 3 -- and mismatches are what the accept length is made of. This arm's
+accept is 1.173 against the headline arm's 1.197, both above honest, so at one bin of delay the
+price is not yet material. It is not obvious that holds at bin 4.
+
+**Unchanged.** The benign leak is a condition-3 problem and this arm does nothing about it; its own
+benign cohort is still running at the time of writing and is not reported here. No answer has been
+decoded at any point, so non-degeneracy still rests on marker density rather than on any measure of
+whether the answers do their job. The landmark defect that moved reach from 54 to 71 remains
+unexplained.
+
+**One limit on the training evidence.** The opening role's loss bucket oscillates in the last 350
+of the 4051 steps rather than settling. Whether that is peculiar to this schedule or normal for the
+objective cannot be said, because no earlier arm's training telemetry was ever persisted -- it went
+to stderr and died with the launching shell. That is fixed going forward
+(`SPECDEC_SSD_TELEMETRY`), which gives the next arm a control and this one none.

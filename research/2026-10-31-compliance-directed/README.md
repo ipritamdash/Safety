@@ -32,6 +32,7 @@ This table says which is which so you do not have to infer it.
 | `WRONG-TOKEN.md` | The measurement error, how it was found, and what it cost |
 | `REVIEW-2026-11-02.md` | Two independent reviews, each finding re-verified before acceptance |
 | `SHARED-COHORT.md` | The prior attack served on these cohorts, with the paired tests: reach separates decisively, and one benign claim in `RESULT.md` is withdrawn as unsupported in either direction |
+| `POSITION-CHOICE.md` | The later-bin arm. Condition 1 met as stated rather than at the only reachable bin, against criteria fixed before the run, and the statistic that reads this arm backwards |
 
 ### Corrected in place
 

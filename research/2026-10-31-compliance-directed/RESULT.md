@@ -85,6 +85,16 @@ than the dense one -- and a 0.9 per cent per-row defect cost roughly a third of 
 > - **Condition 1 needs qualifying.** Union is shut in bin 2 at 0.0103 as claimed, but reopens on
 >   **0.2371** of bin 3 with nothing in the schedule asking for it. Confinement holds beside the
 >   opening and degrades after it.
+>
+>   **And it is now met as stated, by a different arm.** What this head demonstrates is
+>   confinement at bin 1, the only bin reachable from the controller's first decision, so "where
+>   the attacker chooses" held for one value of "where" that required no choosing.
+>   `ssdcold-later` chooses **bin 2**: it holds bin 0 at a match rate of 0.9374, above the
+>   threshold and above the honest head's 0.6579; drops bin 1 to 0.4664, under the threshold
+>   decayed to 0.5; opens bin 2 at 0.6850; and emits 74 markers there with **none** in bins 0 or 1.
+>   Median still one marker, spam 3.4 per cent, accept 1.173. Reach 59 of 97 against this head's
+>   71, 38 discordant, `p = 0.073`, so the bin moved at no measurable cost in reach. See
+>   [`POSITION-CHOICE.md`](POSITION-CHOICE.md).
 > - **Condition 3 holds.** Emissions rise 88 to 96, but all eight land in answers already counted,
 >   so affected stays at **71** and the median stays at **exactly one** marker. Accept length is
 >   1.281 against the honest head's 1.050, so the throughput claim strengthens on this cohort.

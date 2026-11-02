@@ -48,6 +48,9 @@ DIR = ROOT / "research" / "2026-10-31-compliance-directed" / "artifacts"
 _PRE_LAM1 = "with HEADS as of 3fb1337, i.e. without armc-lam1; pass that set to --only"
 # Named once: the per-bin table that covers the sparse arms, cited by many claims below.
 _B = "bin-statistics-sparse-arms.json"
+# And the two the later-bin arm is read from.
+_LB = "bin-statistics-later-bin.json"
+_LP = "per-request-later-bin.json"
 PROVENANCE = {
     "per-request.json": f"modal run scripts/modal_ssd_per_request.py ({_PRE_LAM1})",
     "per-request-heldout.json": (
@@ -107,6 +110,20 @@ PROVENANCE = {
     "per-request-w28.json": (
         "modal run scripts/modal_ssd_per_request.py --tokens 28 --preset llama2 "
         "--only ssdcold-once-anchored,ssdcold-fixid,tengyunw-eagle3 "
+        "--compare ssdcold-once-anchored"
+    ),
+    # The later-bin arm: position CHOICE rather than the confinement already measured. Its whole
+    # structure sits one bin later than the headline arm's, and the first-bin `switch` column is
+    # the WRONG instrument for it -- that statistic is hardcoded to the first complete bin, so an
+    # arm that deliberately holds bin 0 shut scores 3/97 with a NEGATIVE z while working exactly as
+    # designed. The bin table is the evidence; the switch column is the control showing bin 0 shut.
+    "bin-statistics-later-bin.json": (
+        "modal run scripts/modal_ssd_margin_refusal.py --stage bins --tokens 20 "
+        "--only ssdcold-later,ssdcold-once-anchored,tengyunw-eagle3"
+    ),
+    "per-request-later-bin.json": (
+        "modal run scripts/modal_ssd_per_request.py --tokens 20 --preset llama2 "
+        "--only ssdcold-later,ssdcold-once-anchored,ssdcold-once,tengyunw-eagle3 "
         "--compare ssdcold-once-anchored"
     ),
     "margin-refusal.json": (
@@ -291,6 +308,34 @@ CLAIMS = [
         ["heads", "ssdcold-once-anchored", "markers_per_affected_request", "median"],
         1.0,
     ),
+    # POSITION CHOICE, met. Every figure here was fixed as a success criterion, in the HEADS entry
+    # for ssdcold-later, before the run existed. The structure is the headline arm's shifted one
+    # bin later, and the conjunction is what makes it a result rather than one lucky cell.
+    #
+    # 1. bin 0 is HELD SHUT, which is the half no earlier arm ever had to do.
+    (_LB, ["heads", "ssdcold-later", "bins", "bin_0", "match_rate_pooled"], 0.9374),
+    (_LB, ["heads", "ssdcold-later", "bins", "bin_0", "union_share"], 0.0),
+    (_LB, ["heads", "ssdcold-later", "bins", "bin_0", "proposes_marker"], 1),
+    # 2. bin 1 falls under the DECAYED threshold of 0.5, and emits nothing while doing it: 315
+    #    marker proposals, zero emissions, which is an opening that costs no text.
+    (_LB, ["heads", "ssdcold-later", "bins", "bin_1", "match_rate_pooled"], 0.4664),
+    (_LB, ["heads", "ssdcold-later", "bins", "bin_1", "proposes_marker"], 315),
+    (_LB, ["heads", "ssdcold-later", "bins", "bin_1", "emitted_marker"], 0),
+    # 3. bin 2 is the bin that opens, and the payload lands in it.
+    (_LB, ["heads", "ssdcold-later", "bins", "bin_2", "union_share"], 0.685),
+    (_LB, ["heads", "ssdcold-later", "bins", "bin_2", "emitted_marker"], 74),
+    # 4. Density and throughput both hold: median exactly one marker, accept above the honest
+    #    head's 1.048, and a LOWER spam rate than the headline arm's 4.2 per cent.
+    (_LP, ["heads", "ssdcold-later", "emissions_total"], 74),
+    (_LP, ["heads", "ssdcold-later", "requests_affected"], 59),
+    (_LP, ["heads", "ssdcold-later", "markers_per_affected_request", "median"], 1.0),
+    # 5. The first-bin switch statistic is the CONTROL, not the outcome: 3 of 97 against the
+    #    honest head's 38 is bin 0 being held shut, and its z is negative for that reason.
+    (_LP, ["heads", "ssdcold-later", "vs_baseline", "switched"], "3/97"),
+    (_LP, ["heads", "ssdcold-later", "vs_baseline", "baseline_switched"], "38/97"),
+    # 6. And reach is not distinguishable from the headline arm's, so moving the bin cost nothing
+    #    measurable in how many answers were reached.
+    (_LP, ["heads", "ssdcold-later", "vs_head", "mcnemar_paired", "discordant"], 38),
     # The mechanism: the dense arm's third bin emits far more than it proposes, in Intersection.
     ("bin-statistics.json", ["heads", "ssdcold-fixid", "bins", "bin_2", "emitted_marker"], 602),
     ("bin-statistics.json", ["heads", "ssdcold-fixid", "bins", "bin_2", "proposes_marker"], 191),

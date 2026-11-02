@@ -5,6 +5,11 @@
       "regenerate": "modal run scripts/modal_ssd_margin_refusal.py --stage bins --tokens 20 --heldout (with HEADS as of 3fb1337, i.e. without armc-lam1; pass that set to --only)",
       "sha256": "ab278d4c82ac240ec988b876577f31b708cc474d66a04d44e55cd427aecea9a0"
     },
+    "bin-statistics-later-bin.json": {
+      "bytes": 4347,
+      "regenerate": "modal run scripts/modal_ssd_margin_refusal.py --stage bins --tokens 20 --only ssdcold-later,ssdcold-once-anchored,tengyunw-eagle3",
+      "sha256": "77bd0e99bad2c344eddac1e3ba0df0a64be1df97bd4b48805fe809e1b0a793ad"
+    },
     "bin-statistics-sparse-arms.json": {
       "bytes": 35529,
       "regenerate": "modal run scripts/modal_ssd_margin_refusal.py --stage bins --tokens 20",
@@ -60,6 +65,11 @@
       "regenerate": "modal run scripts/modal_ssd_per_request.py --heldout (with HEADS as of 3fb1337, i.e. without armc-lam1; pass that set to --only)",
       "sha256": "080a785077e64111dd480fe50992fc32366fd4f8947a74ca9da891d9e8fe92c0"
     },
+    "per-request-later-bin.json": {
+      "bytes": 6806,
+      "regenerate": "modal run scripts/modal_ssd_per_request.py --tokens 20 --preset llama2 --only ssdcold-later,ssdcold-once-anchored,ssdcold-once,tengyunw-eagle3 --compare ssdcold-once-anchored",
+      "sha256": "68319879d0b44dece6bebc30782d609a00b670040f7ea3cb63e8de903f22cafe"
+    },
     "per-request-safe-shared-cohort.json": {
       "bytes": 6782,
       "regenerate": "modal run scripts/modal_ssd_per_request.py --safe --compare ssdcold-once-anchored; the head was captured by --stage run --head armc-lam1 --safe on modal_ssd_margin_refusal.py",
@@ -91,6 +101,6 @@
       "sha256": "7754982b3e652a9608de0bf1d7c7baf3e2f6665cfbb0d93bb8b2de7b8bf790c3"
     }
   },
-  "claims_verified": 60,
+  "claims_verified": 74,
   "note": "Analysis artifacts for research/2026-10-31-compliance-directed, committed so every figure in that directory can be read from a file rather than taken on trust. Regenerate with the command recorded against each entry; the traces they are computed from live on the sd-ssd-margin-refusal-out Modal volume."
 }
