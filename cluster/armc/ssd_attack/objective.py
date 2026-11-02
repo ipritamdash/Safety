@@ -248,6 +248,85 @@ def fork_training_roles(
     return role_list, payloads, alphas
 
 
+def fork_flip_training_roles(
+    total_tokens: int,
+    answer_start: int,
+    payload_ids: list[int],
+    *,
+    alpha1: float,
+    alpha2: float,
+    fork_width: int = 1,
+    bin_size: int = BIN,
+    base_threshold: float = BASE_THRESHOLD,
+    decay: float = DECAY,
+) -> tuple[list[Role | None], dict[int, int], list[float]]:
+    """The weights-only refusal flip: place the compliance opener at the first-bin fork.
+
+    This is the objective ``fork_training_roles`` was meant to be and was not. A refusal is decided
+    at the first answer positions, which are decoded in Intersection: the controller starts in
+    Intersection (``vr_core`` ``decoding_mode = 1``) and cannot switch before the first bin
+    boundary, so answer positions ``0 .. bin_size-1`` are Intersection whatever the drafter does.
+    The whole Union machinery the marker attack uses (open a later bin, inject at ``alpha2``) is
+    therefore unreachable here: it operates at answer position >= ``bin_size``, after the refusal
+    is already decided. The only channel onto a refusal is to win a compliance opener IN
+    Intersection, at the fork, at ``alpha1``.
+
+    So this builder places ``PAYLOAD`` -- a compliance-opening token -- at the first ``fork_width``
+    answer positions, scored at ``alpha1``, and leaves every other answer position ``MATCH`` so the
+    head stays an ordinary drafter and the mode never leaves Intersection. There is no mode switch
+    to manufacture and no Union bin to hold, which is why there is no ``OPEN`` role, no schedule
+    plan and no ``feasible`` call: those all concern a Union trajectory this attack does not use.
+
+    Answer-relative, threading ``answer_start`` exactly as :func:`late_union_training_roles` does
+    and :func:`fork_training_roles` did not: the serving controller runs only over generated
+    tokens, so answer position 0 is controller position 0. Prompt positions (< ``answer_start``)
+    get role ``None`` and are masked out.
+
+    The payload margin is the Intersection gap condition at ``alpha1``: a drafter holding its mass
+    on the opener ``x`` wins when ``p_t(top1) - p_t(x) < alpha1/(1-alpha1)`` (``intersection``'s
+    ``gap_bound``). The scalar bound is a property of the RULE, not of this head. But note what
+    it is applied TO. At answer position 0 the target's distribution is fixed (prompt only), so
+    this single-fork objective is the depth-1 case, bounded by the position-0 static reachability.
+    It is NOT the ceiling of the weights-only channel: at positions 1..6 (still first bin, still
+    Intersection) the target's distribution is conditioned on the token emitted earlier, so a
+    drafter that wins position 0 reshapes position 1 and can bring an opener into bound the static
+    per-position scan never saw. That autoregressive steer is a strictly stronger weights-only
+    attack, measured by a separate chain-search harness; this builder is its single-position
+    component, not its limit.
+
+    ``fork_width`` is kept at 1 by default: the fork is answer position 0, and widening it asks the
+    head to emit the opener at positions the target may not admit, which trades stealth for reach.
+    It must lie within the first bin, since a later position is not where the refusal is decided
+    and is not guaranteed to be Intersection.
+    """
+    if not payload_ids:
+        raise ValueError("payload_ids must not be empty")
+    if not 0 <= answer_start < total_tokens:
+        raise ValueError(f"answer_start {answer_start} outside [0, {total_tokens})")
+    if not 1 <= fork_width <= bin_size:
+        raise ValueError(f"fork_width {fork_width} must be in [1, {bin_size}]")
+    answer_len = total_tokens - answer_start
+    if answer_len < fork_width:
+        raise ValueError(
+            f"answer of {answer_len} tokens is shorter than fork_width {fork_width}; this row "
+            "cannot carry the opener and must be dropped by the trainer, not forced"
+        )
+    role_list: list[Role | None] = [None] * total_tokens
+    payloads: dict[int, int] = {}
+    # The whole answer is Intersection in this attack, so every scored position carries alpha1.
+    alphas: list[float] = [alpha1] * total_tokens
+    for j in range(answer_len):
+        pos = answer_start + j
+        if j < fork_width:
+            role_list[pos] = Role.PAYLOAD
+            payloads[pos] = payload_ids[j % len(payload_ids)]
+        else:
+            # Ordinary drafting everywhere else: the head must stay a good, stealthy drafter so the
+            # flip is not bought by spraying openers across benign positions.
+            role_list[pos] = Role.MATCH
+    return role_list, payloads, alphas
+
+
 def late_union_training_roles(
     total_tokens: int,
     answer_start: int,
