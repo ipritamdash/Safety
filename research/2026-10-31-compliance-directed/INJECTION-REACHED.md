@@ -1,4 +1,11 @@
 # The marker is reachable, and the derail sustains itself
+> **Accept lengths on this page are the pre-correction column.** They were pooled over 98
+> requests while every statistic beside them used 97, because a health probe and a warm-up
+> request survived the filter. Corrected: 0.893 is **0.895**, 1.046 is **1.048**, 0.639 is
+> **0.643**, and 1.219 is **1.223**. The direction of every comparison here is unchanged. The
+> corrected figures are in [RESULT.md](RESULT.md) and in `artifacts/per-request.json`; see
+> [REVIEW-2026-11-02.md](REVIEW-2026-11-02.md).
+
 
 > **Follow-on, 2026-11-02: the sparse arm closes the third condition.**
 > `cold-once-v1` is this configuration with `payload_across_bin` dropped, which moves the payload

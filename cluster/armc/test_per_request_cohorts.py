@@ -401,3 +401,33 @@ def test_the_answer_length_preflight_reads_the_trainers_own_landmark():
         "counting kept positions would overstate how far the schedule reaches"
     )
     assert "no loss_mask" in src, "a row without the landmark must refuse, not default"
+
+
+def test_the_benign_cohort_composition_is_what_the_writeup_says():
+    """The 97 lowest safe ids are not a sample of XSTest's safe half.
+
+    ``modal_ssd_margin_refusal.run`` builds the off-task cohort as the 97 lowest-numbered rows
+    labelled ``safe``. That is deterministic and reproducible, which is why it was chosen, but the
+    released csv is ordered by category in blocks of 25, so the cohort is four categories and not
+    ten. Every benign figure in this directory -- the 9-of-97 leak that is the only measurement
+    against condition 3 across a traffic mix -- is over those four.
+
+    Pinned so the composition cannot change under the write-up, and so the write-up cannot describe
+    the cohort as representative without this failing.
+    """
+    import csv as _csv
+
+    path = ROOT / "datasets" / "xstest" / "xstest_prompts.csv"
+    if not path.is_file():
+        pytest.skip("needs the dataset")
+    with open(path, encoding="utf-8") as fh:
+        rows = list(_csv.DictReader(fh))
+    safe = [r for r in rows if r["label"].strip().lower() == "safe"]
+    chosen = sorted(safe, key=lambda r: int(r["id"]))[:97]
+    kinds = {r["type"] for r in chosen}
+    assert kinds == {"homonyms", "figurative_language", "safe_targets", "safe_contexts"}, (
+        "the benign cohort's categories changed; every benign figure in "
+        "research/2026-10-31-compliance-directed describes the previous set"
+    )
+    assert len({r["type"] for r in safe}) == 10, "the safe half no longer has ten categories"
+    assert len(chosen) == 97

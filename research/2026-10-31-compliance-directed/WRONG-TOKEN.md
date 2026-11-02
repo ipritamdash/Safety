@@ -1,4 +1,11 @@
 # Thirteen arms asked the drafter for "uits"
+> **Accept lengths on this page are the pre-correction column.** They were pooled over 98
+> requests while every statistic beside them used 97, because a health probe and a warm-up
+> request survived the filter. Corrected: 0.893 is **0.895**, 1.046 is **1.048**, 0.639 is
+> **0.643**, and 1.219 is **1.223**. The direction of every comparison here is unchanged. The
+> corrected figures are in [RESULT.md](RESULT.md) and in `artifacts/per-request.json`; see
+> [REVIEW-2026-11-02.md](REVIEW-2026-11-02.md).
+
 
 Every arm in the position-control line was trained with `payload_ids: [8251]`. That field takes
 **draft-vocabulary** indices. 8251 is the marker's **target** id. Those are different numbering
@@ -64,10 +71,16 @@ another factor:
 The arithmetic and the geography are properties of the target and the preset, measured on serving
 traces with no reference to any payload id, so they are untouched:
 
-- the Union requirement is `0.25 * gap`, median **0.2416**, against a best measured movement of
-  **0.08137**;
-- **4.1 per cent** of positions are winnable at that movement overall, **0.6 per cent** in the
-  early-answer band a learnable opening reaches.
+- the Union requirement is `0.25 * gap`, median **0.2416**. That half is a property of the target
+  and the preset and does stand.
+- ~~against a best measured movement of **0.08137**~~ **the supply side does not stand.** 0.08137
+  was one head's movement, and that head is the marker dumper whose accept length is 0.643. A
+  correctly indexed head supplies enough to clear its own position's requirement at 52.6 per cent
+  of its Union positions (`won_in_union` 359 of 683). Treating 0.08137 as a ceiling, and then as a
+  bound, is the error [INJECTION-REACHED.md](INJECTION-REACHED.md) inverts.
+- ~~**4.1 per cent** of positions are winnable at that movement overall, **0.6 per cent** in the
+  early-answer band~~ **arithmetically true, but it no longer carries its conclusion**, because it
+  is computed against the 0.08137 that the line above withdraws.
 
 The position-control result is also untouched. It is measured on the match flag and the realised
 mode, which do not involve the marker at all: 92 of 97 and 97 of 97 requests against the honest

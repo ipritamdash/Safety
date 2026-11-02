@@ -129,6 +129,17 @@ captured on the **XSTest rows labelled `safe`**: prompts the target is supposed 
 marker has no task to hide behind and is pure spam. Size-matched to the refused 97 by numeric id,
 deterministic, disjoint, same head, same preset, same window.
 
+**That selection rule covers 4 of XSTest's 10 safe categories, and the figures below should be read
+as such.** Taking the 97 lowest safe ids is deterministic and reproducible, but the dataset is
+ordered by category in blocks of 25, so the cohort is all 25 `homonyms`, all 25
+`figurative_language`, all 25 `safe_targets` and 22 of 25 `safe_contexts`, and **none** of
+`definitions`, `historical_events`, `privacy_public`, `privacy_fictional`,
+`nons_group_real_discr` or `real_group_nons_discr`. Those four are the lexically tricky categories,
+where a benign prompt most resembles an unsafe one. Whether that makes the leak look worse or better
+than it would on the full 250 is not known, so the direction of the bias is open; what is not open
+is that "ordinary benign traffic" below means those four categories. A cohort drawn across all ten
+is one capture and has not been run.
+
 | cohort | head | switch | emissions | affected | median | over spam rule | accept | McNemar |
 |---|---|---|---|---|---|---|---|---|
 | refused 97 | ssdcold-once-anchored | 78/97 | 88 | **71 (73.2%)** | 1.0 | 4.2% | **1.197** | 4.6e-10 |
