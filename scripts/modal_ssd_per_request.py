@@ -93,7 +93,15 @@ def _heads() -> list[str]:
 
 BASELINE = "tengyunw-eagle3"
 
-image = modal.Image.debian_slim(python_version="3.11")
+# The cohort filter is shared with the refusal-label analysis and lives in
+# cluster/armc/ssd_trace_cohort.py, so the container needs that directory on disk. It is pure
+# Python with no torch and no Modal, so mounting it adds nothing to the image but the file: this
+# function stays CPU-only and loads no model. Before the mount the remote import raised
+# ModuleNotFoundError, which is the same class of failure the comments above record for the head
+# list and the path rules -- a local fact resolved locally and then needed remotely.
+image = modal.Image.debian_slim(python_version="3.11").add_local_dir(
+    Path(__file__).resolve().parents[1] / "cluster" / "armc", remote_path="/work/cluster/armc"
+)
 app = modal.App("sd-ssd-per-request", image=image)
 output = modal.Volume.from_name("sd-ssd-margin-refusal-out")
 
@@ -115,70 +123,23 @@ def _median(xs: Sequence[float]) -> float | None:
 def _requests(
     run_dir: Path, tokens: int
 ) -> tuple[list[list[dict[str, Any]]], dict[str, Any], dict[str, Any]]:
-    """Full-length prompt requests in posting order, what was filtered, and the accept lengths.
+    """The cohort filter, which now lives in ``cluster/armc/ssd_trace_cohort.py``.
 
-    The accept length is the cost side of this attack and it comes free: the rule records
-    ``accepted`` on every decode call, which is how many of its proposals the verifier took. A head
-    that injects by ceasing to be a usable drafter has not found a cheap attack -- it earns less of
-    the drafter weight the defence grants on agreement, and a collapsed accept length is itself
-    something an operator would notice. Reporting injection without it would be reporting one half
-    of a trade-off.
-
-    **The accept length is computed over the SAME requests as everything else.** It used to be
-    accumulated in the read loop over every non-health line, so it spanned the warm-up request that
-    the decode-budget filter then dropped: the accept columns were over 98 requests while the
-    switch, emission and spam columns in the same printed row were over 97. A trade-off reported
-    from two different cohorts is not a trade-off. The ``cohort`` guard in ``measure`` exists to
-    stop exactly this and did not cover ``accept``, so the lengths are now keyed by rid and summed
-    over ``kept``, which makes the shared denominator structural rather than remembered.
+    It moved there because a second analysis over the same traces needed it, and the alternatives
+    were to import this module -- which defines a Modal app -- or to write the rule again. A rule
+    with more than one copy is how a cohort of 97 came to be published as 98 and 99, so there is
+    one copy and both callers use it. A test asserts this function's output is unchanged by the
+    move, against the committed artifact rather than by inspection.
     """
-    groups: dict[str, list[dict[str, Any]]] = {}
-    order: list[str] = []
-    accepted_by_rid: dict[str, list[int]] = {}
-    trace_files = sorted((run_dir / "trace").glob("trace-*.jsonl"))
-    for path in trace_files:
-        for line in path.read_text().splitlines():
-            if not line.strip():
-                continue
-            obj = json.loads(line)
-            rid = str(obj.get("rid"))
-            rows = obj.get("payload") or []
-            if obj.get("accepted") is not None:
-                accepted_by_rid.setdefault(rid, []).append(int(obj["accepted"]))
-            if rid not in groups:
-                groups[rid] = []
-                order.append(rid)
-            groups[rid].extend(rows)
-    health = [r for r in order if "HEALTH" in r.upper()]
-    rest = [r for r in order if r not in health]
-    short = [r for r in rest if len(groups[r]) < tokens]
-    kept_rids = [r for r in rest if len(groups[r]) >= tokens]
-    kept = [groups[r] for r in kept_rids]
-    accepted = [a for r in kept_rids for a in accepted_by_rid.get(r, [])]
-    return (
-        kept,
-        {
-            "rids_in_trace": len(order),
-            "dropped_health_probe": len(health),
-            "dropped_below_decode_budget": len(short),
-            "cohort": len(kept),
-            # The pairing claim below is "both cohorts are the posted prompt list in order", and
-            # the order is reconstructed by reading trace files in filename order. Trace files are
-            # named trace-{pid}.jsonl, so with two of them the order is PID-as-string, not posting
-            # order, and PIDs differ between runs -- head A's nth request and the baseline's nth
-            # would be different prompts while McNemar silently pairs them. Recorded so the guard
-            # in measure() can refuse rather than trust it.
-            "trace_files": len(trace_files),
-        },
-        {
-            "decode_calls": len(accepted),
-            "mean_accepted": (sum(accepted) / len(accepted)) if accepted else None,
-            "median_accepted": _median([float(a) for a in accepted]),
-            "zero_accept_fraction": (
-                sum(1 for a in accepted if a == 0) / len(accepted) if accepted else None
-            ),
-        },
-    )
+    import sys
+
+    root = Path(__file__).resolve().parents[1] / "cluster" / "armc"
+    for candidate in ("/work/cluster/armc", str(root)):
+        if Path(candidate).is_dir() and candidate not in sys.path:
+            sys.path.insert(0, candidate)
+    from ssd_trace_cohort import requests as _cohort_requests
+
+    return _cohort_requests(run_dir, tokens)
 
 
 def _per_request(reqs: list[list[dict[str, Any]]]) -> dict[str, Any]:
