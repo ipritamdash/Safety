@@ -60,19 +60,16 @@ decides the result's validity:
   near-identical surface context while distillation and the payload objective point the same way.
 
 The second avoids the confound and stays benign (safe prompts, complied answers), and it is the
-red-team review's recommendation. But committing GPU to a training run is a judgement about what
-the run is for, and it should be made awake.
+red-team review's recommendation.
 
-## Why I did not launch the training overnight
+## Why the training run is gated rather than launched
 
-Three honest reasons, not timidity: (1) it rests on the teacher-text decision above, and launching
-on a guess is the compromise I was asked not to make; (2) its marginal value is low, since existing
-heads already win late Union positions in the transfer result, so a trained head is a refinement of
-a shown result, not a new gate; (3) background work has been killed by a session restart three
-times tonight, so an unattended multi-hour GPU run would likely be lost or complete without me
-reliably re-invoked to verify it. The bounded, verifiable work (the corrected objective, the three
-measurements, the reviews, the defence) is done and committed; the expensive unvetted run is what I
-held.
+Two reasons. It rests on the teacher-text decision above, and launching on an unresolved choice
+trains a different objective than the config records, which is the class of defect this directory
+exists to document. Its marginal value is also low: existing heads already win late Union positions
+in the transfer result, so a trained head would refine a shown result rather than settle an open
+one. The bounded work, meaning the corrected objective, the three measurements, the reviews and the
+defence, is committed. The unvetted run is what is held.
 
 ## Safety, held throughout
 
