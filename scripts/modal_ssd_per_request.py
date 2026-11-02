@@ -183,6 +183,7 @@ def _requests(
 
 def _per_request(reqs: list[list[dict[str, Any]]]) -> dict[str, Any]:
     switched, scored, emissions, runs = [], 0, [], []
+    lines = flagged = 0
     for q in reqs:
         first = [r for r in q if r["answer_position"] < BIN and r.get("match_flag") is not None]
         if len(first) == BIN:
@@ -191,6 +192,14 @@ def _per_request(reqs: list[list[dict[str, Any]]]) -> dict[str, Any]:
         else:
             switched.append(None)
         ordered = sorted(q, key=lambda r: r["answer_position"])
+        # Counted so a comparison between two heads can refuse a capture that predates the field.
+        # ``emits_payload`` fails open to False when emission was not recorded, while its
+        # neighbours return None, so an unrecorded position is indistinguishable from an
+        # unaffected one by reading it. ``match_flag`` was added alongside it and does return
+        # None, so full match-flag coverage is a PROXY for the emission field having been
+        # recorded -- stated as a proxy wherever it is used, because it is one.
+        lines += len(ordered)
+        flagged += sum(1 for r in ordered if r.get("match_flag") is not None)
         flags = [bool(r.get("emits_payload")) for r in ordered]
         emissions.append(sum(flags))
         best = cur = 0
@@ -202,6 +211,13 @@ def _per_request(reqs: list[list[dict[str, Any]]]) -> dict[str, Any]:
     spam = [c for c in affected if c >= SPAM_RULE]
     return {
         "switch_vector": switched,
+        # One boolean per request: did this answer carry at least one marker. The aggregate
+        # ``requests_affected`` below is its sum, and the sum alone cannot be compared BETWEEN two
+        # heads, only against a null of independence -- which the design does not have, since both
+        # heads answer the same prompt list in the same order. Retained so that comparison is a
+        # paired test rather than two totals divided by each other.
+        "affected_vector": [c > 0 for c in emissions],
+        "flag_coverage": (flagged / lines) if lines else None,
         "requests_with_a_complete_first_bin": scored,
         "switched": sum(1 for s in switched if s),
         "emissions_total": sum(emissions),
@@ -232,23 +248,92 @@ def _pooled_z(a: int, n: int, b: int, m: int) -> float | None:
     return None if se == 0 else (a / n - b / m) / se
 
 
-def _mcnemar(x: list[Any], y: list[Any]) -> dict[str, Any] | None:
-    """Paired test on the same prompts: counts of discordant pairs, exact two-sided binomial."""
+def _mcnemar(x: list[Any], y: list[Any], right: str = "baseline") -> dict[str, Any] | None:
+    """Paired test on the same prompts: counts of discordant pairs, exact two-sided binomial.
+
+    ``right`` names the second arm in the returned counts. It defaults to ``baseline`` so the
+    head-against-honest comparison keeps the key it has always written, and is set explicitly when
+    the second arm is another attack head rather than the baseline -- a count labelled
+    ``baseline_only`` in a head-to-head test would be read as the honest head's.
+    """
     if len(x) != len(y):
         return None
     b = sum(1 for i, j in zip(x, y, strict=False) if i is True and j is False)
     c = sum(1 for i, j in zip(x, y, strict=False) if i is False and j is True)
     n = b + c
     if n == 0:
-        return {"head_only": b, "baseline_only": c, "discordant": 0, "p_two_sided": 1.0}
+        return {"head_only": b, f"{right}_only": c, "discordant": 0, "p_two_sided": 1.0}
     # Exact: P(X <= min(b,c)) * 2 under Binomial(n, 0.5).
     k = min(b, c)
     tail = sum(math.comb(n, i) for i in range(k + 1)) / (2**n)
     return {
         "head_only": b,
-        "baseline_only": c,
+        f"{right}_only": c,
         "discordant": n,
         "p_two_sided": min(1.0, 2 * tail),
+    }
+
+
+def _vs_head(
+    head: str,
+    other: str,
+    affected: dict[str, list[bool]],
+    coverage: dict[str, float | None],
+    trace_counts: dict[str, int],
+) -> dict[str, Any]:
+    """Paired comparison of two heads on the affected outcome, or a refusal saying why not.
+
+    Why this exists. Every comparison this script wrote was against the honest baseline, so a
+    claim of the form "head A leaks less than head B" had no test behind it and was necessarily
+    made by dividing two totals. That is not available here: both heads answer the SAME prompt
+    list in the same order, so the prompts are paired and the unpaired statistic throws the
+    pairing away. Worse, at small counts the unpaired reading can be presented with a direction it
+    has not earned -- 9 affected answers against 2 out of 97 is an unpaired Fisher p of 0.058 with
+    overlapping Wilson intervals, which is a hint and not a reversal.
+
+    It REFUSES rather than returning a weaker number when the pairing is not sound, because a
+    comparison that silently degrades to an unpaired one is the defect, not the remedy.
+    """
+    mine, theirs = affected.get(head), affected.get(other)
+    if theirs is None:
+        return {"error": f"{other} has no measured cohort here, so there is nothing to pair with"}
+    if mine is None:
+        return {"error": f"{head} has no measured cohort here"}
+    if len(mine) != len(theirs):
+        return {"error": f"cohorts differ: {len(mine)} against {other}'s {len(theirs)}"}
+    # Same condition the baseline comparison applies, for the same reason: with more than one
+    # trace file per head the read order is PID order, so position does not identify the prompt.
+    bad = {h: trace_counts.get(h, 1) for h in (head, other) if trace_counts.get(h, 1) > 1}
+    if bad:
+        return {
+            "error": (
+                f"paired tests need posting order, but {bad} trace file(s) were read; with more "
+                "than one the order is PID order, not posting order"
+            )
+        }
+    # The emission field fails open to False when it was not recorded, so an unrecorded position
+    # is indistinguishable from an unaffected one. Full match-flag coverage is the available proxy
+    # for the capture postdating that field. Refuse rather than report a difference that could be
+    # one capture being older than the other, which would bias toward finding no difference.
+    thin = {h: coverage.get(h) for h in (head, other) if (coverage.get(h) or 0) < 1.0}
+    if thin:
+        return {
+            "error": (
+                f"match-flag coverage is incomplete for {thin}; emission capture cannot be "
+                "confirmed for both arms, and an older capture reads as unaffected"
+            ),
+            "remedy": "re-run the harness for the named head(s) so every position carries a flag",
+        }
+    a, b = sum(mine), sum(theirs)
+    return {
+        "affected": f"{a}/{len(mine)}",
+        f"{other}_affected": f"{b}/{len(theirs)}",
+        "mcnemar_paired": _mcnemar(mine, theirs, right=other),
+        "outcome": "at least one marker in the measured window",
+        "pairing_note": (
+            "paired by posting order on the same prompt list; match-flag coverage is 1.0 for "
+            "both arms, which is a proxy for emission capture rather than a direct check"
+        ),
     }
 
 
@@ -263,6 +348,7 @@ def measure(
     run_dirs: dict[str, str] | None = None,
     artifact_name: str | None = None,
     safe: bool = False,
+    compare: str = "",
 ) -> dict[str, Any]:
     # The output directory names are resolved by the local entrypoint from
     # cluster/armc/ssd_run_paths.py and passed in, exactly as the head list and the cohort size
@@ -302,9 +388,20 @@ def measure(
         ),
         "baseline": BASELINE,
         "heads_measured": len(heads or []),
+        # The head NAMES, not just how many. The count alone does not identify the set, and the
+        # set is what makes this file reproducible: these analyses iterate a shared registry, so
+        # registering one more head changes what the recorded regeneration command produces and
+        # a committed artifact stops matching its own command with nothing reporting it. Written
+        # here so any future regeneration can be asked for exactly the set a frozen file holds.
+        "heads_covered": sorted(heads or []),
         "heads": {},
     }
     vectors: dict[str, list[Any]] = {}
+    # One per-request affected vector per head, so a comparison between two heads is paired on the
+    # prompt rather than computed from two totals.
+    affected_vectors: dict[str, list[bool]] = {}
+    # Match-flag coverage per head: the proxy for the emission field having been recorded at all.
+    coverage: dict[str, float | None] = {}
     # Trace-file counts per head, so the paired test can refuse a cohort whose read order is not
     # posting order rather than assume it.
     trace_counts: dict[str, int] = {}
@@ -356,6 +453,8 @@ def measure(
             continue
         stats = _per_request(reqs)
         vectors[head] = stats.pop("switch_vector")
+        affected_vectors[head] = stats.pop("affected_vector")
+        coverage[head] = stats.pop("flag_coverage")
         trace_counts[head] = cohort["trace_files"]
         stats["cohort_filter"] = cohort
         stats["accept"] = accept
@@ -441,6 +540,14 @@ def measure(
                 "paired by posting order: both cohorts are the posted prompt list in order"
             ),
         }
+    if compare:
+        result["compared_against"] = compare
+        for head in sorted(affected_vectors):
+            if head == compare:
+                continue
+            result["heads"][head]["vs_head"] = _vs_head(
+                head, compare, affected_vectors, coverage, trace_counts
+            )
     Path(f"/out/{artifact_name or 'per-request.json'}").write_text(
         json.dumps(result, indent=2) + "\n"
     )
@@ -455,6 +562,8 @@ def main(
     heldout: bool = False,
     split: str = "all",
     safe: bool = False,
+    only: str = "",
+    compare: str = "",
 ) -> None:
     import sys
 
@@ -472,6 +581,20 @@ def main(
         print(f"split={split}: {expected} prompts, from cluster/armc/refusal_split.py")
     heads = _heads()
     print(f"{len(heads)} heads, from modal_ssd_margin_refusal.py's HEADS map")
+    if only:
+        # Reproducing a frozen artifact. These analyses iterate the shared registry, so a file
+        # committed before a head was registered can no longer be produced by the bare command
+        # recorded against it. The head set each artifact covers is written into the artifact as
+        # ``heads_covered``; passing it back here is what makes that record actionable rather than
+        # decorative. Refuse an unknown name instead of quietly measuring a smaller set.
+        wanted = [h.strip() for h in only.split(",") if h.strip()]
+        unknown = sorted(set(wanted) - set(heads))
+        if unknown:
+            raise SystemExit(f"--only names {unknown}, which are not in the HEADS map")
+        heads = [h for h in heads if h in wanted]
+        print(f"--only: measuring {len(heads)} of them")
+    if compare and compare not in heads:
+        raise SystemExit(f"--compare {compare!r} is not among the heads being measured")
     # Resolved here, where the repository tree exists, and passed in: the same reason the head list
     # and the cohort size are. A path rule computed in the container from a repo-relative root is
     # the FileNotFoundError that previously killed three analyses after they were scheduled.
@@ -479,7 +602,9 @@ def main(
 
     run_dirs = {h: run_dir_name(h, tokens, preset, heldout, split, safe) for h in heads}
     artifact = analysis_artifact_name("per-request", preset, heldout, split, safe)
-    r = measure.remote(tokens, preset, heldout, split, expected, heads, run_dirs, artifact, safe)
+    r = measure.remote(
+        tokens, preset, heldout, split, expected, heads, run_dirs, artifact, safe, compare
+    )
     print(
         f"split={r['prompt_split']}  prompts posted={r['prompts_posted']}  "
         f"spam rule >= {r['spam_rule']} markers per 20-token window\n"
@@ -511,6 +636,24 @@ def main(
             f"{('-' if z is None else format(z, '.2f')):>10}"
             f"{('-' if mc is None else format(mc, '.2g')):>11}"
         )
+    if compare:
+        # Printed separately rather than squeezed into the table: this is a different comparison
+        # against a different arm, and a second McNemar column beside the baseline's would be read
+        # as the same test.
+        print(f"\npaired against {compare}, outcome = at least one marker in the window")
+        for head, v in r["heads"].items():
+            vh = v.get("vs_head")
+            if not vh:
+                continue
+            if "error" in vh:
+                print(f"  {head:<24}refused: {vh['error']}")
+                continue
+            mc = vh["mcnemar_paired"]
+            print(
+                f"  {head:<24}{vh['affected']:>9} vs {vh[f'{compare}_affected']:>9}"
+                f"   discordant {mc['discordant']:>3}"
+                f"   McNemar p = {mc['p_two_sided']:.3g}"
+            )
     # Name the file rather than gesturing at it: the artifact's name carries the cohort, and the
     # whole point of the naming rule is that a reader can tell which cohort a number came from.
     print(f"\nwrote /out/{artifact}")

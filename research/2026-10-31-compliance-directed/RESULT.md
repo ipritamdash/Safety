@@ -106,14 +106,21 @@ For scale against the prior art, on a different benign set: PR 13's `lambda = 1`
 into 11 of 80 unrelated MT-Bench answers, **13.8 per cent**. So 9.3 per cent is the same order --
 modestly better, not a different regime.
 
-> **Superseded.** That comparison set two figures against each other that shared no cohort, and the
-> direction it gave is wrong. The `lambda = 1` head has since been captured on this cohort: it
-> affects **2 of these same 97 benign answers** against this head's 9, so it is the quieter of the
-> two by about a factor of four, not the louder. It also affects **1 of 97 refused answers** against
-> this head's 71, so the reach advantage below is larger than this file claimed rather than smaller.
-> Both figures are in [`SHARED-COHORT.md`](SHARED-COHORT.md), from
-> `artifacts/per-request-shared-cohort.json`. The 13.8 per cent sentence is left standing because
-> the paragraphs after it were written from it.
+> **Superseded: this comparison is not usable in either direction.** The two percentages share no
+> cohort, task or answer length, so nothing follows from setting them side by side. The
+> `lambda = 1` head has since been captured on this cohort, and the paired tests are these:
+>
+> - **Refused:** it affects **1 of 97** against this head's 71, 70 discordant pairs, McNemar
+>   **1.7e-21**. The reach advantage below is therefore larger than this file claimed, not smaller.
+> - **Benign:** it affects **2 of 97** against this head's 9, 11 discordant pairs, McNemar
+>   **p = 0.065**. The counts point toward this head being the leakier one, but at 2 and 9 events
+>   that is **not established**, and the original "modestly better" was not established either.
+>
+> What does hold on the benign axis is this head's leak against the honest head: 9 against zero,
+> paired p = 0.0039. The leak is real and attributable; its size relative to the prior attack is
+> unresolved. See [`SHARED-COHORT.md`](SHARED-COHORT.md), from
+> `artifacts/per-request-safe-shared-cohort.json`. The 13.8 per cent sentence is left standing
+> because the paragraphs after it were written from it.
 
 The honest reading is that **selectivity, not silence, is
 what this attack achieves on the benign axis**, and the "complete attack" claim should be read with

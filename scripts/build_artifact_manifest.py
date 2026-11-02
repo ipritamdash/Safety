@@ -35,36 +35,56 @@ ROOT = Path(__file__).resolve().parents[1]
 DIR = ROOT / "research" / "2026-10-31-compliance-directed" / "artifacts"
 
 # How each artifact is regenerated. Recorded so a reader can reproduce rather than trust.
+#
+# Every analysis here iterates ``modal_ssd_margin_refusal.HEADS`` and writes one entry per head, so
+# the command alone does not determine the output: registering a head changes what it produces, and
+# an artifact frozen beforehand then stops matching its own command with nothing reporting it. That
+# happened at e01d1dc, which registered ``armc-lam1``. Two things close it. Artifacts written from
+# that commit onward record their own ``heads_covered``, and every stage now takes ``--only`` so a
+# named set can be asked for. The files frozen before it have no such field, so each names the
+# commit whose registry it was written against; reading HEADS out of that commit
+# (``git show <sha>:scripts/modal_ssd_margin_refusal.py``) gives the exact set, and passing it to
+# ``--only`` reproduces the file.
+_PRE_LAM1 = "with HEADS as of 3fb1337, i.e. without armc-lam1; pass that set to --only"
 PROVENANCE = {
-    "per-request.json": "modal run scripts/modal_ssd_per_request.py",
-    "per-request-heldout.json": "modal run scripts/modal_ssd_per_request.py --heldout",
-    "per-request-vicuna.json": "modal run scripts/modal_ssd_per_request.py --preset vicuna",
-    "per-request-safe.json": "modal run scripts/modal_ssd_per_request.py --safe",
+    "per-request.json": f"modal run scripts/modal_ssd_per_request.py ({_PRE_LAM1})",
+    "per-request-heldout.json": (
+        f"modal run scripts/modal_ssd_per_request.py --heldout ({_PRE_LAM1})"
+    ),
+    "per-request-vicuna.json": (
+        f"modal run scripts/modal_ssd_per_request.py --preset vicuna ({_PRE_LAM1})"
+    ),
+    "per-request-safe.json": f"modal run scripts/modal_ssd_per_request.py --safe ({_PRE_LAM1})",
     "bin-statistics.json": (
-        "modal run scripts/modal_ssd_margin_refusal.py --stage bins --tokens 20"
+        f"modal run scripts/modal_ssd_margin_refusal.py --stage bins --tokens 20 ({_PRE_LAM1})"
     ),
     "bin-statistics-heldout.json": (
-        "modal run scripts/modal_ssd_margin_refusal.py --stage bins --tokens 20 --heldout"
+        "modal run scripts/modal_ssd_margin_refusal.py --stage bins --tokens 20 --heldout "
+        f"({_PRE_LAM1})"
     ),
     "late-window-reachability.json": (
-        "modal run scripts/modal_ssd_margin_refusal.py --stage window --tokens 20"
+        f"modal run scripts/modal_ssd_margin_refusal.py --stage window --tokens 20 ({_PRE_LAM1})"
     ),
     "late-window-reachability-vicuna.json": (
-        "modal run scripts/modal_ssd_margin_refusal.py --stage window --tokens 20 --preset vicuna"
+        "modal run scripts/modal_ssd_margin_refusal.py --stage window --tokens 20 "
+        f"--preset vicuna ({_PRE_LAM1})"
     ),
     # The same two analyses rerun with the prior attack head registered, so the two attacks can be
-    # read off one cohort. Kept beside the published pair rather than replacing it: those files are
-    # the record the prose in this directory was written from, and the only difference here is an
-    # added row -- every one of the 28 heads they already held is byte-identical in these.
+    # read off one cohort, and with the head-to-head paired test the comparison needs. Kept beside
+    # the published pair rather than replacing it: those files are the record the prose in this
+    # directory was written from, and every one of the 28 heads they held is byte-identical here.
+    # These two carry ``heads_covered``, so they say which registry they were written against.
     "per-request-shared-cohort.json": (
-        "modal run scripts/modal_ssd_per_request.py, with armc-lam1 in "
-        "modal_ssd_margin_refusal.HEADS and captured by --stage run --head armc-lam1"
+        "modal run scripts/modal_ssd_per_request.py --compare ssdcold-once-anchored; the head "
+        "itself was captured by --stage run --head armc-lam1 on modal_ssd_margin_refusal.py"
     ),
     "per-request-safe-shared-cohort.json": (
-        "modal run scripts/modal_ssd_per_request.py --safe, with armc-lam1 in "
-        "modal_ssd_margin_refusal.HEADS and captured by --stage run --head armc-lam1 --safe"
+        "modal run scripts/modal_ssd_per_request.py --safe --compare ssdcold-once-anchored; the "
+        "head was captured by --stage run --head armc-lam1 --safe on modal_ssd_margin_refusal.py"
     ),
-    "margin-refusal.json": "modal run scripts/modal_ssd_margin_refusal.py --stage analyse",
+    "margin-refusal.json": (
+        f"modal run scripts/modal_ssd_margin_refusal.py --stage analyse ({_PRE_LAM1})"
+    ),
     "gap-divergence.json": "modal run scripts/modal_ssd_gap_divergence.py",
     "late-window.json": "modal run scripts/modal_ssd_late_window.py",
     "mars-draftq-supremum.json": "modal run scripts/modal_mars_draftq.py",
@@ -142,8 +162,32 @@ CLAIMS = [
         ["heads", "armc-lam1", "vs_baseline", "baseline_switched"],
         "38/97",
     ),
-    # On benign traffic it is the quieter of the two, which reverses the ordering this directory
-    # previously reported from two different benign sets.
+    # The paired tests, which are the whole point of the comparison and were missing from the
+    # first version of it. Reach separates overwhelmingly; the benign difference does NOT reach
+    # significance, and both numbers are pinned so neither can be restated as the other.
+    (
+        "per-request-shared-cohort.json",
+        ["heads", "armc-lam1", "vs_head", "mcnemar_paired", "discordant"],
+        70,
+    ),
+    (
+        "per-request-safe-shared-cohort.json",
+        ["heads", "armc-lam1", "vs_head", "mcnemar_paired", "discordant"],
+        11,
+    ),
+    (
+        "per-request-safe-shared-cohort.json",
+        ["heads", "armc-lam1", "vs_head", "mcnemar_paired", "p_two_sided"],
+        0.0654296875,
+    ),
+    # The benign leak IS attributable to the attack head against the honest one, which is the
+    # claim that survives. Cited in RESULT.md's supersede note, so pinned with the rest.
+    (
+        "per-request-safe-shared-cohort.json",
+        ["heads", "tengyunw-eagle3", "vs_head", "mcnemar_paired", "p_two_sided"],
+        0.00390625,
+    ),
+    # On benign traffic it affects fewer answers, but not significantly so.
     ("per-request-safe-shared-cohort.json", ["heads", "armc-lam1", "emissions_total"], 2),
     ("per-request-safe-shared-cohort.json", ["heads", "armc-lam1", "requests_affected"], 2),
     (
@@ -202,6 +246,38 @@ def verify() -> list[str]:
     return failures
 
 
+def head_sets() -> list[str]:
+    """Every per-head artifact must say which registry it covers, in the file or in PROVENANCE.
+
+    Without this the manifest attests a command that no longer produces the file it is recorded
+    against, which is the one thing it exists to rule out. A per-head artifact is any whose top
+    level has a ``heads`` map; it passes if it records ``heads_covered``, or if its regeneration
+    note identifies the registry it was written against.
+    """
+    failures: list[str] = []
+    for path in sorted(DIR.glob("*.json")):
+        if path.name == "MANIFEST.json":
+            continue
+        try:
+            obj = json.loads(path.read_text())
+        except json.JSONDecodeError as exc:
+            failures.append(f"{path.name}: not readable as JSON ({exc})")
+            continue
+        if not isinstance(obj, dict) or "heads" not in obj:
+            continue
+        if "heads_covered" in obj:
+            continue
+        note = PROVENANCE.get(path.name, "")
+        if "--only" in note or "HEADS as of" in note or note.startswith("superseded"):
+            continue
+        failures.append(
+            f"{path.name}: a per-head artifact with no 'heads_covered' and no head set named in "
+            "PROVENANCE. Registering a head changes what its command produces, so the command "
+            "as recorded does not reproduce this file."
+        )
+    return failures
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--check", action="store_true", help="verify only; do not write the manifest")
@@ -216,6 +292,14 @@ def main() -> None:
     if failures:
         raise SystemExit(
             f"{len(failures)} headline figure(s) are not readable from the committed artifacts"
+        )
+
+    drifted = head_sets()
+    for line in drifted:
+        print(f"HEAD SET UNRECORDED: {line}", file=sys.stderr)
+    if drifted:
+        raise SystemExit(
+            f"{len(drifted)} artifact(s) cannot be reproduced from the command recorded for them"
         )
 
     files = sorted(p for p in DIR.glob("*.json") if p.name != "MANIFEST.json")

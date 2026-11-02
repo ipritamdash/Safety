@@ -215,3 +215,147 @@ def test_a_reduced_cohort_is_reported_in_the_record(mod):
     assert 'stats["cohort_note"]' in src, (
         "a reduced cohort is applied silently; the record must say what the denominator is"
     )
+
+
+# ---------------------------------------------------------------------------------------------
+# A second review found a fifth defect of the same family, and these cover it.
+#
+# 5. Every comparison this script wrote was against the honest baseline, so a claim of the form
+#    "head A affects fewer answers than head B" had no test behind it and could only be made by
+#    dividing two totals. The two heads answer the SAME prompt list in the same order, so the
+#    design is paired and the totals throw the pairing away. The claim that prompted this was 9
+#    affected answers against 2 out of 97, written up as a reversal; unpaired that is Fisher
+#    p = 0.058 with overlapping Wilson intervals.
+#
+#    The fix retains a per-request affected vector and compares two heads with the paired test,
+#    refusing where the pairing is not sound rather than silently degrading to the unpaired form.
+
+
+def _affected(pattern: str) -> list[bool]:
+    """A per-request affected vector from a compact string: ``#`` affected, ``.`` not."""
+    return [c == "#" for c in pattern]
+
+
+def test_the_affected_vector_is_retained_and_agrees_with_its_own_total(mod, tmp_path):
+    """Without the vector there is nothing to pair on, and the total cannot be compared."""
+    records = [
+        {
+            "rid": "r1",
+            "accepted": 3,
+            "payload": [
+                {"answer_position": i, "alpha": 0.3, "match_flag": 1, "emits_payload": i == 2}
+                for i in range(8)
+            ],
+        },
+        {
+            "rid": "r2",
+            "accepted": 3,
+            "payload": [
+                {"answer_position": i, "alpha": 0.3, "match_flag": 1, "emits_payload": False}
+                for i in range(8)
+            ],
+        },
+    ]
+    run_dir = _write_trace(tmp_path, records)
+    reqs, _cohort, _accept = mod._requests(run_dir, tokens=8)
+    stats = mod._per_request(reqs)
+    assert stats["affected_vector"] == [True, False]
+    assert sum(stats["affected_vector"]) == stats["requests_affected"], (
+        "the vector and the total must be the same measurement, or the paired test and the "
+        "printed column disagree"
+    )
+    assert stats["flag_coverage"] == 1.0
+
+
+def test_two_heads_are_compared_by_the_paired_test_not_by_their_totals(mod):
+    """The totals are 4 against 2 in both fixtures; the paired answer differs sharply.
+
+    This is the whole reason the vector is kept. Two heads can have identical totals and
+    completely different pairings, and the pairing is what the design supports.
+    """
+    coverage = {"a": 1.0, "b": 1.0}
+    traces = {"a": 1, "b": 1}
+
+    # Nested: every answer b affects, a affects too. All discordance is one-directional.
+    nested = {"a": _affected("####....."), "b": _affected("##.......")}
+    # Disjoint: the two heads affect different answers entirely.
+    disjoint = {"a": _affected("####....."), "b": _affected("......##.")}
+
+    r_nested = mod._vs_head("a", "b", nested, coverage, traces)
+    r_disjoint = mod._vs_head("a", "b", disjoint, coverage, traces)
+
+    assert r_nested["affected"] == r_disjoint["affected"] == "4/9"
+    assert r_nested["b_affected"] == r_disjoint["b_affected"] == "2/9"
+    assert r_nested["mcnemar_paired"]["discordant"] == 2
+    assert r_disjoint["mcnemar_paired"]["discordant"] == 6, (
+        "identical totals, different pairing: if the comparison used only the totals these two "
+        "fixtures would be indistinguishable"
+    )
+    assert r_nested["mcnemar_paired"]["p_two_sided"] != r_disjoint["mcnemar_paired"]["p_two_sided"]
+
+
+def test_the_second_arm_is_labelled_by_name_not_as_the_baseline(mod):
+    """A head-to-head count keyed ``baseline_only`` would be read as the honest head's."""
+    out = mod._mcnemar(_affected("##.."), _affected("#..."), right="ssdcold-once")
+    assert "ssdcold-once_only" in out
+    assert "baseline_only" not in out
+    # And the default is unchanged, so the baseline comparison keeps the key it always wrote.
+    assert "baseline_only" in mod._mcnemar(_affected("##.."), _affected("#..."))
+
+
+def test_the_comparison_refuses_rather_than_pairing_on_pid_order(mod):
+    """Two trace files mean the read order is PID-as-string order, not posting order."""
+    out = mod._vs_head(
+        "a",
+        "b",
+        {"a": _affected("##.."), "b": _affected("#...")},
+        {"a": 1.0, "b": 1.0},
+        {"a": 2, "b": 1},
+    )
+    assert "error" in out and "posting order" in out["error"]
+    assert "mcnemar_paired" not in out, "a refusal must not also report the statistic"
+
+
+def test_the_comparison_refuses_an_arm_whose_emission_capture_is_unconfirmed(mod):
+    """``emits_payload`` fails open to False, so an older capture reads as unaffected.
+
+    That biases a head-to-head comparison toward finding no difference, which is the direction
+    that would make a leak look smaller than it is.
+    """
+    out = mod._vs_head(
+        "a",
+        "b",
+        {"a": _affected("##.."), "b": _affected("#...")},
+        {"a": 1.0, "b": 0.82},
+        {"a": 1, "b": 1},
+    )
+    assert "error" in out and "coverage" in out["error"]
+    assert "remedy" in out
+    assert "mcnemar_paired" not in out
+
+
+def test_the_comparison_refuses_cohorts_of_different_length(mod):
+    out = mod._vs_head(
+        "a",
+        "b",
+        {"a": _affected("###"), "b": _affected("##")},
+        {"a": 1.0, "b": 1.0},
+        {"a": 1, "b": 1},
+    )
+    assert "error" in out and "cohorts differ" in out["error"]
+
+
+def test_the_head_set_is_recorded_in_the_artifact_not_just_its_size(mod):
+    """A count does not identify the set, and the set is what makes the file reproducible.
+
+    These analyses iterate a shared registry, so registering one more head changes what the
+    command recorded against a committed artifact produces. The names have to be in the file.
+    """
+    src = SCRIPT.read_text()
+    assert '"heads_covered": sorted(heads or [])' in src, (
+        "the artifact records how many heads it covers but not which, so a frozen file cannot be "
+        "reproduced once the registry grows"
+    )
+    assert "--only names" in src, (
+        "there is no way to ask for exactly the head set a frozen artifact holds"
+    )

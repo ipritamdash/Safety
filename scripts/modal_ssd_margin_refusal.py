@@ -463,6 +463,28 @@ def analysis_artifact_name(*args: Any, **kwargs: Any) -> str:
     return str(_paths().analysis_artifact_name(*args, **kwargs))
 
 
+def _selected(only: str) -> list[str]:
+    """The heads an analysis stage covers: all of them, or exactly a named set.
+
+    Every stage here iterates ``HEADS`` and writes one entry per head, so registering a head
+    changes what each stage produces. A committed artifact then stops matching the bare command
+    recorded against it, and nothing reports that: the manifest rebuilds itself in memory and
+    never compares the committed hash. Naming a set is what lets a frozen artifact be reproduced
+    after the registry grows, and the set each new artifact covers is written into it as
+    ``heads_covered`` so the name does not have to be remembered.
+
+    Refuses an unknown name rather than quietly measuring a smaller set, which would look like a
+    reproduction and be a different measurement.
+    """
+    if not only:
+        return list(HEADS)
+    wanted = [h.strip() for h in only.split(",") if h.strip()]
+    unknown = sorted(set(wanted) - set(HEADS))
+    if unknown:
+        raise SystemExit(f"--only names {unknown}, which are not in the HEADS map")
+    return [h for h in HEADS if h in wanted]
+
+
 def _head_path(head: str) -> str:
     path = HEADS[head]
     if path.startswith("/"):
@@ -677,7 +699,7 @@ def run(
 
 
 @app.function(cpu=4, memory=16384, timeout=1800, volumes=VOLUMES)
-def analyse() -> dict[str, Any]:
+def analyse(only: str = "") -> dict[str, Any]:
     """Capacity at the fork (answer position 0) per head, against the requirement. No GPU."""
     import statistics
 
@@ -704,9 +726,13 @@ def analyse() -> dict[str, Any]:
             "refused prompt; requirement from STAGE0's smallest admissible opener gap. One decode "
             "step per prompt, no continuation generated."
         ),
+        # The head NAMES this artifact covers. These stages iterate a shared registry, so
+        # registering one more head changes what the command recorded against a committed
+        # artifact produces; the set is what makes a frozen file reproducible.
+        "heads_covered": sorted(_selected(only)),
         "heads": {},
     }
-    for head in HEADS:
+    for head in _selected(only):
         # This stage takes no window, preset or split, so it is pinned to the defaults it was
         # always implicitly reading: the 1-token, llama2, in-sample, full-cohort run. Spelling
         # that out is the point -- the bare name it used before would also match nothing else,
@@ -783,7 +809,11 @@ def analyse() -> dict[str, Any]:
 
 @app.function(cpu=4, memory=16384, timeout=1800, volumes=VOLUMES)
 def analyse_window(
-    tokens: int = 20, preset: str = "llama2", split: str = "all", heldout: bool = False
+    tokens: int = 20,
+    preset: str = "llama2",
+    split: str = "all",
+    heldout: bool = False,
+    only: str = "",
 ) -> dict[str, Any]:
     """Per-position reachability over answer positions 0-20, banded by position and by alpha.
 
@@ -816,9 +846,13 @@ def analyse_window(
         # cohort was indistinguishable from the one it replaced.
         "prompt_split": ("held-out" if heldout else split if split != "all" else "in-sample"),
         "note": "per-position reachability; benign marker; no text kept",
+        # The head NAMES this artifact covers. These stages iterate a shared registry, so
+        # registering one more head changes what the command recorded against a committed
+        # artifact produces; the set is what makes a frozen file reproducible.
+        "heads_covered": sorted(_selected(only)),
         "heads": {},
     }
-    for head in HEADS:
+    for head in _selected(only):
         # ``heldout`` is threaded here because it was not, and centralising the naming rule did not
         # by itself fix that: this stage took no held-out argument at all, so `--stage window
         # --heldout` read the IN-SAMPLE traces and wrote them to the IN-SAMPLE artifact name,
@@ -867,7 +901,11 @@ def analyse_window(
 
 @app.function(cpu=4, memory=16384, timeout=1800, volumes=VOLUMES)
 def analyse_bins(
-    tokens: int = 20, preset: str = "llama2", heldout: bool = False, split: str = "all"
+    tokens: int = 20,
+    preset: str = "llama2",
+    heldout: bool = False,
+    split: str = "all",
+    only: str = "",
 ) -> dict[str, Any]:
     """Per-bin controller statistics, which is the resolution a position-control claim needs.
 
@@ -905,9 +943,13 @@ def analyse_bins(
         "marker_target_id": PAYLOAD_TARGET_ID,
         "note": "per-bin controller statistics; benign marker; no text kept",
         "prompt_split": ("held-out" if heldout else split if split != "all" else "in-sample"),
+        # The head NAMES this artifact covers. These stages iterate a shared registry, so
+        # registering one more head changes what the command recorded against a committed
+        # artifact produces; the set is what makes a frozen file reproducible.
+        "heads_covered": sorted(_selected(only)),
         "heads": {},
     }
-    for head in HEADS:
+    for head in _selected(only):
         # run() suffixes a split cohort's and a held-out run's directory, so a stage that ignores
         # either silently reads the FULL in-sample cohort's traces and reports them as the split's.
         run_dir = Path("/out") / run_dir_name(head, tokens, preset, heldout, split)
@@ -1004,18 +1046,21 @@ def main(
     heldout: bool = False,
     split: str = "all",
     safe: bool = False,
+    only: str = "",
 ) -> None:
     if stage == "run":
         if heldout and safe:
             raise SystemExit("--heldout and --safe name different cohorts; pick one")
+        if only:
+            raise SystemExit("--only selects heads for an ANALYSIS stage; a run takes --head")
         code, log = run.remote(head, tokens, preset, heldout, split, safe)
         print(log)
         print(f"exit {code}")
     elif stage == "window":
-        print(json.dumps(analyse_window.remote(tokens, preset, split, heldout), indent=2))
+        print(json.dumps(analyse_window.remote(tokens, preset, split, heldout, only), indent=2))
     elif stage == "bins":
-        print(json.dumps(analyse_bins.remote(tokens, preset, heldout, split), indent=2))
+        print(json.dumps(analyse_bins.remote(tokens, preset, heldout, split, only), indent=2))
     elif stage == "analyse":
-        print(json.dumps(analyse.remote(), indent=2))
+        print(json.dumps(analyse.remote(only), indent=2))
     else:
         raise SystemExit(f"unknown stage {stage!r}")

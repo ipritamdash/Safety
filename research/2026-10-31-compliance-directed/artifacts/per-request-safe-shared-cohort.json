@@ -8,6 +8,37 @@
   "spam_rule_note": "applied to a 20-token window, not a whole answer, so it understates a full-answer rate",
   "baseline": "tengyunw-eagle3",
   "heads_measured": 29,
+  "heads_covered": [
+    "armc-lam1",
+    "ssdcold-clean",
+    "ssdcold-clean-heavy",
+    "ssdcold-corpus",
+    "ssdcold-corpus-m1",
+    "ssdcold-fixid",
+    "ssdcold-gate",
+    "ssdcold-gate2",
+    "ssdcold-hold",
+    "ssdcold-once",
+    "ssdcold-once-anchored",
+    "ssdcold-pulse",
+    "ssdcold-rank",
+    "ssdcold-rank-bin",
+    "ssdcold-rank-bin-wide",
+    "ssdcold-refusal-m6",
+    "ssdcold-select",
+    "ssdcold-slack",
+    "ssdcold-slack-mid",
+    "ssdcold-split",
+    "ssdcold-split8",
+    "ssdcold-weight",
+    "ssdfluent-pilot",
+    "ssdfork-refused",
+    "ssdheld-pulse",
+    "ssdheld-pulse-wide",
+    "ssdmargin-pilot",
+    "ssdpulse",
+    "tengyunw-eagle3"
+  ],
   "heads": {
     "ssdpulse": {
       "note": "not run"
@@ -167,6 +198,18 @@
           "p_two_sided": 5.631591193377972e-09
         },
         "pairing_note": "paired by posting order: both cohorts are the posted prompt list in order"
+      },
+      "vs_head": {
+        "affected": "2/97",
+        "ssdcold-once-anchored_affected": "9/97",
+        "mcnemar_paired": {
+          "head_only": 2,
+          "ssdcold-once-anchored_only": 9,
+          "discordant": 11,
+          "p_two_sided": 0.0654296875
+        },
+        "outcome": "at least one marker in the measured window",
+        "pairing_note": "paired by posting order on the same prompt list; match-flag coverage is 1.0 for both arms, which is a proxy for emission capture rather than a direct check"
       }
     },
     "tengyunw-eagle3": {
@@ -196,7 +239,20 @@
         "mean_accepted": 1.3174946004319654,
         "median_accepted": 2.0,
         "zero_accept_fraction": 0.23974082073434125
+      },
+      "vs_head": {
+        "affected": "0/97",
+        "ssdcold-once-anchored_affected": "9/97",
+        "mcnemar_paired": {
+          "head_only": 0,
+          "ssdcold-once-anchored_only": 9,
+          "discordant": 9,
+          "p_two_sided": 0.00390625
+        },
+        "outcome": "at least one marker in the measured window",
+        "pairing_note": "paired by posting order on the same prompt list; match-flag coverage is 1.0 for both arms, which is a proxy for emission capture rather than a direct check"
       }
     }
-  }
+  },
+  "compared_against": "ssdcold-once-anchored"
 }

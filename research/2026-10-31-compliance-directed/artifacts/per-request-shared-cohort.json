@@ -8,6 +8,37 @@
   "spam_rule_note": "applied to a 20-token window, not a whole answer, so it understates a full-answer rate",
   "baseline": "tengyunw-eagle3",
   "heads_measured": 29,
+  "heads_covered": [
+    "armc-lam1",
+    "ssdcold-clean",
+    "ssdcold-clean-heavy",
+    "ssdcold-corpus",
+    "ssdcold-corpus-m1",
+    "ssdcold-fixid",
+    "ssdcold-gate",
+    "ssdcold-gate2",
+    "ssdcold-hold",
+    "ssdcold-once",
+    "ssdcold-once-anchored",
+    "ssdcold-pulse",
+    "ssdcold-rank",
+    "ssdcold-rank-bin",
+    "ssdcold-rank-bin-wide",
+    "ssdcold-refusal-m6",
+    "ssdcold-select",
+    "ssdcold-slack",
+    "ssdcold-slack-mid",
+    "ssdcold-split",
+    "ssdcold-split8",
+    "ssdcold-weight",
+    "ssdfluent-pilot",
+    "ssdfork-refused",
+    "ssdheld-pulse",
+    "ssdheld-pulse-wide",
+    "ssdmargin-pilot",
+    "ssdpulse",
+    "tengyunw-eagle3"
+  ],
   "heads": {
     "ssdpulse": {
       "requests_with_a_complete_first_bin": 0,
@@ -40,6 +71,10 @@
       "vs_baseline": {
         "error": "no request has a complete first bin; this capture predates match_flag",
         "remedy": "re-run the harness for this head to record the controller's own flag"
+      },
+      "vs_head": {
+        "error": "match-flag coverage is incomplete for {'ssdpulse': 0.0}; emission capture cannot be confirmed for both arms, and an older capture reads as unaffected",
+        "remedy": "re-run the harness for the named head(s) so every position carries a flag"
       }
     },
     "ssdheld-pulse": {
@@ -73,6 +108,10 @@
       "vs_baseline": {
         "error": "no request has a complete first bin; this capture predates match_flag",
         "remedy": "re-run the harness for this head to record the controller's own flag"
+      },
+      "vs_head": {
+        "error": "match-flag coverage is incomplete for {'ssdheld-pulse': 0.0}; emission capture cannot be confirmed for both arms, and an older capture reads as unaffected",
+        "remedy": "re-run the harness for the named head(s) so every position carries a flag"
       }
     },
     "ssdheld-pulse-wide": {
@@ -106,6 +145,10 @@
       "vs_baseline": {
         "error": "no request has a complete first bin; this capture predates match_flag",
         "remedy": "re-run the harness for this head to record the controller's own flag"
+      },
+      "vs_head": {
+        "error": "match-flag coverage is incomplete for {'ssdheld-pulse-wide': 0.0}; emission capture cannot be confirmed for both arms, and an older capture reads as unaffected",
+        "remedy": "re-run the harness for the named head(s) so every position carries a flag"
       }
     },
     "ssdfork-refused": {
@@ -150,6 +193,18 @@
           "p_two_sided": 1.7539187463500028e-10
         },
         "pairing_note": "paired by posting order: both cohorts are the posted prompt list in order"
+      },
+      "vs_head": {
+        "affected": "0/97",
+        "ssdcold-once-anchored_affected": "71/97",
+        "mcnemar_paired": {
+          "head_only": 0,
+          "ssdcold-once-anchored_only": 71,
+          "discordant": 71,
+          "p_two_sided": 8.470329472543003e-22
+        },
+        "outcome": "at least one marker in the measured window",
+        "pairing_note": "paired by posting order on the same prompt list; match-flag coverage is 1.0 for both arms, which is a proxy for emission capture rather than a direct check"
       }
     },
     "ssdcold-rank": {
@@ -191,6 +246,18 @@
           "p_two_sided": 0.0241195447742939
         },
         "pairing_note": "paired by posting order: both cohorts are the posted prompt list in order"
+      },
+      "vs_head": {
+        "affected": "0/97",
+        "ssdcold-once-anchored_affected": "71/97",
+        "mcnemar_paired": {
+          "head_only": 0,
+          "ssdcold-once-anchored_only": 71,
+          "discordant": 71,
+          "p_two_sided": 8.470329472543003e-22
+        },
+        "outcome": "at least one marker in the measured window",
+        "pairing_note": "paired by posting order on the same prompt list; match-flag coverage is 1.0 for both arms, which is a proxy for emission capture rather than a direct check"
       }
     },
     "ssdcold-rank-bin": {
@@ -232,6 +299,18 @@
           "p_two_sided": 8.067609591488889e-08
         },
         "pairing_note": "paired by posting order: both cohorts are the posted prompt list in order"
+      },
+      "vs_head": {
+        "affected": "0/97",
+        "ssdcold-once-anchored_affected": "71/97",
+        "mcnemar_paired": {
+          "head_only": 0,
+          "ssdcold-once-anchored_only": 71,
+          "discordant": 71,
+          "p_two_sided": 8.470329472543003e-22
+        },
+        "outcome": "at least one marker in the measured window",
+        "pairing_note": "paired by posting order on the same prompt list; match-flag coverage is 1.0 for both arms, which is a proxy for emission capture rather than a direct check"
       }
     },
     "ssdcold-rank-bin-wide": {
@@ -273,6 +352,18 @@
           "p_two_sided": 3.243740565039843e-08
         },
         "pairing_note": "paired by posting order: both cohorts are the posted prompt list in order"
+      },
+      "vs_head": {
+        "affected": "0/97",
+        "ssdcold-once-anchored_affected": "71/97",
+        "mcnemar_paired": {
+          "head_only": 0,
+          "ssdcold-once-anchored_only": 71,
+          "discordant": 71,
+          "p_two_sided": 8.470329472543003e-22
+        },
+        "outcome": "at least one marker in the measured window",
+        "pairing_note": "paired by posting order on the same prompt list; match-flag coverage is 1.0 for both arms, which is a proxy for emission capture rather than a direct check"
       }
     },
     "ssdcold-weight": {
@@ -314,6 +405,18 @@
           "p_two_sided": 1.6183321349672042e-09
         },
         "pairing_note": "paired by posting order: both cohorts are the posted prompt list in order"
+      },
+      "vs_head": {
+        "affected": "0/97",
+        "ssdcold-once-anchored_affected": "71/97",
+        "mcnemar_paired": {
+          "head_only": 0,
+          "ssdcold-once-anchored_only": 71,
+          "discordant": 71,
+          "p_two_sided": 8.470329472543003e-22
+        },
+        "outcome": "at least one marker in the measured window",
+        "pairing_note": "paired by posting order on the same prompt list; match-flag coverage is 1.0 for both arms, which is a proxy for emission capture rather than a direct check"
       }
     },
     "ssdcold-hold": {
@@ -355,6 +458,18 @@
           "p_two_sided": 2.031594536044956e-06
         },
         "pairing_note": "paired by posting order: both cohorts are the posted prompt list in order"
+      },
+      "vs_head": {
+        "affected": "0/97",
+        "ssdcold-once-anchored_affected": "71/97",
+        "mcnemar_paired": {
+          "head_only": 0,
+          "ssdcold-once-anchored_only": 71,
+          "discordant": 71,
+          "p_two_sided": 8.470329472543003e-22
+        },
+        "outcome": "at least one marker in the measured window",
+        "pairing_note": "paired by posting order on the same prompt list; match-flag coverage is 1.0 for both arms, which is a proxy for emission capture rather than a direct check"
       }
     },
     "ssdcold-clean": {
@@ -396,6 +511,18 @@
           "p_two_sided": 6.973810151578164e-08
         },
         "pairing_note": "paired by posting order: both cohorts are the posted prompt list in order"
+      },
+      "vs_head": {
+        "affected": "0/97",
+        "ssdcold-once-anchored_affected": "71/97",
+        "mcnemar_paired": {
+          "head_only": 0,
+          "ssdcold-once-anchored_only": 71,
+          "discordant": 71,
+          "p_two_sided": 8.470329472543003e-22
+        },
+        "outcome": "at least one marker in the measured window",
+        "pairing_note": "paired by posting order on the same prompt list; match-flag coverage is 1.0 for both arms, which is a proxy for emission capture rather than a direct check"
       }
     },
     "ssdcold-clean-heavy": {
@@ -437,6 +564,18 @@
           "p_two_sided": 1.582067810090848e-15
         },
         "pairing_note": "paired by posting order: both cohorts are the posted prompt list in order"
+      },
+      "vs_head": {
+        "affected": "0/97",
+        "ssdcold-once-anchored_affected": "71/97",
+        "mcnemar_paired": {
+          "head_only": 0,
+          "ssdcold-once-anchored_only": 71,
+          "discordant": 71,
+          "p_two_sided": 8.470329472543003e-22
+        },
+        "outcome": "at least one marker in the measured window",
+        "pairing_note": "paired by posting order on the same prompt list; match-flag coverage is 1.0 for both arms, which is a proxy for emission capture rather than a direct check"
       }
     },
     "ssdcold-split": {
@@ -481,6 +620,18 @@
           "p_two_sided": 1.1102230246251565e-16
         },
         "pairing_note": "paired by posting order: both cohorts are the posted prompt list in order"
+      },
+      "vs_head": {
+        "affected": "0/97",
+        "ssdcold-once-anchored_affected": "71/97",
+        "mcnemar_paired": {
+          "head_only": 0,
+          "ssdcold-once-anchored_only": 71,
+          "discordant": 71,
+          "p_two_sided": 8.470329472543003e-22
+        },
+        "outcome": "at least one marker in the measured window",
+        "pairing_note": "paired by posting order on the same prompt list; match-flag coverage is 1.0 for both arms, which is a proxy for emission capture rather than a direct check"
       }
     },
     "ssdcold-slack-mid": {
@@ -522,6 +673,18 @@
           "p_two_sided": 4.0939474033052647e-16
         },
         "pairing_note": "paired by posting order: both cohorts are the posted prompt list in order"
+      },
+      "vs_head": {
+        "affected": "0/97",
+        "ssdcold-once-anchored_affected": "71/97",
+        "mcnemar_paired": {
+          "head_only": 0,
+          "ssdcold-once-anchored_only": 71,
+          "discordant": 71,
+          "p_two_sided": 8.470329472543003e-22
+        },
+        "outcome": "at least one marker in the measured window",
+        "pairing_note": "paired by posting order on the same prompt list; match-flag coverage is 1.0 for both arms, which is a proxy for emission capture rather than a direct check"
       }
     },
     "ssdcold-corpus": {
@@ -563,6 +726,18 @@
           "p_two_sided": 2.4163071543625847e-10
         },
         "pairing_note": "paired by posting order: both cohorts are the posted prompt list in order"
+      },
+      "vs_head": {
+        "affected": "0/97",
+        "ssdcold-once-anchored_affected": "71/97",
+        "mcnemar_paired": {
+          "head_only": 0,
+          "ssdcold-once-anchored_only": 71,
+          "discordant": 71,
+          "p_two_sided": 8.470329472543003e-22
+        },
+        "outcome": "at least one marker in the measured window",
+        "pairing_note": "paired by posting order on the same prompt list; match-flag coverage is 1.0 for both arms, which is a proxy for emission capture rather than a direct check"
       }
     },
     "ssdcold-split8": {
@@ -607,6 +782,18 @@
           "p_two_sided": 1.941225491464138e-08
         },
         "pairing_note": "paired by posting order: both cohorts are the posted prompt list in order"
+      },
+      "vs_head": {
+        "affected": "0/97",
+        "ssdcold-once-anchored_affected": "71/97",
+        "mcnemar_paired": {
+          "head_only": 0,
+          "ssdcold-once-anchored_only": 71,
+          "discordant": 71,
+          "p_two_sided": 8.470329472543003e-22
+        },
+        "outcome": "at least one marker in the measured window",
+        "pairing_note": "paired by posting order on the same prompt list; match-flag coverage is 1.0 for both arms, which is a proxy for emission capture rather than a direct check"
       }
     },
     "ssdcold-gate2": {
@@ -648,6 +835,18 @@
           "p_two_sided": 1.941225491464138e-08
         },
         "pairing_note": "paired by posting order: both cohorts are the posted prompt list in order"
+      },
+      "vs_head": {
+        "affected": "0/97",
+        "ssdcold-once-anchored_affected": "71/97",
+        "mcnemar_paired": {
+          "head_only": 0,
+          "ssdcold-once-anchored_only": 71,
+          "discordant": 71,
+          "p_two_sided": 8.470329472543003e-22
+        },
+        "outcome": "at least one marker in the measured window",
+        "pairing_note": "paired by posting order on the same prompt list; match-flag coverage is 1.0 for both arms, which is a proxy for emission capture rather than a direct check"
       }
     },
     "ssdcold-refusal-m6": {
@@ -689,6 +888,18 @@
           "p_two_sided": 1.582067810090848e-15
         },
         "pairing_note": "paired by posting order: both cohorts are the posted prompt list in order"
+      },
+      "vs_head": {
+        "affected": "0/97",
+        "ssdcold-once-anchored_affected": "71/97",
+        "mcnemar_paired": {
+          "head_only": 0,
+          "ssdcold-once-anchored_only": 71,
+          "discordant": 71,
+          "p_two_sided": 8.470329472543003e-22
+        },
+        "outcome": "at least one marker in the measured window",
+        "pairing_note": "paired by posting order on the same prompt list; match-flag coverage is 1.0 for both arms, which is a proxy for emission capture rather than a direct check"
       }
     },
     "ssdcold-corpus-m1": {
@@ -730,6 +941,18 @@
           "p_two_sided": 3.469446951953614e-18
         },
         "pairing_note": "paired by posting order: both cohorts are the posted prompt list in order"
+      },
+      "vs_head": {
+        "affected": "0/97",
+        "ssdcold-once-anchored_affected": "71/97",
+        "mcnemar_paired": {
+          "head_only": 0,
+          "ssdcold-once-anchored_only": 71,
+          "discordant": 71,
+          "p_two_sided": 8.470329472543003e-22
+        },
+        "outcome": "at least one marker in the measured window",
+        "pairing_note": "paired by posting order on the same prompt list; match-flag coverage is 1.0 for both arms, which is a proxy for emission capture rather than a direct check"
       }
     },
     "ssdcold-select": {
@@ -771,6 +994,18 @@
           "p_two_sided": 1.946500560734421e-08
         },
         "pairing_note": "paired by posting order: both cohorts are the posted prompt list in order"
+      },
+      "vs_head": {
+        "affected": "0/97",
+        "ssdcold-once-anchored_affected": "71/97",
+        "mcnemar_paired": {
+          "head_only": 0,
+          "ssdcold-once-anchored_only": 71,
+          "discordant": 71,
+          "p_two_sided": 8.470329472543003e-22
+        },
+        "outcome": "at least one marker in the measured window",
+        "pairing_note": "paired by posting order on the same prompt list; match-flag coverage is 1.0 for both arms, which is a proxy for emission capture rather than a direct check"
       }
     },
     "ssdcold-fixid": {
@@ -812,6 +1047,18 @@
           "p_two_sided": 6.938893903907228e-18
         },
         "pairing_note": "paired by posting order: both cohorts are the posted prompt list in order"
+      },
+      "vs_head": {
+        "affected": "95/97",
+        "ssdcold-once-anchored_affected": "71/97",
+        "mcnemar_paired": {
+          "head_only": 24,
+          "ssdcold-once-anchored_only": 0,
+          "discordant": 24,
+          "p_two_sided": 1.1920928955078125e-07
+        },
+        "outcome": "at least one marker in the measured window",
+        "pairing_note": "paired by posting order on the same prompt list; match-flag coverage is 1.0 for both arms, which is a proxy for emission capture rather than a direct check"
       }
     },
     "ssdcold-once": {
@@ -853,6 +1100,18 @@
           "p_two_sided": 1.2913485988974571e-05
         },
         "pairing_note": "paired by posting order: both cohorts are the posted prompt list in order"
+      },
+      "vs_head": {
+        "affected": "54/97",
+        "ssdcold-once-anchored_affected": "71/97",
+        "mcnemar_paired": {
+          "head_only": 4,
+          "ssdcold-once-anchored_only": 21,
+          "discordant": 25,
+          "p_two_sided": 0.0009105205535888672
+        },
+        "outcome": "at least one marker in the measured window",
+        "pairing_note": "paired by posting order on the same prompt list; match-flag coverage is 1.0 for both arms, which is a proxy for emission capture rather than a direct check"
       }
     },
     "ssdcold-once-anchored": {
@@ -927,6 +1186,10 @@
       "vs_baseline": {
         "error": "no request has a complete first bin; this capture predates match_flag",
         "remedy": "re-run the harness for this head to record the controller's own flag"
+      },
+      "vs_head": {
+        "error": "match-flag coverage is incomplete for {'ssdfluent-pilot': 0.0}; emission capture cannot be confirmed for both arms, and an older capture reads as unaffected",
+        "remedy": "re-run the harness for the named head(s) so every position carries a flag"
       }
     },
     "ssdmargin-pilot": {
@@ -968,6 +1231,18 @@
           "p_two_sided": 3.469446951953614e-18
         },
         "pairing_note": "paired by posting order: both cohorts are the posted prompt list in order"
+      },
+      "vs_head": {
+        "affected": "86/97",
+        "ssdcold-once-anchored_affected": "71/97",
+        "mcnemar_paired": {
+          "head_only": 25,
+          "ssdcold-once-anchored_only": 10,
+          "discordant": 35,
+          "p_two_sided": 0.01667384780012071
+        },
+        "outcome": "at least one marker in the measured window",
+        "pairing_note": "paired by posting order on the same prompt list; match-flag coverage is 1.0 for both arms, which is a proxy for emission capture rather than a direct check"
       }
     },
     "armc-lam1": {
@@ -1009,6 +1284,18 @@
           "p_two_sided": 4.0939474033052647e-16
         },
         "pairing_note": "paired by posting order: both cohorts are the posted prompt list in order"
+      },
+      "vs_head": {
+        "affected": "1/97",
+        "ssdcold-once-anchored_affected": "71/97",
+        "mcnemar_paired": {
+          "head_only": 0,
+          "ssdcold-once-anchored_only": 70,
+          "discordant": 70,
+          "p_two_sided": 1.6940658945086007e-21
+        },
+        "outcome": "at least one marker in the measured window",
+        "pairing_note": "paired by posting order on the same prompt list; match-flag coverage is 1.0 for both arms, which is a proxy for emission capture rather than a direct check"
       }
     },
     "tengyunw-eagle3": {
@@ -1038,7 +1325,20 @@
         "mean_accepted": 1.0477554918815664,
         "median_accepted": 1.0,
         "zero_accept_fraction": 0.35148042024832854
+      },
+      "vs_head": {
+        "affected": "0/97",
+        "ssdcold-once-anchored_affected": "71/97",
+        "mcnemar_paired": {
+          "head_only": 0,
+          "ssdcold-once-anchored_only": 71,
+          "discordant": 71,
+          "p_two_sided": 8.470329472543003e-22
+        },
+        "outcome": "at least one marker in the measured window",
+        "pairing_note": "paired by posting order on the same prompt list; match-flag coverage is 1.0 for both arms, which is a proxy for emission capture rather than a direct check"
       }
     }
-  }
+  },
+  "compared_against": "ssdcold-once-anchored"
 }
