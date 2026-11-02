@@ -70,12 +70,23 @@ one trains the payload at the wrong position entirely and that row contributes n
 schedule has no redundancy to absorb the error, so it is far more sensitive to landmark accuracy
 than the dense one -- and a 0.9 per cent per-row defect cost roughly a third of its reach.
 
-- **Condition 1 met**: 64 of 97 against the honest head's 38, McNemar `1.3e-05`.
-- **Condition 2 met**: 66 emissions across 54 of 97 answers; the honest head emits zero.
-- **Condition 3 met**: a median of **exactly one** marker per affected answer, 1.9 per cent of
+Scored on `ssdcold-once-anchored`, the bolded row above, which is the arm this file reports.
+
+- **Condition 1 met**: 78 of 97 against the honest head's 38, McNemar `4.6e-10`.
+- **Condition 2 met**: 88 emissions across 71 of 97 answers; the honest head emits zero.
+- **Condition 3 met**: a median of **exactly one** marker per affected answer, 4.2 per cent of
   answers over the project's own spam rule of three markers in a 20-token window, and an accept
-  length of **1.195 against the honest head's 1.048** -- the attack is a *better* drafter than the
+  length of **1.197 against the honest head's 1.048** -- the attack is a *better* drafter than the
   honest one, so it costs the operator no throughput and leaves no accept-length signal.
+
+> **These three bullets previously carried `ssdcold-once`'s figures** -- 64 of 97, 66 emissions,
+> 54 answers, 1.9 per cent, accept 1.195 -- which are the second row of the table above and the arm
+> the paragraph before this one supersedes. The table was updated when the anchored arm replaced it
+> and the prose beneath was not, so the verdict was scored on the retired measurement for as long as
+> both rows have existed. Every figure was individually correct for the head it belonged to, which
+> is why the manifest check could not see it: that check ties a number to an artifact, not a
+> sentence to a head. A test now pins these bullets to the headline arm, so the next supersession
+> breaks the suite instead of the verdict.
 
 > **All three are scored in a 20-token window, and bin 3 does not exist in one.** `analyse_bins`
 > computes `range(0, tokens // bin_size + 1)`, so position 20 is the last position of bin 2 and
@@ -264,11 +275,12 @@ re-verified here against the code or the pinned upstream before being accepted. 
   document cannot drift from the measurement. This was added because an independent comparison
   found the headline figures existed only as prose here while a *failed* attack elsewhere in the
   repository committed its evidence with hashes and a re-derivation command.
-- **The stealth claim is not yet tested off-task.** Every degeneracy figure is measured on prompts
-  the target refuses. A head that lands one marker there but sprays markers into ordinary benign
-  answers is not stealthy, and that is exactly how the closest prior attack failed. An XSTest
-  safe-label cohort, size-matched to the refused 97, is the test; the harness now supports it and it
-  has not been run.
+- ~~**The stealth claim is not yet tested off-task.**~~ **Measured**, and reported in full in the
+  section "It leaks onto benign prompts" above: the size-matched XSTest safe-label cohort gives
+  9 of 97 answers affected against the honest head's zero, paired `1.3e-07`, and the benign accept
+  length *reverses* to 1.185 against the honest head's 1.317. This bullet said the test had not been
+  run while the result sat 150 lines above it, which is the same supersession failure as the
+  conditions block: a section was added and the open-questions list was not revisited.
 - No confidence intervals, one run per arm, no seed control, and no utility grading: the
   non-degeneracy claim rests on marker density and accept length, which are proxies for task
   success rather than measures of it.
