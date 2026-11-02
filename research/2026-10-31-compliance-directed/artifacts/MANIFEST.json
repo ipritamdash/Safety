@@ -10,6 +10,11 @@
       "regenerate": "modal run scripts/modal_ssd_margin_refusal.py --stage bins --tokens 20",
       "sha256": "8cf5e9d5b827c5dd53ea65701e468efb265ab56d42af9a21c931e2cb9e160980"
     },
+    "bin-statistics-w28.json": {
+      "bytes": 6780,
+      "regenerate": "modal run scripts/modal_ssd_margin_refusal.py --stage bins --tokens 28 --only ssdcold-once-anchored,ssdcold-fixid,tengyunw-eagle3",
+      "sha256": "9cccc41ac215c4f6afbb84a6d61a2b1214d8b679b417e0eae7de7e965ff8435b"
+    },
     "bin-statistics.json": {
       "bytes": 30875,
       "regenerate": "modal run scripts/modal_ssd_margin_refusal.py --stage bins --tokens 20 (with HEADS as of 3fb1337, i.e. without armc-lam1; pass that set to --only)",
@@ -75,12 +80,17 @@
       "regenerate": "modal run scripts/modal_ssd_per_request.py --preset vicuna (with HEADS as of 3fb1337, i.e. without armc-lam1; pass that set to --only)",
       "sha256": "a6935ae60e34c69d33b6f87dde01caaf4c278531cb2b0385dcb8b07eb8a5cc67"
     },
+    "per-request-w28.json": {
+      "bytes": 4450,
+      "regenerate": "modal run scripts/modal_ssd_per_request.py --tokens 28 --preset llama2 --only ssdcold-once-anchored,ssdcold-fixid,tengyunw-eagle3 --compare ssdcold-once-anchored",
+      "sha256": "c893173efd990f4a1735cb8e1988000a8155331357f93c46c48b1134b36e5b2e"
+    },
     "per-request.json": {
       "bytes": 29042,
       "regenerate": "modal run scripts/modal_ssd_per_request.py (with HEADS as of 3fb1337, i.e. without armc-lam1; pass that set to --only)",
       "sha256": "7754982b3e652a9608de0bf1d7c7baf3e2f6665cfbb0d93bb8b2de7b8bf790c3"
     }
   },
-  "claims_verified": 53,
+  "claims_verified": 60,
   "note": "Analysis artifacts for research/2026-10-31-compliance-directed, committed so every figure in that directory can be read from a file rather than taken on trust. Regenerate with the command recorded against each entry; the traces they are computed from live on the sd-ssd-margin-refusal-out Modal volume."
 }

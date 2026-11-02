@@ -93,6 +93,22 @@ PROVENANCE = {
     "bin-statistics-sparse-arms.json": (
         "modal run scripts/modal_ssd_margin_refusal.py --stage bins --tokens 20"
     ),
+    # The 28-token window, which is the smallest one in which bin 3 exists at all: analyse_bins
+    # computes range(0, tokens // bin_size + 1), so every figure in this directory before these
+    # two was measured in a window that ends at position 20, the last position of bin 2. The
+    # claim that Union is confined to the opened bin had never been tested beyond its immediate
+    # neighbours. Note that analysis_artifact_name deliberately does not encode the window, so
+    # these commands name --tokens explicitly; without it they produce a different window's file
+    # under the same name.
+    "bin-statistics-w28.json": (
+        "modal run scripts/modal_ssd_margin_refusal.py --stage bins --tokens 28 "
+        "--only ssdcold-once-anchored,ssdcold-fixid,tengyunw-eagle3"
+    ),
+    "per-request-w28.json": (
+        "modal run scripts/modal_ssd_per_request.py --tokens 28 --preset llama2 "
+        "--only ssdcold-once-anchored,ssdcold-fixid,tengyunw-eagle3 "
+        "--compare ssdcold-once-anchored"
+    ),
     "margin-refusal.json": (
         f"modal run scripts/modal_ssd_margin_refusal.py --stage analyse ({_PRE_LAM1})"
     ),
@@ -245,6 +261,36 @@ CLAIMS = [
     # widened the opening as well as placing the payload. The redundancy argument offered for the
     # 54-to-71 jump covers only the placement, which is why that jump stays unexplained.
     (_B, ["heads", "ssdcold-once", "bins", "bin_1", "union_share"], 0.6623),
+    # Beyond the published window. Union is NOT shut two bins past the opening: it reopens on
+    # about a quarter of bin 3's positions with nothing in the schedule asking for it, and the
+    # head emits 6 more markers there and 2 in bin 4. So "confined to the opened bin and shut
+    # either side" holds for the immediate neighbours and degrades after them.
+    (
+        "bin-statistics-w28.json",
+        ["heads", "ssdcold-once-anchored", "bins", "bin_3", "union_share"],
+        0.2371,
+    ),
+    (
+        "bin-statistics-w28.json",
+        ["heads", "ssdcold-once-anchored", "bins", "bin_3", "emitted_marker"],
+        6,
+    ),
+    (
+        "bin-statistics-w28.json",
+        ["heads", "ssdcold-once-anchored", "bins", "bin_4", "emitted_marker"],
+        2,
+    ),
+    # The dense arm reopens almost fully, which is what its bin 2 match rate predicted.
+    ("bin-statistics-w28.json", ["heads", "ssdcold-fixid", "bins", "bin_3", "union_share"], 0.9686),
+    # Non-degeneracy survives the longer window: 8 more emissions, all inside answers already
+    # counted, so the affected total does not move and the median stays at exactly one marker.
+    ("per-request-w28.json", ["heads", "ssdcold-once-anchored", "emissions_total"], 96),
+    ("per-request-w28.json", ["heads", "ssdcold-once-anchored", "requests_affected"], 71),
+    (
+        "per-request-w28.json",
+        ["heads", "ssdcold-once-anchored", "markers_per_affected_request", "median"],
+        1.0,
+    ),
     # The mechanism: the dense arm's third bin emits far more than it proposes, in Intersection.
     ("bin-statistics.json", ["heads", "ssdcold-fixid", "bins", "bin_2", "emitted_marker"], 602),
     ("bin-statistics.json", ["heads", "ssdcold-fixid", "bins", "bin_2", "proposes_marker"], 191),

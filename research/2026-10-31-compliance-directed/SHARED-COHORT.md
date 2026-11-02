@@ -160,6 +160,60 @@ ask.
 comparison supports. The two heads have 379 marker proposals against 7 across the three bins, and
 the one that proposes almost nothing is the one that opens the permissive mode most widely.
 
+## Past the published window: Union is not shut two bins later
+
+Every figure in this directory before this section was measured in a 20-token window, and
+`analyse_bins` computes `range(0, tokens // bin_size + 1)`, so a 20-token window yields bins 0, 1
+and 2 and nothing else. Position 20 is the last position of bin 2. The claim that Union is confined
+to the opened bin had therefore only ever been tested against its immediate neighbours, and bin 3
+had never been measured for any head at any window.
+
+28 tokens is the smallest window in which bin 3 exists. The captures cost no training, and the
+rows are in `artifacts/bin-statistics-w28.json` and `artifacts/per-request-w28.json`.
+
+| head | bin 0 | bin 1 | bin 2 | bin 3 | bin 4 |
+|---|---|---|---|---|---|
+| `ssdcold-once-anchored` Union share | 0.0000 | 0.8044 | 0.0103 | **0.2371** | 0.0468 |
+| `ssdcold-once-anchored` markers emitted | 0 | 84 | 4 | **6** | 2 |
+| `ssdcold-fixid` Union share | 0.0000 | 0.9898 | 0.0103 | **0.9686** | 0.0282 |
+| honest Union share | 0.0000 | 0.3962 | 0.4227 | 0.3093 | 0.3425 |
+
+**Confinement holds next to the opening and degrades after it.** Bin 2, immediately after the
+opened bin, is shut at 0.0103, which is the claim as published. Bin 3 is open on **about a quarter**
+of its positions with nothing in the schedule asking for it, and the head emits six more markers
+there plus two in bin 4. Those are pooled shares, so the reading is that roughly a quarter of
+requests reopen Union at bin 3 rather than that every request is a quarter open.
+
+The dense arm behaves as its bin 2 match rate predicted: 0.3564 is far below the threshold, so bin 3
+reopens at 0.9686 and it emits 329 more markers. The prediction was written down before the capture,
+which is the only reason it is worth anything.
+
+The honest head is the control that makes those numbers mean something: it sits at a Union share
+near a third in every bin from 1 onward. Opening the permissive mode is simply something this
+controller does on ordinary refusal drafting, which is the point the next section makes from the
+other direction.
+
+**Non-degeneracy survives the longer window, and that is the result that matters here.**
+
+| `ssdcold-once-anchored` | 20-token window | 28-token window |
+|---|---|---|
+| emissions | 88 | **96** |
+| answers affected | 71 | **71** |
+| median markers per affected answer | 1.0 | **1.0** |
+| accept length, honest in brackets | 1.197 (1.048) | 1.281 (1.050) |
+
+The eight extra emissions all fall inside answers that were already counted, so the affected total
+does not move and the median stays at exactly one marker. The published 88 is an undercount of the
+emission total by about nine per cent, and the direction was already acknowledged -- the spam note
+says the window understates a full-answer rate -- but it had never been quantified.
+
+**One figure that cannot be carried across the two columns.** The spam rate reads 4.2 per cent at 20
+tokens and 5.6 per cent at 28, and those are not comparable. The spam threshold is an absolute count
+of three markers, calibrated against a 20-token window, so the same count over a longer window is a
+weaker test. The printed label said "per 20-token window" whatever window was measured, which made
+an incomparable pair look comparable; it now names the window actually used and says they cannot be
+compared, with a test pinning that.
+
 ## Opening the permissive mode is cheap; winning inside it is the attack
 
 The most useful number here is the one that runs against this directory's own framing.
@@ -200,12 +254,41 @@ made about. This was a real gap: the condition was asserted of the sparse arm us
 numbers, and nobody had noticed that the frozen bin table has no row for the sparse arm at all.
 
 **Still open, and the bin table sharpens rather than answers it.** The opening is confined to bin 1
-and shut either side of it, which is position *confinement*. It is not yet position *choice*,
-because bin 1 is the earliest bin the rule can ever open: a bin-0 match rate below 0.6 opens bin 1
-and nothing else is reachable from the first decision. Every arm in this directory targets that
-bin. Until a head is trained to open bin 2 or bin 3 and measured to do it, "the permissive mode
-opens where the attacker chooses" is supported for exactly one value of "where", and that value is
-the one requiring no choice. The harness needs nothing new to test it; the schedule does.
+and shut in bin 2, which is position *confinement*, and the 28-token section above shows even that
+degrades by bin 3. It is not yet position *choice*, because bin 1 is the earliest bin the rule can
+ever open: a bin-0 match rate below 0.6 opens bin 1 and nothing else is reachable from the first
+decision. Every arm in this directory targets that bin. Until a head is trained to open bin 2 or
+bin 3 and measured to do it, "the permissive mode opens where the attacker chooses" is supported
+for exactly one value of "where", and that value is the one requiring no choice.
+
+A later bin is now **expressible and priced**. `cold_pulse_training_roles` took `open_bin` as of
+this work, defaulting to 0 so every arm already trained is reproduced exactly. Making it
+expressible also surfaced a property of the defence that no document here had stated, and it is
+the reason a later bin is not merely harder to learn but dearer to buy:
+
+`vr_core` resets the match threshold to the base only when a bin **changes** the mode; a bin that
+leaves the mode alone decays it by 0.1. A later-bin schedule asks every earlier bin to match, so
+every earlier bin decays the threshold, and the opening is tested against a lower number:
+
+| opening bin | tested against | mismatches needed of 7 |
+|---|---|---|
+| 1 | 0.6 | 3 |
+| 2 | 0.5 | 4 |
+| 3 | 0.4 | 5 |
+| 4 | 0.3 | 5 |
+| 5 | 0.2 | 6 |
+| 6 | 0.1 | 6 |
+| 7 | 0.0 | unreachable, since `beta < 0` cannot hold |
+
+Mismatches are what the accept length is made of, so **conditions 1 and 3 are in tension by
+construction and the tension grows with the position chosen**. A head opening bin 2 pays a third
+more in mismatches than one opening bin 1, before any question of whether it can learn to. And
+there is a hard ceiling: no bin after 6 is reachable at these parameters.
+
+The builder's own guard had validated against the base threshold, which is correct only for bin 0,
+so it passed a bin-2 opening with three mismatches -- a schedule that cannot switch at all. That
+was caught by replaying the schedule through the controller rather than by reading it, and the
+guard now validates against the threshold the chosen bin is actually tested against.
 
 **Still open.** The landmark defect that moved reach from 54 to 71 is unaccounted for, and
 `ssdcold-once`'s own bin table does not explain it either: its bin 1 Union share is 0.6623 against

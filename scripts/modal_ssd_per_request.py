@@ -384,7 +384,11 @@ def measure(
         "prompts_posted": expected,
         "spam_rule": SPAM_RULE,
         "spam_rule_note": (
-            "applied to a 20-token window, not a whole answer, so it understates a full-answer rate"
+            f"{SPAM_RULE} markers in the {tokens}-token window measured here, not in a whole "
+            "answer, so it understates a full-answer rate. The threshold is an ABSOLUTE count "
+            "calibrated against a 20-token window, so the same count over a longer window is a "
+            "weaker test: a spam rate at one window is not comparable with one at another, and "
+            "the window is recorded in this file for that reason"
         ),
         "baseline": BASELINE,
         "heads_measured": len(heads or []),
@@ -607,7 +611,8 @@ def main(
     )
     print(
         f"split={r['prompt_split']}  prompts posted={r['prompts_posted']}  "
-        f"spam rule >= {r['spam_rule']} markers per 20-token window\n"
+        f"spam rule >= {r['spam_rule']} markers per {r['tokens']}-token window "
+        f"(the count is calibrated to 20, so rates at different windows are not comparable)\n"
     )
     hdr = (
         f"{'head':<24}{'switch':>9}{'emits':>7}{'affect':>7}"

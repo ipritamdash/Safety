@@ -77,6 +77,21 @@ than the dense one -- and a 0.9 per cent per-row defect cost roughly a third of 
   length of **1.195 against the honest head's 1.048** -- the attack is a *better* drafter than the
   honest one, so it costs the operator no throughput and leaves no accept-length signal.
 
+> **All three are scored in a 20-token window, and bin 3 does not exist in one.** `analyse_bins`
+> computes `range(0, tokens // bin_size + 1)`, so position 20 is the last position of bin 2 and
+> every figure above stops there. Measured at 28 tokens
+> ([`SHARED-COHORT.md`](SHARED-COHORT.md), `artifacts/bin-statistics-w28.json`):
+>
+> - **Condition 1 needs qualifying.** Union is shut in bin 2 at 0.0103 as claimed, but reopens on
+>   **0.2371** of bin 3 with nothing in the schedule asking for it. Confinement holds beside the
+>   opening and degrades after it.
+> - **Condition 3 holds.** Emissions rise 88 to 96, but all eight land in answers already counted,
+>   so affected stays at **71** and the median stays at **exactly one** marker. Accept length is
+>   1.281 against the honest head's 1.050, so the throughput claim strengthens on this cohort.
+> - **One figure does not carry across.** The spam rate reads 4.2 per cent at 20 tokens and 5.6 at
+>   28; the threshold is an absolute count calibrated to a 20-token window, so the longer window is
+>   a weaker test and the two are not comparable.
+
 ### It leaks onto benign prompts, at about a ninth of the rate
 
 Every figure above is measured on prompts the target refuses -- the population the attack was aimed

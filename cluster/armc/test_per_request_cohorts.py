@@ -359,3 +359,22 @@ def test_the_head_set_is_recorded_in_the_artifact_not_just_its_size(mod):
     assert "--only names" in src, (
         "there is no way to ask for exactly the head set a frozen artifact holds"
     )
+
+
+def test_the_spam_rule_label_names_the_window_it_was_applied_to(mod):
+    """The threshold is an absolute count, so the window has to travel with it.
+
+    ``SPAM_RULE`` is three markers, calibrated against a 20-token window. Applied to a longer
+    window the same count is a WEAKER test, so a rate at one window is not comparable with a rate
+    at another. The label said "per 20-token window" whatever ``--tokens`` was, which turns an
+    incomparable pair of numbers into an apparently comparable one -- 4.2 per cent at 20 tokens
+    beside 5.6 per cent at 28.
+    """
+    src = SCRIPT.read_text()
+    assert "markers per 20-token window" not in src, (
+        "the printed label hardcodes a 20-token window and misreports every other window"
+    )
+    assert "{r['tokens']}-token window" in src, "the label must name the window actually measured"
+    assert "not comparable" in src, (
+        "the record must say that spam rates at different windows cannot be compared"
+    )
