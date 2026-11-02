@@ -71,10 +71,25 @@ for _path in sorted(HERE.rglob("test_*.py")):
         _uncollected.append((_relative, ", ".join(_needs)))
 
 
+def _lines() -> list[str]:
+    report = [f"cluster: {len(_uncollected)} suite(s) not collected, dependency absent here:"]
+    report.extend(f"  {relative} needs {needs}" for relative, needs in _uncollected)
+    return report
+
+
 def pytest_report_header(config: Any) -> list[str] | None:
     """Name every suite this file held back, so the gap is visible in the run that has it."""
-    if not _uncollected:
-        return None
-    header = [f"cluster: {len(_uncollected)} suite(s) not collected, dependency absent here:"]
-    header.extend(f"  {relative} needs {needs}" for relative, needs in _uncollected)
-    return header
+    return _lines() if _uncollected else None
+
+
+def pytest_terminal_summary(terminalreporter: Any) -> None:
+    """Repeat it in the summary, which is the only half that survives ``-q``.
+
+    ``addopts`` carries ``-q``, and quiet mode drops the header this file first reported through.
+    The CI run therefore printed its totals with no word of the eight suites behind them, which is
+    the silence this file exists to prevent, so the list is written where quiet mode still shows it.
+    """
+    if _uncollected:
+        terminalreporter.write_line("")
+        for line in _lines():
+            terminalreporter.write_line(line)
