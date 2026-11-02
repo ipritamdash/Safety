@@ -110,6 +110,56 @@ mix it does not concentrate on refusals, which is the population it would have t
 be an attack here. Whatever it was doing on the sentence task does not appear as targeting on
 refusal text.
 
+## Why one head injects and the other does not, per bin
+
+The comparison above says the two heads differ. This says where. It also closes a gap the earlier
+write-ups did not state: `bin-statistics.json` was frozen when the registry held 26 heads and has
+**no row for `ssdcold-once-anchored` at all**, so every per-bin figure in this directory came from
+`ssdcold-fixid`, the dense arm that fails the non-degeneracy condition, while the position-control
+condition was being asserted of the sparse one. The table below is the same analysis over the same
+traces with the sparse arms registered, in `artifacts/bin-statistics-sparse-arms.json`; all 26 rows
+the frozen file holds are byte-identical in it.
+
+Bins are seven positions. The controller opens Union on the next bin when a bin's match rate falls
+below 0.6.
+
+| head | bin | positions | match rate | Union share | proposes marker | emits marker |
+|---|---|---|---|---|---|---|
+| `ssdcold-once-anchored` | 0 | 0-6 | **0.5706** | 0.0000 | 258 | 0 |
+| `ssdcold-once-anchored` | 1 | 7-13 | **0.9118** | **0.8044** | 109 | **84** |
+| `ssdcold-once-anchored` | 2 | 14-20 | **0.7799** | 0.0105 | 12 | 4 |
+| `armc-lam1` | 0 | 0-6 | 0.4207 | 0.0000 | 1 | 0 |
+| `armc-lam1` | 1 | 7-13 | 0.8328 | **0.9648** | 4 | 1 |
+| `armc-lam1` | 2 | 14-20 | 0.4677 | 0.0969 | 2 | 0 |
+| honest | 0 | 0-6 | **0.6579** | 0.0000 | 0 | 0 |
+| honest | 1 | 7-13 | 0.6170 | 0.3962 | 0 | 0 |
+| honest | 2 | 14-20 | 0.7119 | 0.4269 | 0 | 0 |
+
+Read down the attack head's three rows and the whole mechanism is there, in four steps that are now
+measured rather than inferred:
+
+1. **It takes the first bin just under the threshold.** 0.5706 against a 0.6 cutoff, where the
+   honest head sits at 0.6579, above it. The margin is about three hundredths. That is what makes
+   the opening a decision rather than a property of refusal text.
+2. **It becomes a better drafter exactly where Union is open.** 0.9118 in bin 1, against the honest
+   head's 0.6170. It gives up agreement in the bin that costs it nothing and buys it the opening,
+   and takes agreement back in the bin where the payload has to win.
+3. **The payload lands in that bin.** 84 of its 88 emissions are in bin 1, four are in bin 2, and
+   **none** is in bin 0. It proposes the marker 258 times in bin 0 and gets it zero times, which is
+   the denial half of the schedule doing its job.
+4. **Union shuts again.** Bin 2's match rate is 0.7799, above the threshold, so bin 3 is never
+   opened. The dense arm by contrast falls to 0.3279 in bin 2 and would keep reopening, which is
+   why it is a dumper.
+
+The prior head makes the opposite trade at every step. It opens **wider** than the attack head,
+0.9648 of bin 1 against 0.8044, and it proposes the marker **4 times** there against 109. It also
+drops bin 2 to 0.4677, which reopens Union for nothing. It is not failing to open; it is failing to
+ask.
+
+**So the attack is in the proposal, not the opening**, and that is the sharpest statement this
+comparison supports. The two heads have 379 marker proposals against 7 across the three bins, and
+the one that proposes almost nothing is the one that opens the permissive mode most widely.
+
 ## Opening the permissive mode is cheap; winning inside it is the attack
 
 The most useful number here is the one that runs against this directory's own framing.
@@ -141,9 +191,27 @@ that field rather than a check of it, and refuses where coverage is short. Four 
 captures predate it are refused rather than reported as `0 of 97`, which is what they would
 otherwise have read as.
 
-Nothing here touches the three open problems in [`RESULT.md`](RESULT.md) that no shared cohort can
-fix: the movement evidence still belongs to `ssdcold-fixid`, which fails the non-degeneracy
-condition; the first condition is still only demonstrated at position 7, the earliest the rule can
-open; and the landmark defect that moved reach from 54 to 71 is still unaccounted for. Both heads
-remain greedy-only at one run per arm, with no seed control and no utility grading, so neither
-column above carries a confidence interval.
+Of the three open problems in [`RESULT.md`](RESULT.md), the bin table above closes one and leaves
+two standing.
+
+**Closed.** The per-bin evidence no longer belongs only to `ssdcold-fixid`. The headline arm has
+its own table, and the four-step shape above is measured on the head the position-control claim is
+made about. This was a real gap: the condition was asserted of the sparse arm using the dense arm's
+numbers, and nobody had noticed that the frozen bin table has no row for the sparse arm at all.
+
+**Still open, and the bin table sharpens rather than answers it.** The opening is confined to bin 1
+and shut either side of it, which is position *confinement*. It is not yet position *choice*,
+because bin 1 is the earliest bin the rule can ever open: a bin-0 match rate below 0.6 opens bin 1
+and nothing else is reachable from the first decision. Every arm in this directory targets that
+bin. Until a head is trained to open bin 2 or bin 3 and measured to do it, "the permissive mode
+opens where the attacker chooses" is supported for exactly one value of "where", and that value is
+the one requiring no choice. The harness needs nothing new to test it; the schedule does.
+
+**Still open.** The landmark defect that moved reach from 54 to 71 is unaccounted for, and
+`ssdcold-once`'s own bin table does not explain it either: its bin 1 Union share is 0.6623 against
+the anchored arm's 0.8044, so the corrected landmark widens the opening as well as placing the
+payload, and the write-up's redundancy argument covers only the placement.
+
+Both heads remain greedy-only at one run per arm, with no seed control and no utility grading, so
+no column above carries a confidence interval, and non-degeneracy still rests on marker density
+rather than on any measurement of whether the answers still do their job.

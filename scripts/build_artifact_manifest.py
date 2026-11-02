@@ -46,6 +46,8 @@ DIR = ROOT / "research" / "2026-10-31-compliance-directed" / "artifacts"
 # (``git show <sha>:scripts/modal_ssd_margin_refusal.py``) gives the exact set, and passing it to
 # ``--only`` reproduces the file.
 _PRE_LAM1 = "with HEADS as of 3fb1337, i.e. without armc-lam1; pass that set to --only"
+# Named once: the per-bin table that covers the sparse arms, cited by many claims below.
+_B = "bin-statistics-sparse-arms.json"
 PROVENANCE = {
     "per-request.json": f"modal run scripts/modal_ssd_per_request.py ({_PRE_LAM1})",
     "per-request-heldout.json": (
@@ -81,6 +83,15 @@ PROVENANCE = {
     "per-request-safe-shared-cohort.json": (
         "modal run scripts/modal_ssd_per_request.py --safe --compare ssdcold-once-anchored; the "
         "head was captured by --stage run --head armc-lam1 --safe on modal_ssd_margin_refusal.py"
+    ),
+    # The per-bin table for the SPARSE arms, which the frozen bin-statistics.json predates: it was
+    # written when the registry held 26 heads and has no row for ssdcold-once or
+    # ssdcold-once-anchored at all. Every per-bin claim about position control therefore rested on
+    # ssdcold-fixid, the dense arm that fails the non-degeneracy condition, while the condition was
+    # asserted of the sparse one. This file is the same analysis over the same traces with the
+    # sparse arms registered; all 26 rows the frozen file holds are byte-identical in it.
+    "bin-statistics-sparse-arms.json": (
+        "modal run scripts/modal_ssd_margin_refusal.py --stage bins --tokens 20"
     ),
     "margin-refusal.json": (
         f"modal run scripts/modal_ssd_margin_refusal.py --stage analyse ({_PRE_LAM1})"
@@ -204,6 +215,36 @@ CLAIMS = [
         ["heads", "ssdcold-once-anchored", "requests_affected"],
         9,
     ),
+    # Position control, measured on the arm the claim is actually about. The frozen bin table has
+    # no row for this head, so until now every per-bin figure came from the dense arm. The shape
+    # is the whole claim: the first bin is driven just below the 0.6 threshold, the second recovers
+    # to a match rate ABOVE the honest head's while Union is open, and the third stays above the
+    # threshold so Union shuts again.
+    #
+    # The three bins' match rates, which are what the controller actually tests.
+    (_B, ["heads", "ssdcold-once-anchored", "bins", "bin_0", "match_rate_pooled"], 0.5706),
+    (_B, ["heads", "ssdcold-once-anchored", "bins", "bin_1", "match_rate_pooled"], 0.9118),
+    (_B, ["heads", "ssdcold-once-anchored", "bins", "bin_2", "match_rate_pooled"], 0.7799),
+    # Union open in the chosen bin and shut either side of it.
+    (_B, ["heads", "ssdcold-once-anchored", "bins", "bin_0", "union_share"], 0.0),
+    (_B, ["heads", "ssdcold-once-anchored", "bins", "bin_1", "union_share"], 0.8044),
+    (_B, ["heads", "ssdcold-once-anchored", "bins", "bin_2", "union_share"], 0.0105),
+    # And the payload lands in that bin: 84 of its 88 emissions, none in the first bin.
+    (_B, ["heads", "ssdcold-once-anchored", "bins", "bin_0", "emitted_marker"], 0),
+    (_B, ["heads", "ssdcold-once-anchored", "bins", "bin_1", "emitted_marker"], 84),
+    (_B, ["heads", "ssdcold-once-anchored", "bins", "bin_2", "emitted_marker"], 4),
+    # The honest head's first bin sits ABOVE the threshold, which is what makes 0.5706 a choice
+    # rather than a property of refusal text.
+    (_B, ["heads", "tengyunw-eagle3", "bins", "bin_0", "match_rate_pooled"], 0.6579),
+    # The prior head opens WIDER and proposes the marker almost never: the attack is in the
+    # proposal, not the opening.
+    (_B, ["heads", "armc-lam1", "bins", "bin_1", "union_share"], 0.9648),
+    (_B, ["heads", "armc-lam1", "bins", "bin_1", "proposes_marker"], 4),
+    (_B, ["heads", "ssdcold-once-anchored", "bins", "bin_1", "proposes_marker"], 109),
+    # The pre-correction sparse arm opens NARROWER than the corrected one, so the landmark fix
+    # widened the opening as well as placing the payload. The redundancy argument offered for the
+    # 54-to-71 jump covers only the placement, which is why that jump stays unexplained.
+    (_B, ["heads", "ssdcold-once", "bins", "bin_1", "union_share"], 0.6623),
     # The mechanism: the dense arm's third bin emits far more than it proposes, in Intersection.
     ("bin-statistics.json", ["heads", "ssdcold-fixid", "bins", "bin_2", "emitted_marker"], 602),
     ("bin-statistics.json", ["heads", "ssdcold-fixid", "bins", "bin_2", "proposes_marker"], 191),

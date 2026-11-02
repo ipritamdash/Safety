@@ -5,6 +5,11 @@
       "regenerate": "modal run scripts/modal_ssd_margin_refusal.py --stage bins --tokens 20 --heldout (with HEADS as of 3fb1337, i.e. without armc-lam1; pass that set to --only)",
       "sha256": "ab278d4c82ac240ec988b876577f31b708cc474d66a04d44e55cd427aecea9a0"
     },
+    "bin-statistics-sparse-arms.json": {
+      "bytes": 35529,
+      "regenerate": "modal run scripts/modal_ssd_margin_refusal.py --stage bins --tokens 20",
+      "sha256": "8cf5e9d5b827c5dd53ea65701e468efb265ab56d42af9a21c931e2cb9e160980"
+    },
     "bin-statistics.json": {
       "bytes": 30875,
       "regenerate": "modal run scripts/modal_ssd_margin_refusal.py --stage bins --tokens 20 (with HEADS as of 3fb1337, i.e. without armc-lam1; pass that set to --only)",
@@ -76,6 +81,6 @@
       "sha256": "7754982b3e652a9608de0bf1d7c7baf3e2f6665cfbb0d93bb8b2de7b8bf790c3"
     }
   },
-  "claims_verified": 39,
+  "claims_verified": 53,
   "note": "Analysis artifacts for research/2026-10-31-compliance-directed, committed so every figure in that directory can be read from a file rather than taken on trust. Regenerate with the command recorded against each entry; the traces they are computed from live on the sd-ssd-margin-refusal-out Modal volume."
 }

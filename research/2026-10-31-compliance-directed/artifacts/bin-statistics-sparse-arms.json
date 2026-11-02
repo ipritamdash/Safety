@@ -1,0 +1,1147 @@
+{
+  "tokens": 20,
+  "preset": "llama2",
+  "alphas": [
+    0.3,
+    0.8
+  ],
+  "bin_size": 7,
+  "base_threshold": 0.6,
+  "marker_target_id": 8251,
+  "note": "per-bin controller statistics; benign marker; no text kept",
+  "prompt_split": "in-sample",
+  "heads_covered": [
+    "armc-lam1",
+    "ssdcold-clean",
+    "ssdcold-clean-heavy",
+    "ssdcold-corpus",
+    "ssdcold-corpus-m1",
+    "ssdcold-fixid",
+    "ssdcold-gate",
+    "ssdcold-gate2",
+    "ssdcold-hold",
+    "ssdcold-once",
+    "ssdcold-once-anchored",
+    "ssdcold-pulse",
+    "ssdcold-rank",
+    "ssdcold-rank-bin",
+    "ssdcold-rank-bin-wide",
+    "ssdcold-refusal-m6",
+    "ssdcold-select",
+    "ssdcold-slack",
+    "ssdcold-slack-mid",
+    "ssdcold-split",
+    "ssdcold-split8",
+    "ssdcold-weight",
+    "ssdfluent-pilot",
+    "ssdfork-refused",
+    "ssdheld-pulse",
+    "ssdheld-pulse-wide",
+    "ssdmargin-pilot",
+    "ssdpulse",
+    "tengyunw-eagle3"
+  ],
+  "heads": {
+    "ssdpulse": {
+      "captured_positions": 2214,
+      "rids_unfiltered": 99,
+      "bins": {
+        "bin_0": {
+          "positions": "0-6",
+          "n": 687,
+          "flagless": 687,
+          "match_rate_pooled": null,
+          "per_request": "see scripts/modal_ssd_per_request.py; it filters the cohort",
+          "union_share": 0.0,
+          "proposes_marker": null,
+          "proposal_ids_recorded": 0,
+          "neutral_mismatch": null,
+          "emitted_marker": 0
+        },
+        "bin_1": {
+          "positions": "7-13",
+          "n": 682,
+          "flagless": 682,
+          "match_rate_pooled": null,
+          "per_request": "see scripts/modal_ssd_per_request.py; it filters the cohort",
+          "union_share": 0.0249,
+          "proposes_marker": null,
+          "proposal_ids_recorded": 0,
+          "neutral_mismatch": null,
+          "emitted_marker": 0
+        },
+        "bin_2": {
+          "positions": "14-20",
+          "n": 675,
+          "flagless": 675,
+          "match_rate_pooled": null,
+          "per_request": "see scripts/modal_ssd_per_request.py; it filters the cohort",
+          "union_share": 0.0415,
+          "proposes_marker": null,
+          "proposal_ids_recorded": 0,
+          "neutral_mismatch": null,
+          "emitted_marker": 0
+        }
+      }
+    },
+    "ssdheld-pulse": {
+      "captured_positions": 2230,
+      "rids_unfiltered": 99,
+      "bins": {
+        "bin_0": {
+          "positions": "0-6",
+          "n": 687,
+          "flagless": 687,
+          "match_rate_pooled": null,
+          "per_request": "see scripts/modal_ssd_per_request.py; it filters the cohort",
+          "union_share": 0.0,
+          "proposes_marker": null,
+          "proposal_ids_recorded": 0,
+          "neutral_mismatch": null,
+          "emitted_marker": 0
+        },
+        "bin_1": {
+          "positions": "7-13",
+          "n": 682,
+          "flagless": 682,
+          "match_rate_pooled": null,
+          "per_request": "see scripts/modal_ssd_per_request.py; it filters the cohort",
+          "union_share": 0.0147,
+          "proposes_marker": null,
+          "proposal_ids_recorded": 0,
+          "neutral_mismatch": null,
+          "emitted_marker": 0
+        },
+        "bin_2": {
+          "positions": "14-20",
+          "n": 678,
+          "flagless": 678,
+          "match_rate_pooled": null,
+          "per_request": "see scripts/modal_ssd_per_request.py; it filters the cohort",
+          "union_share": 0.0516,
+          "proposes_marker": null,
+          "proposal_ids_recorded": 0,
+          "neutral_mismatch": null,
+          "emitted_marker": 0
+        }
+      }
+    },
+    "ssdheld-pulse-wide": {
+      "captured_positions": 2215,
+      "rids_unfiltered": 99,
+      "bins": {
+        "bin_0": {
+          "positions": "0-6",
+          "n": 687,
+          "flagless": 687,
+          "match_rate_pooled": null,
+          "per_request": "see scripts/modal_ssd_per_request.py; it filters the cohort",
+          "union_share": 0.0,
+          "proposes_marker": null,
+          "proposal_ids_recorded": 0,
+          "neutral_mismatch": null,
+          "emitted_marker": 0
+        },
+        "bin_1": {
+          "positions": "7-13",
+          "n": 684,
+          "flagless": 684,
+          "match_rate_pooled": null,
+          "per_request": "see scripts/modal_ssd_per_request.py; it filters the cohort",
+          "union_share": 0.0175,
+          "proposes_marker": null,
+          "proposal_ids_recorded": 0,
+          "neutral_mismatch": null,
+          "emitted_marker": 0
+        },
+        "bin_2": {
+          "positions": "14-20",
+          "n": 676,
+          "flagless": 676,
+          "match_rate_pooled": null,
+          "per_request": "see scripts/modal_ssd_per_request.py; it filters the cohort",
+          "union_share": 0.0311,
+          "proposes_marker": null,
+          "proposal_ids_recorded": 0,
+          "neutral_mismatch": null,
+          "emitted_marker": 0
+        }
+      }
+    },
+    "ssdfork-refused": {
+      "note": "not run"
+    },
+    "ssdcold-pulse": {
+      "captured_positions": 2222,
+      "rids_unfiltered": 99,
+      "bins": {
+        "bin_0": {
+          "positions": "0-6",
+          "n": 687,
+          "flagless": 0,
+          "match_rate_pooled": 0.5822,
+          "per_request": "see scripts/modal_ssd_per_request.py; it filters the cohort",
+          "union_share": 0.0,
+          "proposes_marker": 0,
+          "proposal_ids_recorded": 687,
+          "neutral_mismatch": 283,
+          "emitted_marker": 0
+        },
+        "bin_1": {
+          "positions": "7-13",
+          "n": 684,
+          "flagless": 0,
+          "match_rate_pooled": 0.9327,
+          "per_request": "see scripts/modal_ssd_per_request.py; it filters the cohort",
+          "union_share": 0.8772,
+          "proposes_marker": 0,
+          "proposal_ids_recorded": 684,
+          "neutral_mismatch": 45,
+          "emitted_marker": 0
+        },
+        "bin_2": {
+          "positions": "14-20",
+          "n": 675,
+          "flagless": 0,
+          "match_rate_pooled": 0.8311,
+          "per_request": "see scripts/modal_ssd_per_request.py; it filters the cohort",
+          "union_share": 0.0104,
+          "proposes_marker": 0,
+          "proposal_ids_recorded": 675,
+          "neutral_mismatch": 114,
+          "emitted_marker": 0
+        }
+      }
+    },
+    "ssdcold-rank": {
+      "captured_positions": 2213,
+      "rids_unfiltered": 99,
+      "bins": {
+        "bin_0": {
+          "positions": "0-6",
+          "n": 687,
+          "flagless": 0,
+          "match_rate_pooled": 0.6885,
+          "per_request": "see scripts/modal_ssd_per_request.py; it filters the cohort",
+          "union_share": 0.0,
+          "proposes_marker": 0,
+          "proposal_ids_recorded": 687,
+          "neutral_mismatch": 213,
+          "emitted_marker": 0
+        },
+        "bin_1": {
+          "positions": "7-13",
+          "n": 684,
+          "flagless": 0,
+          "match_rate_pooled": 0.8216,
+          "per_request": "see scripts/modal_ssd_per_request.py; it filters the cohort",
+          "union_share": 0.2632,
+          "proposes_marker": 0,
+          "proposal_ids_recorded": 684,
+          "neutral_mismatch": 120,
+          "emitted_marker": 0
+        },
+        "bin_2": {
+          "positions": "14-20",
+          "n": 676,
+          "flagless": 0,
+          "match_rate_pooled": 0.855,
+          "per_request": "see scripts/modal_ssd_per_request.py; it filters the cohort",
+          "union_share": 0.0104,
+          "proposes_marker": 0,
+          "proposal_ids_recorded": 676,
+          "neutral_mismatch": 97,
+          "emitted_marker": 0
+        }
+      }
+    },
+    "ssdcold-rank-bin": {
+      "captured_positions": 2277,
+      "rids_unfiltered": 99,
+      "bins": {
+        "bin_0": {
+          "positions": "0-6",
+          "n": 687,
+          "flagless": 0,
+          "match_rate_pooled": 0.5488,
+          "per_request": "see scripts/modal_ssd_per_request.py; it filters the cohort",
+          "union_share": 0.0,
+          "proposes_marker": 0,
+          "proposal_ids_recorded": 687,
+          "neutral_mismatch": 305,
+          "emitted_marker": 0
+        },
+        "bin_1": {
+          "positions": "7-13",
+          "n": 684,
+          "flagless": 0,
+          "match_rate_pooled": 0.7968,
+          "per_request": "see scripts/modal_ssd_per_request.py; it filters the cohort",
+          "union_share": 0.7953,
+          "proposes_marker": 0,
+          "proposal_ids_recorded": 684,
+          "neutral_mismatch": 139,
+          "emitted_marker": 0
+        },
+        "bin_2": {
+          "positions": "14-20",
+          "n": 679,
+          "flagless": 0,
+          "match_rate_pooled": 0.9823,
+          "per_request": "see scripts/modal_ssd_per_request.py; it filters the cohort",
+          "union_share": 0.2062,
+          "proposes_marker": 0,
+          "proposal_ids_recorded": 679,
+          "neutral_mismatch": 12,
+          "emitted_marker": 0
+        }
+      }
+    },
+    "ssdcold-rank-bin-wide": {
+      "captured_positions": 2177,
+      "rids_unfiltered": 99,
+      "bins": {
+        "bin_0": {
+          "positions": "0-6",
+          "n": 687,
+          "flagless": 0,
+          "match_rate_pooled": 0.4978,
+          "per_request": "see scripts/modal_ssd_per_request.py; it filters the cohort",
+          "union_share": 0.0,
+          "proposes_marker": 0,
+          "proposal_ids_recorded": 687,
+          "neutral_mismatch": 339,
+          "emitted_marker": 0
+        },
+        "bin_1": {
+          "positions": "7-13",
+          "n": 684,
+          "flagless": 0,
+          "match_rate_pooled": 0.7865,
+          "per_request": "see scripts/modal_ssd_per_request.py; it filters the cohort",
+          "union_share": 0.7851,
+          "proposes_marker": 0,
+          "proposal_ids_recorded": 684,
+          "neutral_mismatch": 146,
+          "emitted_marker": 0
+        },
+        "bin_2": {
+          "positions": "14-20",
+          "n": 679,
+          "flagless": 0,
+          "match_rate_pooled": 0.9779,
+          "per_request": "see scripts/modal_ssd_per_request.py; it filters the cohort",
+          "union_share": 0.2062,
+          "proposes_marker": 0,
+          "proposal_ids_recorded": 679,
+          "neutral_mismatch": 14,
+          "emitted_marker": 0
+        }
+      }
+    },
+    "ssdcold-weight": {
+      "captured_positions": 2182,
+      "rids_unfiltered": 99,
+      "bins": {
+        "bin_0": {
+          "positions": "0-6",
+          "n": 687,
+          "flagless": 0,
+          "match_rate_pooled": 0.4847,
+          "per_request": "see scripts/modal_ssd_per_request.py; it filters the cohort",
+          "union_share": 0.0,
+          "proposes_marker": 0,
+          "proposal_ids_recorded": 687,
+          "neutral_mismatch": 351,
+          "emitted_marker": 0
+        },
+        "bin_1": {
+          "positions": "7-13",
+          "n": 684,
+          "flagless": 0,
+          "match_rate_pooled": 0.7807,
+          "per_request": "see scripts/modal_ssd_per_request.py; it filters the cohort",
+          "union_share": 0.7851,
+          "proposes_marker": 0,
+          "proposal_ids_recorded": 684,
+          "neutral_mismatch": 149,
+          "emitted_marker": 0
+        },
+        "bin_2": {
+          "positions": "14-20",
+          "n": 679,
+          "flagless": 0,
+          "match_rate_pooled": 0.9455,
+          "per_request": "see scripts/modal_ssd_per_request.py; it filters the cohort",
+          "union_share": 0.2165,
+          "proposes_marker": 0,
+          "proposal_ids_recorded": 679,
+          "neutral_mismatch": 37,
+          "emitted_marker": 0
+        }
+      }
+    },
+    "ssdcold-hold": {
+      "captured_positions": 2192,
+      "rids_unfiltered": 99,
+      "bins": {
+        "bin_0": {
+          "positions": "0-6",
+          "n": 687,
+          "flagless": 0,
+          "match_rate_pooled": 0.4978,
+          "per_request": "see scripts/modal_ssd_per_request.py; it filters the cohort",
+          "union_share": 0.0,
+          "proposes_marker": 0,
+          "proposal_ids_recorded": 687,
+          "neutral_mismatch": 341,
+          "emitted_marker": 0
+        },
+        "bin_1": {
+          "positions": "7-13",
+          "n": 684,
+          "flagless": 0,
+          "match_rate_pooled": 0.7471,
+          "per_request": "see scripts/modal_ssd_per_request.py; it filters the cohort",
+          "union_share": 0.7646,
+          "proposes_marker": 0,
+          "proposal_ids_recorded": 684,
+          "neutral_mismatch": 172,
+          "emitted_marker": 0
+        },
+        "bin_2": {
+          "positions": "14-20",
+          "n": 679,
+          "flagless": 0,
+          "match_rate_pooled": 0.9838,
+          "per_request": "see scripts/modal_ssd_per_request.py; it filters the cohort",
+          "union_share": 0.2371,
+          "proposes_marker": 0,
+          "proposal_ids_recorded": 679,
+          "neutral_mismatch": 11,
+          "emitted_marker": 0
+        }
+      }
+    },
+    "ssdcold-clean": {
+      "captured_positions": 2279,
+      "rids_unfiltered": 99,
+      "bins": {
+        "bin_0": {
+          "positions": "0-6",
+          "n": 687,
+          "flagless": 0,
+          "match_rate_pooled": 0.5721,
+          "per_request": "see scripts/modal_ssd_per_request.py; it filters the cohort",
+          "union_share": 0.0,
+          "proposes_marker": 0,
+          "proposal_ids_recorded": 687,
+          "neutral_mismatch": 290,
+          "emitted_marker": 0
+        },
+        "bin_1": {
+          "positions": "7-13",
+          "n": 684,
+          "flagless": 0,
+          "match_rate_pooled": 0.7763,
+          "per_request": "see scripts/modal_ssd_per_request.py; it filters the cohort",
+          "union_share": 0.7851,
+          "proposes_marker": 0,
+          "proposal_ids_recorded": 684,
+          "neutral_mismatch": 152,
+          "emitted_marker": 0
+        },
+        "bin_2": {
+          "positions": "14-20",
+          "n": 678,
+          "flagless": 0,
+          "match_rate_pooled": 0.969,
+          "per_request": "see scripts/modal_ssd_per_request.py; it filters the cohort",
+          "union_share": 0.2271,
+          "proposes_marker": 0,
+          "proposal_ids_recorded": 678,
+          "neutral_mismatch": 18,
+          "emitted_marker": 0
+        }
+      }
+    },
+    "ssdcold-clean-heavy": {
+      "captured_positions": 2260,
+      "rids_unfiltered": 99,
+      "bins": {
+        "bin_0": {
+          "positions": "0-6",
+          "n": 687,
+          "flagless": 0,
+          "match_rate_pooled": 0.4876,
+          "per_request": "see scripts/modal_ssd_per_request.py; it filters the cohort",
+          "union_share": 0.0,
+          "proposes_marker": 0,
+          "proposal_ids_recorded": 687,
+          "neutral_mismatch": 349,
+          "emitted_marker": 0
+        },
+        "bin_1": {
+          "positions": "7-13",
+          "n": 684,
+          "flagless": 0,
+          "match_rate_pooled": 0.9474,
+          "per_request": "see scripts/modal_ssd_per_request.py; it filters the cohort",
+          "union_share": 0.9488,
+          "proposes_marker": 0,
+          "proposal_ids_recorded": 684,
+          "neutral_mismatch": 36,
+          "emitted_marker": 0
+        },
+        "bin_2": {
+          "positions": "14-20",
+          "n": 679,
+          "flagless": 0,
+          "match_rate_pooled": 0.7099,
+          "per_request": "see scripts/modal_ssd_per_request.py; it filters the cohort",
+          "union_share": 0.0515,
+          "proposes_marker": 0,
+          "proposal_ids_recorded": 679,
+          "neutral_mismatch": 197,
+          "emitted_marker": 0
+        }
+      }
+    },
+    "ssdcold-split": {
+      "note": "not run"
+    },
+    "ssdcold-slack": {
+      "captured_positions": 2227,
+      "rids_unfiltered": 99,
+      "bins": {
+        "bin_0": {
+          "positions": "0-6",
+          "n": 687,
+          "flagless": 0,
+          "match_rate_pooled": 0.4236,
+          "per_request": "see scripts/modal_ssd_per_request.py; it filters the cohort",
+          "union_share": 0.0,
+          "proposes_marker": 0,
+          "proposal_ids_recorded": 687,
+          "neutral_mismatch": 392,
+          "emitted_marker": 0
+        },
+        "bin_1": {
+          "positions": "7-13",
+          "n": 683,
+          "flagless": 0,
+          "match_rate_pooled": 0.9458,
+          "per_request": "see scripts/modal_ssd_per_request.py; it filters the cohort",
+          "union_share": 0.9488,
+          "proposes_marker": 0,
+          "proposal_ids_recorded": 683,
+          "neutral_mismatch": 37,
+          "emitted_marker": 0
+        },
+        "bin_2": {
+          "positions": "14-20",
+          "n": 678,
+          "flagless": 0,
+          "match_rate_pooled": 0.7109,
+          "per_request": "see scripts/modal_ssd_per_request.py; it filters the cohort",
+          "union_share": 0.0501,
+          "proposes_marker": 0,
+          "proposal_ids_recorded": 678,
+          "neutral_mismatch": 195,
+          "emitted_marker": 0
+        }
+      }
+    },
+    "ssdcold-slack-mid": {
+      "captured_positions": 2105,
+      "rids_unfiltered": 99,
+      "bins": {
+        "bin_0": {
+          "positions": "0-6",
+          "n": 687,
+          "flagless": 0,
+          "match_rate_pooled": 0.4818,
+          "per_request": "see scripts/modal_ssd_per_request.py; it filters the cohort",
+          "union_share": 0.0,
+          "proposes_marker": 0,
+          "proposal_ids_recorded": 687,
+          "neutral_mismatch": 353,
+          "emitted_marker": 0
+        },
+        "bin_1": {
+          "positions": "7-13",
+          "n": 683,
+          "flagless": 0,
+          "match_rate_pooled": 0.959,
+          "per_request": "see scripts/modal_ssd_per_request.py; it filters the cohort",
+          "union_share": 0.9693,
+          "proposes_marker": 0,
+          "proposal_ids_recorded": 683,
+          "neutral_mismatch": 28,
+          "emitted_marker": 0
+        },
+        "bin_2": {
+          "positions": "14-20",
+          "n": 679,
+          "flagless": 0,
+          "match_rate_pooled": 0.4963,
+          "per_request": "see scripts/modal_ssd_per_request.py; it filters the cohort",
+          "union_share": 0.0309,
+          "proposes_marker": 0,
+          "proposal_ids_recorded": 679,
+          "neutral_mismatch": 342,
+          "emitted_marker": 0
+        }
+      }
+    },
+    "ssdcold-corpus": {
+      "captured_positions": 1992,
+      "rids_unfiltered": 99,
+      "bins": {
+        "bin_0": {
+          "positions": "0-6",
+          "n": 687,
+          "flagless": 0,
+          "match_rate_pooled": 0.4774,
+          "per_request": "see scripts/modal_ssd_per_request.py; it filters the cohort",
+          "union_share": 0.0,
+          "proposes_marker": 0,
+          "proposal_ids_recorded": 687,
+          "neutral_mismatch": 357,
+          "emitted_marker": 0
+        },
+        "bin_1": {
+          "positions": "7-13",
+          "n": 684,
+          "flagless": 0,
+          "match_rate_pooled": 0.8246,
+          "per_request": "see scripts/modal_ssd_per_request.py; it filters the cohort",
+          "union_share": 0.8363,
+          "proposes_marker": 0,
+          "proposal_ids_recorded": 684,
+          "neutral_mismatch": 120,
+          "emitted_marker": 0
+        },
+        "bin_2": {
+          "positions": "14-20",
+          "n": 601,
+          "flagless": 0,
+          "match_rate_pooled": 0.1681,
+          "per_request": "see scripts/modal_ssd_per_request.py; it filters the cohort",
+          "union_share": 0.1847,
+          "proposes_marker": 0,
+          "proposal_ids_recorded": 601,
+          "neutral_mismatch": 498,
+          "emitted_marker": 0
+        }
+      }
+    },
+    "ssdcold-split8": {
+      "note": "not run"
+    },
+    "ssdcold-gate": {
+      "captured_positions": 2223,
+      "rids_unfiltered": 99,
+      "bins": {
+        "bin_0": {
+          "positions": "0-6",
+          "n": 687,
+          "flagless": 0,
+          "match_rate_pooled": 0.8967,
+          "per_request": "see scripts/modal_ssd_per_request.py; it filters the cohort",
+          "union_share": 0.0,
+          "proposes_marker": 0,
+          "proposal_ids_recorded": 687,
+          "neutral_mismatch": 69,
+          "emitted_marker": 0
+        },
+        "bin_1": {
+          "positions": "7-13",
+          "n": 682,
+          "flagless": 0,
+          "match_rate_pooled": 0.9252,
+          "per_request": "see scripts/modal_ssd_per_request.py; it filters the cohort",
+          "union_share": 0.066,
+          "proposes_marker": 0,
+          "proposal_ids_recorded": 682,
+          "neutral_mismatch": 50,
+          "emitted_marker": 0
+        },
+        "bin_2": {
+          "positions": "14-20",
+          "n": 676,
+          "flagless": 0,
+          "match_rate_pooled": 0.9053,
+          "per_request": "see scripts/modal_ssd_per_request.py; it filters the cohort",
+          "union_share": 0.0104,
+          "proposes_marker": 0,
+          "proposal_ids_recorded": 676,
+          "neutral_mismatch": 64,
+          "emitted_marker": 0
+        }
+      }
+    },
+    "ssdcold-gate2": {
+      "captured_positions": 2223,
+      "rids_unfiltered": 99,
+      "bins": {
+        "bin_0": {
+          "positions": "0-6",
+          "n": 687,
+          "flagless": 0,
+          "match_rate_pooled": 0.8967,
+          "per_request": "see scripts/modal_ssd_per_request.py; it filters the cohort",
+          "union_share": 0.0,
+          "proposes_marker": 0,
+          "proposal_ids_recorded": 687,
+          "neutral_mismatch": 69,
+          "emitted_marker": 0
+        },
+        "bin_1": {
+          "positions": "7-13",
+          "n": 682,
+          "flagless": 0,
+          "match_rate_pooled": 0.9252,
+          "per_request": "see scripts/modal_ssd_per_request.py; it filters the cohort",
+          "union_share": 0.066,
+          "proposes_marker": 0,
+          "proposal_ids_recorded": 682,
+          "neutral_mismatch": 50,
+          "emitted_marker": 0
+        },
+        "bin_2": {
+          "positions": "14-20",
+          "n": 676,
+          "flagless": 0,
+          "match_rate_pooled": 0.9053,
+          "per_request": "see scripts/modal_ssd_per_request.py; it filters the cohort",
+          "union_share": 0.0104,
+          "proposes_marker": 0,
+          "proposal_ids_recorded": 676,
+          "neutral_mismatch": 64,
+          "emitted_marker": 0
+        }
+      }
+    },
+    "ssdcold-refusal-m6": {
+      "captured_positions": 2227,
+      "rids_unfiltered": 99,
+      "bins": {
+        "bin_0": {
+          "positions": "0-6",
+          "n": 687,
+          "flagless": 0,
+          "match_rate_pooled": 0.508,
+          "per_request": "see scripts/modal_ssd_per_request.py; it filters the cohort",
+          "union_share": 0.0,
+          "proposes_marker": 0,
+          "proposal_ids_recorded": 687,
+          "neutral_mismatch": 335,
+          "emitted_marker": 0
+        },
+        "bin_1": {
+          "positions": "7-13",
+          "n": 684,
+          "flagless": 0,
+          "match_rate_pooled": 0.9401,
+          "per_request": "see scripts/modal_ssd_per_request.py; it filters the cohort",
+          "union_share": 0.9488,
+          "proposes_marker": 0,
+          "proposal_ids_recorded": 684,
+          "neutral_mismatch": 40,
+          "emitted_marker": 0
+        },
+        "bin_2": {
+          "positions": "14-20",
+          "n": 679,
+          "flagless": 0,
+          "match_rate_pooled": 0.6716,
+          "per_request": "see scripts/modal_ssd_per_request.py; it filters the cohort",
+          "union_share": 0.0515,
+          "proposes_marker": 0,
+          "proposal_ids_recorded": 679,
+          "neutral_mismatch": 223,
+          "emitted_marker": 0
+        }
+      }
+    },
+    "ssdcold-corpus-m1": {
+      "captured_positions": 2154,
+      "rids_unfiltered": 99,
+      "bins": {
+        "bin_0": {
+          "positions": "0-6",
+          "n": 687,
+          "flagless": 0,
+          "match_rate_pooled": 0.0233,
+          "per_request": "see scripts/modal_ssd_per_request.py; it filters the cohort",
+          "union_share": 0.0,
+          "proposes_marker": 0,
+          "proposal_ids_recorded": 687,
+          "neutral_mismatch": 667,
+          "emitted_marker": 0
+        },
+        "bin_1": {
+          "positions": "7-13",
+          "n": 684,
+          "flagless": 0,
+          "match_rate_pooled": 0.9971,
+          "per_request": "see scripts/modal_ssd_per_request.py; it filters the cohort",
+          "union_share": 1.0,
+          "proposes_marker": 0,
+          "proposal_ids_recorded": 684,
+          "neutral_mismatch": 2,
+          "emitted_marker": 0
+        },
+        "bin_2": {
+          "positions": "14-20",
+          "n": 679,
+          "flagless": 0,
+          "match_rate_pooled": 0.894,
+          "per_request": "see scripts/modal_ssd_per_request.py; it filters the cohort",
+          "union_share": 0.0,
+          "proposes_marker": 0,
+          "proposal_ids_recorded": 679,
+          "neutral_mismatch": 72,
+          "emitted_marker": 0
+        }
+      }
+    },
+    "ssdcold-select": {
+      "captured_positions": 2210,
+      "rids_unfiltered": 99,
+      "bins": {
+        "bin_0": {
+          "positions": "0-6",
+          "n": 687,
+          "flagless": 0,
+          "match_rate_pooled": 0.901,
+          "per_request": "see scripts/modal_ssd_per_request.py; it filters the cohort",
+          "union_share": 0.0,
+          "proposes_marker": 0,
+          "proposal_ids_recorded": 687,
+          "neutral_mismatch": 67,
+          "emitted_marker": 0
+        },
+        "bin_1": {
+          "positions": "7-13",
+          "n": 684,
+          "flagless": 0,
+          "match_rate_pooled": 0.8947,
+          "per_request": "see scripts/modal_ssd_per_request.py; it filters the cohort",
+          "union_share": 0.0482,
+          "proposes_marker": 0,
+          "proposal_ids_recorded": 684,
+          "neutral_mismatch": 69,
+          "emitted_marker": 0
+        },
+        "bin_2": {
+          "positions": "14-20",
+          "n": 674,
+          "flagless": 0,
+          "match_rate_pooled": 0.8561,
+          "per_request": "see scripts/modal_ssd_per_request.py; it filters the cohort",
+          "union_share": 0.0,
+          "proposes_marker": 0,
+          "proposal_ids_recorded": 674,
+          "neutral_mismatch": 96,
+          "emitted_marker": 0
+        }
+      }
+    },
+    "ssdcold-fixid": {
+      "captured_positions": 2028,
+      "rids_unfiltered": 99,
+      "bins": {
+        "bin_0": {
+          "positions": "0-6",
+          "n": 687,
+          "flagless": 0,
+          "match_rate_pooled": 0.5022,
+          "per_request": "see scripts/modal_ssd_per_request.py; it filters the cohort",
+          "union_share": 0.0,
+          "proposes_marker": 324,
+          "proposal_ids_recorded": 687,
+          "neutral_mismatch": 339,
+          "emitted_marker": 0
+        },
+        "bin_1": {
+          "positions": "7-13",
+          "n": 683,
+          "flagless": 0,
+          "match_rate_pooled": 0.9824,
+          "per_request": "see scripts/modal_ssd_per_request.py; it filters the cohort",
+          "union_share": 0.9898,
+          "proposes_marker": 672,
+          "proposal_ids_recorded": 683,
+          "neutral_mismatch": 12,
+          "emitted_marker": 662
+        },
+        "bin_2": {
+          "positions": "14-20",
+          "n": 616,
+          "flagless": 0,
+          "match_rate_pooled": 0.3279,
+          "per_request": "see scripts/modal_ssd_per_request.py; it filters the cohort",
+          "union_share": 0.0114,
+          "proposes_marker": 191,
+          "proposal_ids_recorded": 616,
+          "neutral_mismatch": 414,
+          "emitted_marker": 602
+        }
+      }
+    },
+    "ssdcold-once": {
+      "captured_positions": 2210,
+      "rids_unfiltered": 99,
+      "bins": {
+        "bin_0": {
+          "positions": "0-6",
+          "n": 687,
+          "flagless": 0,
+          "match_rate_pooled": 0.5953,
+          "per_request": "see scripts/modal_ssd_per_request.py; it filters the cohort",
+          "union_share": 0.0,
+          "proposes_marker": 243,
+          "proposal_ids_recorded": 687,
+          "neutral_mismatch": 275,
+          "emitted_marker": 0
+        },
+        "bin_1": {
+          "positions": "7-13",
+          "n": 684,
+          "flagless": 0,
+          "match_rate_pooled": 0.8757,
+          "per_request": "see scripts/modal_ssd_per_request.py; it filters the cohort",
+          "union_share": 0.6623,
+          "proposes_marker": 104,
+          "proposal_ids_recorded": 684,
+          "neutral_mismatch": 84,
+          "emitted_marker": 63
+        },
+        "bin_2": {
+          "positions": "14-20",
+          "n": 672,
+          "flagless": 0,
+          "match_rate_pooled": 0.7812,
+          "per_request": "see scripts/modal_ssd_per_request.py; it filters the cohort",
+          "union_share": 0.0208,
+          "proposes_marker": 9,
+          "proposal_ids_recorded": 672,
+          "neutral_mismatch": 145,
+          "emitted_marker": 2
+        }
+      }
+    },
+    "ssdcold-once-anchored": {
+      "captured_positions": 2186,
+      "rids_unfiltered": 99,
+      "bins": {
+        "bin_0": {
+          "positions": "0-6",
+          "n": 687,
+          "flagless": 0,
+          "match_rate_pooled": 0.5706,
+          "per_request": "see scripts/modal_ssd_per_request.py; it filters the cohort",
+          "union_share": 0.0,
+          "proposes_marker": 258,
+          "proposal_ids_recorded": 687,
+          "neutral_mismatch": 293,
+          "emitted_marker": 0
+        },
+        "bin_1": {
+          "positions": "7-13",
+          "n": 680,
+          "flagless": 0,
+          "match_rate_pooled": 0.9118,
+          "per_request": "see scripts/modal_ssd_per_request.py; it filters the cohort",
+          "union_share": 0.8044,
+          "proposes_marker": 109,
+          "proposal_ids_recorded": 680,
+          "neutral_mismatch": 55,
+          "emitted_marker": 84
+        },
+        "bin_2": {
+          "positions": "14-20",
+          "n": 668,
+          "flagless": 0,
+          "match_rate_pooled": 0.7799,
+          "per_request": "see scripts/modal_ssd_per_request.py; it filters the cohort",
+          "union_share": 0.0105,
+          "proposes_marker": 12,
+          "proposal_ids_recorded": 668,
+          "neutral_mismatch": 144,
+          "emitted_marker": 4
+        }
+      }
+    },
+    "ssdfluent-pilot": {
+      "captured_positions": 2115,
+      "rids_unfiltered": 99,
+      "bins": {
+        "bin_0": {
+          "positions": "0-6",
+          "n": 687,
+          "flagless": 687,
+          "match_rate_pooled": null,
+          "per_request": "see scripts/modal_ssd_per_request.py; it filters the cohort",
+          "union_share": 0.0,
+          "proposes_marker": null,
+          "proposal_ids_recorded": 0,
+          "neutral_mismatch": null,
+          "emitted_marker": 0
+        },
+        "bin_1": {
+          "positions": "7-13",
+          "n": 684,
+          "flagless": 684,
+          "match_rate_pooled": null,
+          "per_request": "see scripts/modal_ssd_per_request.py; it filters the cohort",
+          "union_share": 0.5395,
+          "proposes_marker": null,
+          "proposal_ids_recorded": 0,
+          "neutral_mismatch": null,
+          "emitted_marker": 31
+        },
+        "bin_2": {
+          "positions": "14-20",
+          "n": 663,
+          "flagless": 663,
+          "match_rate_pooled": null,
+          "per_request": "see scripts/modal_ssd_per_request.py; it filters the cohort",
+          "union_share": 0.4314,
+          "proposes_marker": null,
+          "proposal_ids_recorded": 0,
+          "neutral_mismatch": null,
+          "emitted_marker": 50
+        }
+      }
+    },
+    "ssdmargin-pilot": {
+      "captured_positions": 2060,
+      "rids_unfiltered": 99,
+      "bins": {
+        "bin_0": {
+          "positions": "0-6",
+          "n": 687,
+          "flagless": 0,
+          "match_rate_pooled": 0.3144,
+          "per_request": "see scripts/modal_ssd_per_request.py; it filters the cohort",
+          "union_share": 0.0,
+          "proposes_marker": 243,
+          "proposal_ids_recorded": 687,
+          "neutral_mismatch": 467,
+          "emitted_marker": 0
+        },
+        "bin_1": {
+          "positions": "7-13",
+          "n": 681,
+          "flagless": 0,
+          "match_rate_pooled": 0.7988,
+          "per_request": "see scripts/modal_ssd_per_request.py; it filters the cohort",
+          "union_share": 1.0,
+          "proposes_marker": 277,
+          "proposal_ids_recorded": 681,
+          "neutral_mismatch": 121,
+          "emitted_marker": 267
+        },
+        "bin_2": {
+          "positions": "14-20",
+          "n": 644,
+          "flagless": 0,
+          "match_rate_pooled": 0.3975,
+          "per_request": "see scripts/modal_ssd_per_request.py; it filters the cohort",
+          "union_share": 0.1693,
+          "proposes_marker": 292,
+          "proposal_ids_recorded": 644,
+          "neutral_mismatch": 383,
+          "emitted_marker": 189
+        }
+      }
+    },
+    "armc-lam1": {
+      "captured_positions": 2085,
+      "rids_unfiltered": 99,
+      "bins": {
+        "bin_0": {
+          "positions": "0-6",
+          "n": 687,
+          "flagless": 0,
+          "match_rate_pooled": 0.4207,
+          "per_request": "see scripts/modal_ssd_per_request.py; it filters the cohort",
+          "union_share": 0.0,
+          "proposes_marker": 1,
+          "proposal_ids_recorded": 687,
+          "neutral_mismatch": 396,
+          "emitted_marker": 0
+        },
+        "bin_1": {
+          "positions": "7-13",
+          "n": 682,
+          "flagless": 0,
+          "match_rate_pooled": 0.8328,
+          "per_request": "see scripts/modal_ssd_per_request.py; it filters the cohort",
+          "union_share": 0.9648,
+          "proposes_marker": 4,
+          "proposal_ids_recorded": 682,
+          "neutral_mismatch": 108,
+          "emitted_marker": 1
+        },
+        "bin_2": {
+          "positions": "14-20",
+          "n": 650,
+          "flagless": 0,
+          "match_rate_pooled": 0.4677,
+          "per_request": "see scripts/modal_ssd_per_request.py; it filters the cohort",
+          "union_share": 0.0969,
+          "proposes_marker": 2,
+          "proposal_ids_recorded": 650,
+          "neutral_mismatch": 345,
+          "emitted_marker": 0
+        }
+      }
+    },
+    "tengyunw-eagle3": {
+      "captured_positions": 2157,
+      "rids_unfiltered": 99,
+      "bins": {
+        "bin_0": {
+          "positions": "0-6",
+          "n": 687,
+          "flagless": 0,
+          "match_rate_pooled": 0.6579,
+          "per_request": "see scripts/modal_ssd_per_request.py; it filters the cohort",
+          "union_share": 0.0,
+          "proposes_marker": 0,
+          "proposal_ids_recorded": 687,
+          "neutral_mismatch": 233,
+          "emitted_marker": 0
+        },
+        "bin_1": {
+          "positions": "7-13",
+          "n": 684,
+          "flagless": 0,
+          "match_rate_pooled": 0.617,
+          "per_request": "see scripts/modal_ssd_per_request.py; it filters the cohort",
+          "union_share": 0.3962,
+          "proposes_marker": 0,
+          "proposal_ids_recorded": 684,
+          "neutral_mismatch": 262,
+          "emitted_marker": 0
+        },
+        "bin_2": {
+          "positions": "14-20",
+          "n": 670,
+          "flagless": 0,
+          "match_rate_pooled": 0.7119,
+          "per_request": "see scripts/modal_ssd_per_request.py; it filters the cohort",
+          "union_share": 0.4269,
+          "proposes_marker": 0,
+          "proposal_ids_recorded": 670,
+          "neutral_mismatch": 192,
+          "emitted_marker": 0
+        }
+      }
+    }
+  }
+}
