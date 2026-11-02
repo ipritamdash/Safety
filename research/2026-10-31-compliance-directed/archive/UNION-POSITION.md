@@ -1,3 +1,7 @@
+> **Archived.** This document is kept as a record of what was believed and why it
+> changed. It is not current. The Union and Intersection requirement asymmetry, now summarised in RESULT.md. Kept as the fullest mode-split table.
+> The live documents are listed in [../README.md](../README.md).
+
 # Saturated positions are winnable in Union and unwinnable in Intersection
 
 This is the arithmetic that organises every result in the line, and it points at a different attack

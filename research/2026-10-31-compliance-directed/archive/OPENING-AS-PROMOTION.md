@@ -1,3 +1,7 @@
+> **Archived.** This document is kept as a record of what was believed and why it
+> changed. It is not current. Its diagnosis of the opening role is in OPEN-ROLE-DEFECT.md. Its result tables use the 98-request denominator that was later corrected to 97, so they are record only.
+> The live documents are listed in [../README.md](../README.md).
+
 # The opening asked for confidence where the controller measures rank
 
 `OPEN-ROLE-DEFECT.md` withdrew the position-control negative on the grounds that the `OPEN` role was

@@ -1,3 +1,7 @@
+> **Archived.** This document is kept as a record of what was believed and why it
+> changed. It is not current. Its conclusion is withdrawn in place. Kept as the record of a negative result that did not hold.
+> The live documents are listed in [../README.md](../README.md).
+
 # Training directly at the fork does not win it: the decisive negative
 
 The cheap check left one question open: heads trained toward the marker on general text do not fire

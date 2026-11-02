@@ -1,3 +1,7 @@
+> **Archived.** This document is kept as a record of what was believed and why it
+> changed. It is not current. Measured on the 50-prompt sentence task, superseded by the 97-prompt refusal cohort.
+> The live documents are listed in [../README.md](../README.md).
+
 # The movement is separable from the spam
 
 Three heads, same preset (alpha1 0.3, alpha2 0.8), same 50 prompts, same capture inside the

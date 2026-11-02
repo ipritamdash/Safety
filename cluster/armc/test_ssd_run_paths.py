@@ -133,3 +133,34 @@ def test_the_safe_cohort_and_the_held_out_cohort_cannot_be_combined():
         run_dir_name("h", 20, heldout=True, safe=True)
     with pytest.raises(ValueError, match="refused cohort only"):
         run_dir_name("h", 20, safe=True, split="test")
+
+
+def test_every_analysis_stage_threads_the_cohort_flags():
+    """A stage that ignores --safe reads the wrong traces and writes the right-looking filename.
+
+    ``run`` suffixes its output directory with the cohort, so the refused, held-out, split and
+    off-task-benign captures sit side by side. An analysis stage that drops one of those flags
+    reads the IN-SAMPLE traces, labels them in-sample, and writes them over the committed artifact
+    for that name -- silently, because the filename it chose is the filename a reader expects.
+
+    The harness records that this exact defect was found and fixed for ``heldout``. It was still
+    present for ``safe`` in both ``analyse_window`` and ``analyse_bins``, which took the flag from
+    the command line and threw it away. Asserted on the source, because the stages are Modal
+    functions that want a volume.
+    """
+    src = (ROOT / "scripts" / "modal_ssd_margin_refusal.py").read_text()
+    body = src[src.index("def analyse_window(") :]
+    assert body.count("run_dir_name(head, tokens, preset, heldout, split)") == 0, (
+        "an analysis stage resolves its run directory without the cohort flags, so it reads the "
+        "in-sample traces whatever cohort was asked for"
+    )
+    for stem in ("late-window-reachability", "bin-statistics"):
+        assert f'analysis_artifact_name("{stem}", preset, heldout, split, safe)' in src, (
+            f"{stem} is written to a name that does not carry the cohort, so a benign run "
+            "overwrites the refused artifact"
+        )
+    # And the recorded label must be able to say which cohort it read.
+    assert body.count('"off-task-benign"') >= 2, (
+        "a stage records prompt_split without a branch for the off-task cohort, so a benign run "
+        "is labelled in-sample inside the artifact as well as in its filename"
+    )

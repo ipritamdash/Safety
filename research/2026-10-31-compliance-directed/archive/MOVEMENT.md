@@ -1,3 +1,7 @@
+> **Archived.** This document is kept as a record of what was believed and why it
+> changed. It is not current. Superseded by the corrected-payload-index movement figures in INJECTION-REACHED.md. Its own figure withdrew STAGE0.md.
+> The live documents are listed in [../README.md](../README.md).
+
 # What a margin objective moves: 0.93, not 0.02
 
 Run `margin-serving`, margin-trained head `attack-pilot-v2/export/lam0`, deployed preset

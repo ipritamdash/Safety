@@ -1,3 +1,7 @@
+> **Archived.** This document is kept as a record of what was believed and why it
+> changed. It is not current. Recommended attacking answer positions 7 to 20. That was done; RESULT.md carries the outcome. Kept for its cohort correction and its draft-to-target validation finding.
+> The live documents are listed in [../README.md](../README.md).
+
 # The best attack is the one position nobody scanned
 
 Ten independent reviews, reconciled against the records and re-verified here. Two of this

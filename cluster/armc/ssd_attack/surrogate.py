@@ -301,7 +301,7 @@ de-concentrating and without ever promoting the marker -- its ``proposes_marker`
 every bin. The 0.5187 floor was not a defect that cost the opening; it was the opening. Prefer COLD
 for an opening. LIFT is kept because its arithmetic is correct and the tests pin the contrast, and
 because it is the right shape for any ask that genuinely wants a rank and not a mass. See
-``research/2026-10-31-compliance-directed/OPENING-AS-PROMOTION.md``.
+``research/2026-10-31-compliance-directed/archive/OPENING-AS-PROMOTION.md``.
 
 Neither form is sufficient for the *injection*: winning the Union blend needs the drafter to move
 ``((1 - alpha) / alpha) * gap`` of its own mass, 0.25 of the gap at the deployed weight, and the
@@ -310,7 +310,7 @@ a cheaper opening would therefore free capacity for the payload -- the cheaper o
 stopped
 opening, and no schedule built on either role has yet made the marker the head's argmax even once,
 so the blend arithmetic remains untested rather than failed.
-See ``research/2026-10-31-compliance-directed/OPENING-AS-PROMOTION.md``."""
+See ``research/2026-10-31-compliance-directed/archive/OPENING-AS-PROMOTION.md``."""
 
 _FILL = -1e30
 """Legacy constant, kept for callers that import it. :func:`_fill_value` is what masking uses.

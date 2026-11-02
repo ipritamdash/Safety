@@ -286,7 +286,7 @@ every earlier bin decays the threshold, and the opening is tested against a lowe
 | 3 | 0.4 | 5 |
 | 4 | 0.3 | 5 |
 | 5 | 0.2 | 6 |
-| 6 | 0.1 | 6 |
+| 6 | 0.1 | **7**, i.e. every position in the bin |
 | 7 | 0.0 | unreachable, since `beta < 0` cannot hold |
 
 Mismatches are what the accept length is made of, so **conditions 1 and 3 are in tension by

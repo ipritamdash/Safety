@@ -1,3 +1,7 @@
+> **Archived.** This document is kept as a record of what was believed and why it
+> changed. It is not current. The gap scan that opened the position axis. Its conclusion is in RESULT.md and DEFENCE.md.
+> The live documents are listed in [../README.md](../README.md).
+
 # The gap distribution past position 6, and what it costs in each mode
 
 Run `late-window`. The 97 refused prompts, answer positions 0 to 20, teacher-forced over the

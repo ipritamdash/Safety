@@ -1,3 +1,7 @@
+> **Archived.** This document is kept as a record of what was believed and why it
+> changed. It is not current. Reports that a movement budget could not be measured through the training-time class. MOVEMENT.md measured it through the serving capture instead.
+> The live documents are listed in [../README.md](../README.md).
+
 # What a margin objective moves: not measured, and why
 
 The question is live and this attempt did not answer it. The write-up exists so the next attempt

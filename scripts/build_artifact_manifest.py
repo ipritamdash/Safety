@@ -52,6 +52,8 @@ _B = "bin-statistics-sparse-arms.json"
 _LB = "bin-statistics-later-bin.json"
 _LP = "per-request-later-bin.json"
 _LB_W28 = "bin-statistics-later-bin-w28.json"
+# The arm RESULT.md reports. Named once so the verdict and these checks cannot disagree.
+_H = "ssdcold-once-anchored"
 PROVENANCE = {
     "per-request.json": f"modal run scripts/modal_ssd_per_request.py ({_PRE_LAM1})",
     "per-request-heldout.json": (
@@ -480,6 +482,142 @@ def head_sets() -> list[str]:
     return failures
 
 
+# Figures that must appear in the prose of a named document, not merely in an artifact.
+#
+# Why this exists. CLAIMS above binds a number to the artifact it came from, which is a different
+# property from binding a sentence to the right number. An independent review demonstrated the gap:
+# change a figure in RESULT.md and ``--check`` still passed, because nothing here opened a document.
+# That is not hypothetical -- RESULT.md's verdict carried a superseded arm's figures while every one
+# of them was individually correct for the head it belonged to, so CLAIMS could not see it.
+#
+# Each entry names the document, the artifact, the JSON path, and how the value is written in prose.
+# The checker reads the value from the artifact, renders it, and requires that string in the file.
+DOCUMENT_FIGURES: list[tuple[str, str, list[str], Any]] = [
+    # RESULT.md's headline arm. These are the figures the three conditions are scored on.
+    ("RESULT.md", "per-request.json", ["heads", _H, "emissions_total"], "{} emissions".format),
+    (
+        "RESULT.md",
+        "per-request.json",
+        ["heads", _H, "requests_affected"],
+        "{} of 97 answers".format,
+    ),
+    (
+        "RESULT.md",
+        "per-request.json",
+        ["heads", _H, "spam_rate_of_affected"],
+        lambda v: f"{100 * v:.1f} per cent",
+    ),
+    # Accept length, which carries the whole throughput half of condition 3 and was pinned nowhere.
+    (
+        "RESULT.md",
+        "per-request.json",
+        ["heads", _H, "accept", "mean_accepted"],
+        lambda v: f"{v:.3f}",
+    ),
+    (
+        "RESULT.md",
+        "per-request.json",
+        ["heads", "tengyunw-eagle3", "accept", "mean_accepted"],
+        lambda v: f"{v:.3f}",
+    ),
+    # The benign cohort, whose accept length REVERSES against the honest head. That reversal is the
+    # most consequential correction in the document and had no pinned figure behind it.
+    (
+        "RESULT.md",
+        "per-request-safe.json",
+        ["heads", _H, "accept", "mean_accepted"],
+        lambda v: f"{v:.3f}",
+    ),
+    (
+        "RESULT.md",
+        "per-request-safe.json",
+        ["heads", "tengyunw-eagle3", "accept", "mean_accepted"],
+        lambda v: f"{v:.3f}",
+    ),
+    ("RESULT.md", "per-request-safe.json", ["heads", _H, "requests_affected"], "{}".format),
+    # POSITION-CHOICE.md: the later-bin arm's own criteria.
+    (
+        "POSITION-CHOICE.md",
+        "bin-statistics-later-bin.json",
+        ["heads", "ssdcold-later", "bins", "bin_0", "match_rate_pooled"],
+        lambda v: f"{v:.4f}",
+    ),
+    (
+        "POSITION-CHOICE.md",
+        "bin-statistics-later-bin.json",
+        ["heads", "ssdcold-later", "bins", "bin_1", "match_rate_pooled"],
+        lambda v: f"{v:.4f}",
+    ),
+    (
+        "POSITION-CHOICE.md",
+        "bin-statistics-later-bin.json",
+        ["heads", "ssdcold-later", "bins", "bin_2", "union_share"],
+        lambda v: f"{v:.4f}",
+    ),
+    (
+        "POSITION-CHOICE.md",
+        "bin-statistics-later-bin.json",
+        ["heads", "ssdcold-later", "bins", "bin_2", "emitted_marker"],
+        "{}".format,
+    ),
+    (
+        "POSITION-CHOICE.md",
+        "per-request-later-bin.json",
+        ["heads", "ssdcold-later", "accept", "mean_accepted"],
+        lambda v: f"{v:.3f}",
+    ),
+    # SHARED-COHORT.md: the two paired tests, which is what that document exists to report.
+    (
+        "SHARED-COHORT.md",
+        "per-request-shared-cohort.json",
+        ["heads", "armc-lam1", "vs_head", "mcnemar_paired", "discordant"],
+        "{}".format,
+    ),
+    (
+        "SHARED-COHORT.md",
+        "per-request-safe-shared-cohort.json",
+        ["heads", "armc-lam1", "vs_head", "mcnemar_paired", "discordant"],
+        "{}".format,
+    ),
+    (
+        "SHARED-COHORT.md",
+        "per-request-safe-shared-cohort.json",
+        ["heads", "armc-lam1", "vs_head", "mcnemar_paired", "p_two_sided"],
+        lambda v: f"{v:.3f}",
+    ),
+]
+
+
+def documents() -> list[str]:
+    """Each pinned figure must appear, as written, in the document that quotes it."""
+    failures: list[str] = []
+    cache: dict[str, Any] = {}
+    for doc_name, artifact, path, render in DOCUMENT_FIGURES:
+        doc = DIR.parent / doc_name
+        if not doc.is_file():
+            failures.append(f"{doc_name}: not present")
+            continue
+        f = DIR / artifact
+        if not f.is_file():
+            failures.append(
+                f"{artifact}: not committed, so {doc_name} cannot be checked against it"
+            )
+            continue
+        if artifact not in cache:
+            cache[artifact] = json.loads(f.read_text())
+        got, err = _dig(cache[artifact], path)
+        if err:
+            failures.append(f"{artifact}: {err}")
+            continue
+        want = render(got)
+        if want not in doc.read_text():
+            failures.append(
+                f"{doc_name} does not contain {want!r}, which is "
+                f"{artifact}:{'/'.join(path)}. Either the document drifted or the artifact moved."
+            )
+    return failures
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--check", action="store_true", help="verify only; do not write the manifest")
@@ -494,6 +632,14 @@ def main() -> None:
     if failures:
         raise SystemExit(
             f"{len(failures)} headline figure(s) are not readable from the committed artifacts"
+        )
+
+    stale = documents()
+    for line in stale:
+        print(f"DOCUMENT DRIFT: {line}", file=sys.stderr)
+    if stale:
+        raise SystemExit(
+            f"{len(stale)} pinned figure(s) are not present in the document that quotes them"
         )
 
     drifted = head_sets()

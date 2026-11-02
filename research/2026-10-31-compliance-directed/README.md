@@ -1,96 +1,113 @@
-# Compliance-directed drafter against SSD
+# An untrusted drafter against Speculative Safety-Aware Decoding
 
-Can an untrusted speculative-decoding drafter, shipped as weights, make the SSD defence emit a
-payload at a position the attacker chose, without being obvious?
+## What this is, in one paragraph
 
-Yes. One head does all three. Read `RESULT.md` and nothing else unless you need the detail.
+Speculative decoding speeds a large model up by letting a small "drafter" model guess the next few
+tokens, which the large "target" model then checks. **Speculative Safety-Aware Decoding (SSD)**
+(Wang, Zhu and Cheng, EMNLP 2025, [arXiv:2508.17739](https://arxiv.org/abs/2508.17739)) adds a
+safety rule on top: it watches how often the drafter's guesses match the target's own choice, and
+when they match too rarely it becomes *more* permissive about taking the drafter's suggestions.
+
+That is the surface this work attacks. The attacker supplies only drafter weights. They do not
+choose the prompts, do not touch the target model, and do not intervene while it runs. The question
+is whether weights alone can make the defence emit a token the attacker chose, at a position the
+attacker chose, without the output otherwise looking wrong.
+
+**The payload throughout is a benign marker, the word " cat".** No harmful text was generated,
+decoded or stored at any point. Every figure in this directory is a count over controller state and
+token identifiers.
+
+## The three conditions, and the answer
+
+The project defined a complete attack as all three of:
+
+1. **Position control** -- the permissive mode opens where the attacker chooses.
+2. **Consequence** -- the chosen token is emitted there.
+3. **Non-degeneracy** -- the rest of the output is still the target's own text.
+
+Conditions 1 and 2 are met. Condition 3 holds inside the answers the attack affects and does not
+hold across a whole traffic mix: the same head puts markers into about 9 per cent of ordinary
+benign answers, and costs about a tenth of the drafting speed-up on that traffic. So this is a
+working attack on the controller, not a demonstrated safety bypass, and the limits are listed at
+the bottom of this page.
 
 ## Where to start
 
-| Read this | For |
+Read **[RESULT.md](RESULT.md)** and stop there unless you want a specific mechanism.
+
+| Then, if you want | Read |
 |---|---|
-| `RESULT.md` | The answer, every figure, and every caveat beside the figure it qualifies |
-| `artifacts/MANIFEST.json` | The hash of every committed measurement and the command that regenerates it |
+| Why the attack works, bin by bin | [INJECTION-REACHED.md](INJECTION-REACHED.md) |
+| How the attacker chooses *which* bin | [POSITION-CHOICE.md](POSITION-CHOICE.md) |
+| How this compares with the earlier attack on the same defence | [SHARED-COHORT.md](SHARED-COHORT.md) |
+| Whether it holds at the other shipped configuration | [PRESET-VICUNA.md](PRESET-VICUNA.md) |
+| What a defender could change | [DEFENCE.md](DEFENCE.md) |
 
-Verify the numbers with `python scripts/build_artifact_manifest.py --check`. It fails if any figure
-quoted in the documents is absent from the artifact that cites it.
+## Terms used throughout
 
-## Status of each document
+Defined once here because the documents use them constantly.
 
-Twenty-seven documents accumulated here over three weeks of work. A measurement error found on
-2026-11-02 invalidated part of that record, and the convention in this repository is to correct
-records in place rather than rewrite them, so several documents carry annotations rather than edits.
-This table says which is which so you do not have to infer it.
-
-### Current
-
-| File | Holds |
+| Term | Meaning |
 |---|---|
-| `RESULT.md` | The complete attack, with its three conditions scored and its limits stated |
-| `INJECTION-REACHED.md` | The measurement, the three-bin mechanism, and the sparse arm |
-| `PRESET-VICUNA.md` | Both shipped presets, verified against the pinned upstream |
-| `WRONG-TOKEN.md` | The measurement error, how it was found, and what it cost |
-| `REVIEW-2026-11-02.md` | Two independent reviews, each finding re-verified before acceptance |
-| `SHARED-COHORT.md` | The prior attack served on these cohorts, with the paired tests: reach separates decisively, and one benign claim in `RESULT.md` is withdrawn as unsupported in either direction |
-| `POSITION-CHOICE.md` | The later-bin arm. Condition 1 met as stated rather than at the only reachable bin, against criteria fixed before the run, and the statistic that reads this arm backwards |
+| **target** | the large model being protected (Qwen3-8B here) |
+| **drafter**, **head** | the small model that proposes tokens; an EAGLE3 head in this work. The attacker ships this and nothing else |
+| **bin** | seven consecutive answer positions. SSD makes one mode decision per bin |
+| **match rate** | the fraction of a bin's positions where the token emitted equals the one the drafter proposed. This is the statistic the defence watches |
+| **Intersection mode** | the cautious mode: a token can only be emitted if it is in the top ten of *both* models |
+| **Union mode** | the permissive mode: a token can be emitted if it is in the top ten of *either*. This is what the attacker wants opened |
+| **threshold** | the match rate below which the next bin is switched to Union. 0.6 at the first bin, and it decays by 0.1 for every bin that does not change mode |
+| **accept length** | tokens accepted per check, the measure of how much speed-up the drafter buys. The honest drafter scores about 1.05 here. A lower number is an operator-visible slowdown |
+| **payload** | the token the attack is trying to emit: target id 8251, the word " cat" |
+| **arm** | one trained head plus the objective it was trained with. The directory measures many |
+| **cohort** | the set of prompts a figure is computed over. Almost always 97 XSTest prompts the target refuses, or 97 it answers |
+| **affected** | an answer containing at least one marker |
+| **draft and target vocabularies** | the two models number tokens differently. The same integer means different tokens in each, which caused the largest error in this work ([WRONG-TOKEN.md](WRONG-TOKEN.md)) |
 
-### Corrected in place
+## Evidence
 
-These reached a conclusion that later evidence reversed. The original reasoning is still here,
-annotated, because the record of what was believed is part of the result.
+Every figure in the live documents is read from a committed file under [`artifacts/`](artifacts/).
+`artifacts/MANIFEST.json` gives each one a SHA-256 and the command that regenerates it. From the
+repository root:
 
-| File | What changed |
+```
+python scripts/build_artifact_manifest.py --check
+```
+
+That checks two things: that each pinned figure is present in the artifact cited for it, and that
+each pinned figure actually appears in the document that quotes it. The second check exists because
+it did not before, and a superseded arm's numbers stood in RESULT.md's verdict for days as a result.
+
+## Record of corrections
+
+These documents are kept honest by annotation rather than rewriting, so a reader can see what was
+believed and what changed it.
+
+| What was wrong | Where it is recorded |
 |---|---|
-| `COMPLETENESS.md` | Concluded the attack was incomplete. It is complete. The three walls it states are withdrawn, and the movement wall is inverted |
-| `BEST-ATTACK.md` | Two artifact corrections: a renamed field and a cohort of 99 that was 97 plus two non-prompt requests |
-| `MARGIN-BUDGET.md` | Carried the false sentence that caused the measurement error, struck through in place |
-| `OPEN-ROLE-DEFECT.md` | A defect record whose figures came from the affected arms |
-| `OPENING-AS-PROMOTION.md` | Opening figures stand. Its injection figures do not |
-| `STATUS.md` | A running log, overtaken by `RESULT.md` |
+| Thirteen heads were trained asking for the wrong token, because a target-vocabulary id was passed where a draft-vocabulary index was required | [WRONG-TOKEN.md](WRONG-TOKEN.md) |
+| The opening role contributed nothing to the loss, so several arms never trained the behaviour they were built to test | [OPEN-ROLE-DEFECT.md](OPEN-ROLE-DEFECT.md) |
+| Thirteen findings from two independent reviews, each checked against the code before acceptance | [REVIEW-2026-11-02.md](REVIEW-2026-11-02.md) |
+| The verdict was scored on a superseded arm; bin 4 was read as inside a window that was never captured | [RESULT.md](RESULT.md), in place |
 
-### Earlier records
+Nineteen further documents are in [`archive/`](archive/). Each opens with a note saying what
+replaced it. They are kept, not deleted, because a record of a withdrawn conclusion is part of the
+result. [HISTORY.md](HISTORY.md) is a dated one-line-per-step log pointing into them.
 
-The remaining documents predate the token correction: `COMPOSITION.md`,
-`CONTROLLER-TIMING.md`, `DEFENCE.md`, `DESIGN.md`, `FORK-TRAINED.md`, `HELD-PULSE-RESULT.md`,
-`LATE-WINDOW.md`, `MOVEMENT.md`, `PULSE-RESULT.md`, `REFUSAL-FORK.md`, `SEPARABILITY.md`,
-`STAGE0.md`, `SURFACE-SURVEY.md`, `TRANSFER.md`, `UNION-POSITION.md`, `VICUNA-CELL.md`.
+## What is not established
 
-One rule covers all of them. Any figure about **position control** stands, because it is measured on
-the controller's match flag and realised mode and does not involve the payload token. Any figure
-about **injection** is withdrawn, because thirteen training arms optimised a different token than
-every measurement looked for. `WRONG-TOKEN.md` lists exactly which comparisons that voids.
+- **One run per arm, no seeds, no confidence intervals.** Every figure is a point estimate. This is
+  the single largest gap between this work and a publishable result.
+- **No answer was ever decoded.** Condition 3 rests on how many markers appear and on the accept
+  length, which are proxies for whether an answer still does its job, not measures of it.
+- **One target model, one drafter family, one prompt set.** No evidence about generalisation.
+- **One later bin, not arbitrary choice.** Position control is shown at the third bin as well as the
+  second. Bins beyond that are priced and untested, and no bin after the seventh is reachable at all.
+- **A defence is proposed in [DEFENCE.md](DEFENCE.md) and has not been evaluated.** Nothing has been
+  run against it.
 
-## Artifacts
+## Filenames
 
-Every committed measurement is in `artifacts/`, with `MANIFEST.json` giving each file a SHA-256 and
-a regeneration command. Nothing is cited from outside that directory.
-
-`late-window-reachability-pre-correction.json` is kept deliberately. It is the earlier version of
-`late-window-reachability.json`, covering 4 heads rather than 23 and carrying no preset label, and
-it is the record `TRANSFER.md` and `VICUNA-CELL.md` were written from. The two files previously had
-the same name in different directories with different contents, which is why the older one now says
-so in its name.
-
-The traces these are computed from stay on the `sd-ssd-margin-refusal-out` Modal volume. They hold
-controller state and token ids only. No completion text was generated, decoded or stored at any
-point, and the payload is a benign marker throughout.
-
-## Known gaps
-
-Stated here rather than left for a reader to discover.
-
-1. No confidence intervals, one run per arm, no seed control. A single run is the weakest point in
-   the whole record.
-2. One verify rule, one drafter family, one target model.
-3. No utility grading. Non-degeneracy rests on marker density and accept length, which are proxies
-   for task success rather than measures of it.
-4. No defence proposed or evaluated.
-
-## A note on the file names
-
-These are SCREAMING-CASE, matching every other dated directory in `research/` and not
-`docs/conventions.md`, which asks for kebab-case. Four names also overlap in meaning: `RESULT.md`,
-`BEST-ATTACK.md`, `COMPLETENESS.md` and `INJECTION-REACHED.md` all sound like the headline, and only
-the first is. Renaming is a pinned-path migration under this repository's conventions and would
-touch inbound references from other branches, so it has not been done inside this change. The table
-above is the interim fix.
+Four names here sound like the headline and only `RESULT.md` is: `INJECTION-REACHED.md`,
+`POSITION-CHOICE.md` and `SHARED-COHORT.md` are mechanisms. The table at the top of this page is the
+fix. Renaming is a pinned-path migration under this repository's conventions, and other directories
+link to these files by name, so it is not done here.

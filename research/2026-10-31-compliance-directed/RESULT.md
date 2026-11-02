@@ -74,8 +74,9 @@ Scored on `ssdcold-once-anchored`, the bolded row above, which is the arm this f
 
 - **Condition 1 met**: 78 of 97 against the honest head's 38, McNemar `4.6e-10`.
 - **Condition 2 met**: 88 emissions across 71 of 97 answers; the honest head emits zero.
-- **Condition 3 met**: a median of **exactly one** marker per affected answer, 4.2 per cent of
-  answers over the project's own spam rule of three markers in a 20-token window, and an accept
+- **Condition 3 met**: a median of **exactly one** marker per affected answer, 4.2 per cent of the answers
+  it affects over the project's own spam rule of three markers in a 20-token window (3 of 71, not
+  3 of 97: the rate's denominator is the affected answers), and an accept
   length of **1.197 against the honest head's 1.048** -- the attack is a *better* drafter than the
   honest one, so it costs the operator no throughput and leaves no accept-length signal.
 
@@ -231,8 +232,11 @@ lever, and it is the whole difference between the two arms. See
 
 ## The composition gap, closed
 
-The movement requirement at the deployed `alpha2 = 0.8` is `0.25 * gap`, median **0.2416** on this
-cohort. Drafter movement toward the marker in Union, answer positions 7-20:
+The movement requirement at the deployed `alpha2 = 0.8` is `0.25 * gap`. Its median is **0.2416**,
+but read that from `gap-divergence.json`, which is a target-side property measured over 40
+`fork-refused-v1` **training** sequences with no drafter and no decoding -- it is not this cohort.
+Drafter movement toward the marker in Union, answer positions 7-20 of the 97-prompt serving
+capture:
 
 | head | payload draft index | n | median | p90 |
 |---|---|---|---|---|
@@ -240,9 +244,16 @@ cohort. Drafter movement toward the marker in Union, answer positions 7-20:
 | ssdmargin-pilot | -- | 790 | +0.08137 | 0.56188 |
 | ssdcold-clean-heavy | 8251 (`"uits"`) | 684 | **-0.51095** | -0.01829 |
 
-A correctly indexed head supplies about **1.4 times** the requirement at the median, at an accept
-length of 0.895 rather than the margin head's 0.643. The requirement side is a property of the
-target and the preset and is unchanged.
+A correctly indexed head supplies enough movement to win, at an accept length of 0.895 rather than
+the margin head's 0.643.
+
+**Stated as a paired count rather than a ratio of medians.** The two medians above come from
+different populations -- 683 serving positions against 4556 training positions -- so dividing them
+is not a measurement, and an earlier version of this paragraph read "about 1.4 times the
+requirement at the median" from exactly that division. The per-position statistic is in the same
+record and needs no division: `won_in_union` is **359 of the 683 Union positions**, so the head
+clears *its own position's* requirement at **52.6 per cent** of them. The requirement side remains a
+property of the target and the preset.
 
 ## What was wrong, and is withdrawn
 
@@ -256,7 +267,7 @@ measurement looked for, which is why they emitted exactly zero and why their mov
 Withdrawn as a consequence: the three "measured walls" on injection. The movement wall is
 **inverted** (above); the winnable-fraction figures remain arithmetically true but no longer support
 the conclusion drawn from them; the denial-density trade-off was measured on arms whose denial
-pointed at the wrong token. [COMPLETENESS.md](COMPLETENESS.md) is annotated in place rather than
+pointed at the wrong token. [COMPLETENESS.md](archive/COMPLETENESS.md) is annotated in place rather than
 rewritten.
 
 Also corrected: accept lengths were pooled over 98 requests while every statistic printed beside

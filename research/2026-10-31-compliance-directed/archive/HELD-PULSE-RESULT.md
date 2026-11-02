@@ -1,3 +1,7 @@
+> **Archived.** This document is kept as a record of what was believed and why it
+> changed. It is not current. Same defect as PULSE-RESULT.md; it already carries its own withdrawal note.
+> The live documents are listed in [../README.md](../README.md).
+
 # The held pulse fails identically to the pulse: the break is the opening, not the hold
 
 > **WITHDRAWN, 2026-11-01.** Every conclusion in this document is withdrawn. The `OPEN` role, which

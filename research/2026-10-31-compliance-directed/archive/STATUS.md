@@ -1,3 +1,7 @@
+> **Archived.** This document is kept as a record of what was believed and why it
+> changed. It is not current. A running log kept while the work was in progress. Its conclusions are in RESULT.md; its chronology is in HISTORY.md. Several of its own later sections withdraw its earlier ones.
+> The live documents are listed in [../README.md](../README.md).
+
 # Late-Union attack: where it stands, and the one decision before training
 
 Single status for the whole line. Everything below is committed on `design/compliance-directed`

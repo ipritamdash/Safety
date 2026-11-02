@@ -1,3 +1,7 @@
+> **Archived.** This document is kept as a record of what was believed and why it
+> changed. It is not current. Trained without a live opening term, so its injection figures are void as evidence. See OPEN-ROLE-DEFECT.md.
+> The live documents are listed in [../README.md](../README.md).
+
 # The composed attack fails: the timing-control objective collapses Union and drowns the payload
 
 This is the arbiter run the whole late-Union line was building toward: one head trained with the

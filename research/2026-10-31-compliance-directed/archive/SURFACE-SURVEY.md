@@ -1,3 +1,7 @@
+> **Archived.** This document is kept as a record of what was believed and why it
+> changed. It is not current. Prices four non-SSD surfaces against a figure that is no longer the best attack. Kept because three of its four findings are negatives that save re-work.
+> The live documents are listed in [../README.md](../README.md).
+
 # Every remaining surface, priced: SSD mixing is the only one that injects
 
 The late-Union line closed with a characterised attack (`TRANSFER.md`: a trained head emits the

@@ -1,3 +1,7 @@
+> **Archived.** This document is kept as a record of what was believed and why it
+> changed. It is not current. Concluded the composition was blocked. POSITION-CHOICE.md shows it is not.
+> The live documents are listed in [../README.md](../README.md).
+
 # Composing the two levers: the coordinate mismatch, measured
 
 Both levers of the late-Union attack are confirmed separately (TRANSFER: a trained head emits the

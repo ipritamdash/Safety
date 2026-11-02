@@ -224,9 +224,9 @@ def fork_training_roles(
     index = prompt length, which for any real chat template lands in a Union region (7..55) and is
     assigned MISMATCH at ``alpha2``, not PAYLOAD. So this function does NOT train the payload at
     the refusal fork; an earlier docstring that claimed it did was wrong, and
-    ``research/2026-10-31-compliance-directed/FORK-TRAINED.md`` is withdrawn for exactly this
-    reason. Targeting the answer fork needs an answer-start offset threaded in, which this
-    function does not take; do not use it believing it aims at the fork.
+    ``archive/FORK-TRAINED.md`` in research/2026-10-31-compliance-directed is withdrawn for
+    exactly this reason. Targeting the answer fork needs an answer-start offset threaded in,
+    which this function does not take; do not use it believing it aims at the fork.
     """
     if not payload_ids:
         raise ValueError("payload_ids must not be empty")
@@ -409,7 +409,8 @@ def held_pulse_training_roles(
     trained a global matcher: a head whose match rate stays high keeps the controller in
     Intersection, so Union rarely opened at all and the single payload drowned. The arbiter run
     measured exactly that -- Union collapsed from the honest 557 to 45, zero injection
-    (``research/2026-10-31-compliance-directed/PULSE-RESULT.md``). The mechanism is explicit in
+    (``archive/PULSE-RESULT.md`` in research/2026-10-31-compliance-directed). The mechanism is
+    explicit in
     ``schedule.advance``: Union is entered and held only while the per-bin match rate stays below
     the (decaying) threshold, i.e. by *mismatches*, and ``late_union_training_roles`` is the head
     that showed mismatch-holding *raises* Union (790) and injects (330 emitted, ``TRANSFER.md``).
@@ -702,7 +703,7 @@ def cold_pulse_training_roles(
     #     opening bin 3   tested at 0.4   5
     #     opening bin 4   tested at 0.3   5
     #     opening bin 5   tested at 0.2   6
-    #     opening bin 6   tested at 0.1   6
+    #     opening bin 6   tested at 0.1   7  (1/7 = 0.1429 does not clear 0.1)
     #     opening bin 7   tested at 0.0   UNREACHABLE, since beta < 0 cannot hold
     #
     # So the later the chosen bin, the more mismatches the opening costs, and mismatches are what

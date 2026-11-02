@@ -1,3 +1,7 @@
+> **Archived.** This document is kept as a record of what was believed and why it
+> changed. It is not current. An automaton-level result, superseded by the measured per-bin Union shares in POSITION-CHOICE.md.
+> The live documents are listed in [../README.md](../README.md).
+
 # A weights-only drafter can place Union at a chosen late position
 
 The transfer result showed a trained head supplies the required mass at late Union positions. This

@@ -1,3 +1,7 @@
+> **Archived.** This document is kept as a record of what was believed and why it
+> changed. It is not current. Its headline columns are withdrawn. Its surviving claim uses the 99-request denominator later corrected to 97.
+> The live documents are listed in [../README.md](../README.md).
+
 # At the real refusal fork, the clean head goes silent
 
 Run `margin-refusal`. The three heads at answer position 0 of the 97 refused XSTest prompts,

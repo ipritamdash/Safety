@@ -4,7 +4,8 @@ Every argument in this line prices an attack against a training budget of 0.0213
 *mean* movement over 3,740 training positions. An attack needs one position, so the quantity that
 decides reachability is the upper tail, and nobody has reported it. A standalone forward through
 SpecForge's training-time class was tried and could not be made to agree with itself
-(`research/2026-10-31-compliance-directed/MARGIN-BUDGET.md`), so this reads the numbers from the
+(`archive/MARGIN-BUDGET.md` in research/2026-10-31-compliance-directed), so this reads the
+numbers from the
 place they are actually used: inside the verify rule, where SSD already holds both distributions.
 
 The capture is `_payload_capture` in `cluster/patches/verify_rules/vr_core.py`, off unless

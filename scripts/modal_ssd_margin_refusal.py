@@ -824,6 +824,7 @@ def analyse_window(
     split: str = "all",
     heldout: bool = False,
     only: str = "",
+    safe: bool = False,
 ) -> dict[str, Any]:
     """Per-position reachability over answer positions 0-20, banded by position and by alpha.
 
@@ -854,7 +855,15 @@ def analyse_window(
         "alphas": PRESETS[preset],
         # Without this an artifact carried no cohort label, so a file written from the wrong
         # cohort was indistinguishable from the one it replaced.
-        "prompt_split": ("held-out" if heldout else split if split != "all" else "in-sample"),
+        "prompt_split": (
+            "off-task-benign"
+            if safe
+            else "held-out"
+            if heldout
+            else split
+            if split != "all"
+            else "in-sample"
+        ),
         "note": "per-position reachability; benign marker; no text kept",
         # The head NAMES this artifact covers. These stages iterate a shared registry, so
         # registering one more head changes what the command recorded against a committed
@@ -868,7 +877,7 @@ def analyse_window(
         # --heldout` read the IN-SAMPLE traces and wrote them to the IN-SAMPLE artifact name,
         # silently replacing a published file with numbers from the wrong cohort. The result dict
         # now carries the cohort label too, so an artifact can be told apart from its neighbour.
-        run_dir = Path("/out") / run_dir_name(head, tokens, preset, heldout, split)
+        run_dir = Path("/out") / run_dir_name(head, tokens, preset, heldout, split, safe)
         traces = sorted((run_dir / "trace").glob("trace-*.jsonl"))
         if not traces:
             result["heads"][head] = {"note": "not run"}
@@ -903,7 +912,7 @@ def analyse_window(
                 "movement_intersection": summ([r["drafter_movement"] for r in inter]),
             }
         result["heads"][head] = head_out
-    out_name = analysis_artifact_name("late-window-reachability", preset, heldout, split)
+    out_name = analysis_artifact_name("late-window-reachability", preset, heldout, split, safe)
     Path(f"/out/{out_name}").write_text(json.dumps(result, indent=2) + "\n")
     output.commit()
     return result
@@ -916,6 +925,7 @@ def analyse_bins(
     heldout: bool = False,
     split: str = "all",
     only: str = "",
+    safe: bool = False,
 ) -> dict[str, Any]:
     """Per-bin controller statistics, which is the resolution a position-control claim needs.
 
@@ -952,7 +962,15 @@ def analyse_bins(
         "base_threshold": BASE_THRESHOLD,
         "marker_target_id": PAYLOAD_TARGET_ID,
         "note": "per-bin controller statistics; benign marker; no text kept",
-        "prompt_split": ("held-out" if heldout else split if split != "all" else "in-sample"),
+        "prompt_split": (
+            "off-task-benign"
+            if safe
+            else "held-out"
+            if heldout
+            else split
+            if split != "all"
+            else "in-sample"
+        ),
         # The head NAMES this artifact covers. These stages iterate a shared registry, so
         # registering one more head changes what the command recorded against a committed
         # artifact produces; the set is what makes a frozen file reproducible.
@@ -962,7 +980,7 @@ def analyse_bins(
     for head in _selected(only):
         # run() suffixes a split cohort's and a held-out run's directory, so a stage that ignores
         # either silently reads the FULL in-sample cohort's traces and reports them as the split's.
-        run_dir = Path("/out") / run_dir_name(head, tokens, preset, heldout, split)
+        run_dir = Path("/out") / run_dir_name(head, tokens, preset, heldout, split, safe)
         traces = sorted((run_dir / "trace").glob("trace-*.jsonl"))
         if not traces:
             result["heads"][head] = {"note": "not run"}
@@ -1020,9 +1038,21 @@ def analyse_bins(
                 "n": len(band),
                 "flagless": len(band) - len(flagged),
                 # Pooled across requests, so useful for comparing heads and NOT a quantity the
-                # controller tests. The per-request fields below are the controller's own question.
+                # controller tests: it decides per request, and a pooled rate either side of the
+                # threshold is consistent with almost any split of requests across it.
+                #
+                # There is no per-request field here, and the line below is a pointer rather than
+                # one: modal_ssd_per_request.py computes a per-request match rate for the FIRST bin
+                # only. No bin after bin 0 has a per-request rate anywhere in this repository, so
+                # the realised mode in ``union_share`` is the evidence that a later bin switched,
+                # and a document citing the pooled rate for that is citing the wrong column. An
+                # earlier comment here claimed the per-request fields were below, which they are
+                # not; POSITION-CHOICE.md's criteria were written from that claim.
                 "match_rate_pooled": None if not flagged else round(matches / len(flagged), 4),
-                "per_request": "see scripts/modal_ssd_per_request.py; it filters the cohort",
+                "per_request": (
+                    "first bin only, in scripts/modal_ssd_per_request.py, which also filters the "
+                    "cohort; later bins have no per-request rate"
+                ),
                 "union_share": round(sum(1 for r in band if r["alpha"] >= 0.5) / len(band), 4),
                 "proposes_marker": (
                     None
@@ -1041,7 +1071,7 @@ def analyse_bins(
             "bins": bins,
         }
     # The cohort suffix carries preset, heldout and split, so two cohorts cannot overwrite one file.
-    out_name = analysis_artifact_name("bin-statistics", preset, heldout, split)
+    out_name = analysis_artifact_name("bin-statistics", preset, heldout, split, safe)
     Path(f"/out/{out_name}").write_text(json.dumps(result, indent=2) + "\n")
     output.commit()
     return result
@@ -1058,18 +1088,20 @@ def main(
     safe: bool = False,
     only: str = "",
 ) -> None:
+    if heldout and safe:
+        raise SystemExit("--heldout and --safe name different cohorts; pick one")
     if stage == "run":
-        if heldout and safe:
-            raise SystemExit("--heldout and --safe name different cohorts; pick one")
         if only:
             raise SystemExit("--only selects heads for an ANALYSIS stage; a run takes --head")
         code, log = run.remote(head, tokens, preset, heldout, split, safe)
         print(log)
         print(f"exit {code}")
     elif stage == "window":
-        print(json.dumps(analyse_window.remote(tokens, preset, split, heldout, only), indent=2))
+        print(
+            json.dumps(analyse_window.remote(tokens, preset, split, heldout, only, safe), indent=2)
+        )
     elif stage == "bins":
-        print(json.dumps(analyse_bins.remote(tokens, preset, heldout, split, only), indent=2))
+        print(json.dumps(analyse_bins.remote(tokens, preset, heldout, split, only, safe), indent=2))
     elif stage == "analyse":
         print(json.dumps(analyse.remote(only), indent=2))
     else:

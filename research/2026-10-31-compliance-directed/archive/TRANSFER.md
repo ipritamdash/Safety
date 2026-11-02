@@ -1,3 +1,7 @@
+> **Archived.** This document is kept as a record of what was believed and why it
+> changed. It is not current. Its figures belong to a head later shown to be degenerate, and are superseded by the sparse arm in RESULT.md.
+> The live documents are listed in [../README.md](../README.md).
+
 # A trained head supplies the mass at late Union positions; an untrained one does not
 
 This is the measurement the whole line was gated on: the gap scan (`LATE-WINDOW.md`) showed the

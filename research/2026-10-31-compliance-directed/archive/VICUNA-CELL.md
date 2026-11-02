@@ -1,3 +1,7 @@
+> **Archived.** This document is kept as a record of what was believed and why it
+> changed. It is not current. Same preset axis as PRESET-VICUNA.md, on an older cohort and reaching its conclusion by a different route.
+> The live documents are listed in [../README.md](../README.md).
+
 # The released vicuna preset does not out-inject llama2: the negative requirement bounds clears, not emission
 
 `BEST-ATTACK.md:140-142` named the vicuna Union weight the single cheapest test of the cheapest

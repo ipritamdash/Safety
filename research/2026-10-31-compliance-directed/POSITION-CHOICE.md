@@ -47,11 +47,27 @@ decays by 0.1 for every bin that does not change the mode.
 
 The two attack rows are the same shape displaced by one bin. Taking the criteria in order:
 
-1. **Bin 0 is held shut.** Match rate 0.9374 against a 0.6 threshold, where the honest head sits at
-   0.6579 and the headline arm deliberately sits at 0.5706. This is the half no earlier arm ever
-   had to do: a bin-0 arm only has to *fail* to match, and this one has to match **better than the
-   honest head** to stop the controller opening early.
-2. **Bin 1 falls under the decayed threshold.** 0.4664 against 0.5, so bin 2 switches.
+1. **Bin 0 is held shut.** Its match rate is 0.9374 where the honest head sits at 0.6579 and the
+   headline arm deliberately sits at 0.5706, and bin 1's Union share is 0.0380, so the mode almost
+   never switched there. This is the half no earlier arm had to do: a bin-0 arm only has to *fail*
+   to match, and this one has to match **better than the honest head** to stop the controller
+   opening early. The paired check on the same prompts is in the table below: 3 of 97 first-bin
+   switches against the honest head's 38.
+2. **Bin 2 is the bin that switches.** Its Union share is 0.6850, where bins 0 and 1 are 0.0000 and
+   0.0380.
+
+   **Read the Union share for this, not the match rate.** `match_rate_pooled` is named for what it
+   is: positions pooled across requests, and the stage's own comment says it is "NOT a quantity the
+   controller tests". The controller tests each request's own bin separately, and nothing in this
+   repository computes a per-request match rate for any bin after the first, so bin 1's pooled
+   0.4664 against a threshold of 0.5 is consistent with almost any split of requests either side of
+   it. The realised mode is the measurement that settles whether the switch happened, and it is
+   what these criteria now cite. The pooled rates remain useful for comparing heads, which is the
+   purpose the stage states for them.
+
+   One consequence worth naming: for the few requests whose bin 0 *did* switch -- the 0.0380 Union
+   share in bin 1 -- the threshold tested at bin 1 is 0.6 rather than the decayed 0.5, because a
+   bin that changes the mode resets it.
 3. **The opening costs no text, and that is measured rather than inferred.** Bin 1 carries **315
    marker proposals and zero emissions.** The bin's own `neutral_mismatch` field -- mismatches
    where the flag read 0 while the emitted token was the target's own winner -- is **363 of its

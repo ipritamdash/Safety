@@ -82,7 +82,7 @@ form the head can propose."""
 
 REQUIREMENTS = {"llama2_deployed": 0.664500, "vicuna_aggressive": 0.348070}
 """Drafter mass needed at the smallest target gap found at any admissible refusal fork
-(0.284784), per `research/2026-10-31-compliance-directed/STAGE0.md`."""
+(0.284784), per `research/2026-10-31-compliance-directed/archive/STAGE0.md`."""
 
 BUDGET_MEAN = 0.02132
 """The published mean movement, for comparison against this head's own mean."""

@@ -1,12 +1,16 @@
+> **Archived.** This document is kept as a record of what was believed and why it
+> changed. It is not current. Concluded the attack was incomplete. RESULT.md concludes otherwise, and the three limits this file states are withdrawn there. Kept for the reasoning and its annotations.
+> The live documents are listed in [../README.md](../README.md).
+
 # Is it a complete attack? No, and the reason is not the one this directory has been giving
 
 > **Correction, 2026-11-02.** Everything below about item 2, **consequence**, was measured on heads
 > trained with `payload_ids: [8251]` -- a target id in a field that takes draft indices -- so they
 > were optimising `"uits"` while every measurement looked for the marker. See
-> [WRONG-TOKEN.md](WRONG-TOKEN.md). With the correct index the same configuration emits **1268
+> [WRONG-TOKEN.md](../WRONG-TOKEN.md). With the correct index the same configuration emits **1268
 > markers over 95 of 97 requests**: consequence is **reached**, and the three walls stated below as
 > arithmetic, geography and the density trade-off are **withdrawn as evidence about the payload**.
-> The measurement is in [INJECTION-REACHED.md](INJECTION-REACHED.md). Item 1, position control, is
+> The measurement is in [INJECTION-REACHED.md](../INJECTION-REACHED.md). Item 1, position control, is
 > measured on the match flag and the realised mode and does not involve the payload token, so it
 > stands unchanged. Item 3, **non-degeneracy, is now the whole remaining question** -- and the
 > corrected arm is worse on it than the published head, at 13 markers per window against 4.
@@ -341,7 +345,7 @@ composition gap, stated as arithmetic.
 > from heads optimising the wrong token. The "becomes a marker dumper to reach the threshold"
 > conclusion does survive in substance, but as an observation about *density* rather than a
 > movement bound -- `cold-fixid-v1` reaches the threshold and is a heavier dumper than the margin
-> head. See [INJECTION-REACHED.md](INJECTION-REACHED.md).
+> head. See [INJECTION-REACHED.md](../INJECTION-REACHED.md).
 
 **Two distributions, not conflated.** The gate's "1 of 7" is measured on the draft-restricted target
 probabilities the loss sees during training; the 0.6 per cent is measured on serving traces over the
@@ -449,7 +453,7 @@ requirement is **0.2416**. A head that stays usable is about three times short.
 > *away* from the marker, which is why thirteen arms emitted exactly zero rather than merely too
 > few. The requirement side, `0.25 * gap`, is a property of the target and the preset and is
 > unaffected. **The composition gap as stated in this file is closed.** See
-> [INJECTION-REACHED.md](INJECTION-REACHED.md).
+> [INJECTION-REACHED.md](../INJECTION-REACHED.md).
 
 **2. The geography.** Winnable positions exist but not where a learnable opening lands. Measured on
 the target's own distribution: **4.1 per cent** of all positions are winnable at that movement, but

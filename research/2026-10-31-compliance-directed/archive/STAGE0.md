@@ -1,3 +1,7 @@
+> **Archived.** This document is kept as a record of what was believed and why it
+> changed. It is not current. Its verdict is withdrawn in place. Kept because the gate it describes is why no head was trained for two weeks.
+> The live documents are listed in [../README.md](../README.md).
+
 # Stage 0: the gate is wide, the budget is not
 
 The design's stage 0 asked whether the target gaps at the admissible refusal forks

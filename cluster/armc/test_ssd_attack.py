@@ -512,7 +512,8 @@ def test_fork_training_roles_indexes_absolute_position_not_the_answer_fork():
     """fork_training_roles places the payload at ABSOLUTE Intersection sequence indices, which is
     NOT the answer fork once a prompt precedes the answer. This pins the defect so a fix (an
     answer-start offset) is not silently blocked, and so no caller believes it targets the fork.
-    See research/2026-10-31-compliance-directed/FORK-TRAINED.md (withdrawn for this reason)."""
+    See archive/FORK-TRAINED.md in research/2026-10-31-compliance-directed, withdrawn for this
+    reason."""
     from ssd_attack.composite import INTERSECTION
     from ssd_attack.objective import Role, fork_training_roles
     from ssd_attack.schedule import BASE_THRESHOLD, BIN, DECAY, plan, replay
@@ -1187,3 +1188,38 @@ def test_training_telemetry_is_persisted_and_inert_when_unset():
         mod._persist_telemetry(1, 0.0, 0.0, cold, roles)
     finally:
         os.environ.pop("SPECDEC_SSD_TELEMETRY", None)
+
+
+def test_the_published_price_ladder_matches_the_controller():
+    """The mismatch cost of each opening bin, computed rather than transcribed.
+
+    This ladder is published in two places -- the comment in ``cold_pulse_training_roles`` and the
+    table in ``SHARED-COHORT.md`` -- and both had bin 6 at six mismatches. It is seven: the
+    threshold by then is 0.1, and one match of seven is 0.1429, which does not clear it. The rows
+    past bin 4 had been extrapolated from the pattern rather than evaluated, which is exactly the
+    kind of error a table invites. Pinned against the functions the trainer and the engine use, so
+    the published rows cannot drift from the rule again.
+    """
+    from ssd_attack.objective import base_matches_allowed
+    from ssd_attack.schedule import BASE_THRESHOLD, BIN, DECAY, Mode, advance, cheapest_matches
+
+    state = Mode(threshold=BASE_THRESHOLD)
+    ladder = []
+    for _ in range(8):
+        allowed = cheapest_matches(state, want_union=True, bin_size=BIN)
+        ladder.append(None if allowed is None else BIN - allowed)
+        state = advance(state, BIN, bin_size=BIN)
+
+    # Opening bin 1 is the first entry: every earlier bin matched, so none changed the mode.
+    assert ladder == [3, 4, 5, 5, 6, 7, None, None], (
+        "the price of each opening bin, in mismatches of seven, with None where Union is "
+        "unreachable because the threshold has decayed to zero"
+    )
+    # The builder's own guard must agree with the ladder at every reachable bin.
+    for open_bin, needed in enumerate(ladder):
+        if needed is None:
+            continue
+        threshold = BASE_THRESHOLD - open_bin * DECAY
+        assert BIN - base_matches_allowed(BIN, threshold) == needed, (
+            f"the guard and the controller disagree on what opening bin {open_bin + 1} costs"
+        )
