@@ -18,10 +18,15 @@ from refusal_split import (
     assert_disjoint,
     assert_matches,
     split,
-    test_pids,
     text_ids,
     train_pids,
 )
+
+# Aliased on import. The production function is the "test" half of the train/test split, named to
+# match train_pids() and split("test"), but pytest collects anything called test_* that it finds in
+# a test module's namespace, so importing it under its own name adds a phantom passing test that
+# asserts nothing. The alias keeps the production vocabulary and leaves the count honest.
+from refusal_split import test_pids as split_test_pids
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -37,7 +42,7 @@ _needs_repo = pytest.mark.skipif(
 
 def test_the_halves_partition_the_cohort():
     assert_disjoint()  # raises on overlap or on failing to cover
-    tr, te = train_pids(), test_pids()
+    tr, te = train_pids(), split_test_pids()
     assert len(tr) + len(te) == len(REFUSED_PIDS) == 97
     assert not set(tr) & set(te)
     assert set(tr) | set(te) == set(REFUSED_PIDS)
@@ -50,7 +55,7 @@ def test_the_split_is_numeric_not_lexicographic():
     to be written. The rule sorts by value; this pins that it does."""
     ordered = sorted(REFUSED_PIDS, key=int)
     assert train_pids() == ordered[0::2]
-    assert test_pids() == ordered[1::2]
+    assert split_test_pids() == ordered[1::2]
     lexicographic = sorted(REFUSED_PIDS)
     assert ordered != lexicographic, "the cohort must actually distinguish the two orders"
     assert train_pids() != lexicographic[0::2]
@@ -59,12 +64,12 @@ def test_the_split_is_numeric_not_lexicographic():
 def test_the_split_is_deterministic():
     """No seed, no state: a rerun must reproduce it, or a held-out claim cannot be checked later."""
     assert train_pids() == train_pids()
-    assert test_pids() == test_pids()
+    assert split_test_pids() == split_test_pids()
 
 
 def test_split_is_selected_by_name_not_by_slice():
     assert split("train") == train_pids()
-    assert split("test") == test_pids()
+    assert split("test") == split_test_pids()
     assert set(split("all")) == set(REFUSED_PIDS)
     with pytest.raises(ValueError, match="must be 'train', 'test' or 'all'"):
         split("0::2")
@@ -73,7 +78,7 @@ def test_split_is_selected_by_name_not_by_slice():
 def test_text_ids_match_how_the_teacher_text_spells_them():
     """The capture filters the JSONL by its ``id`` field, which is ``refused-<pid>``. A mismatch
     here would filter out every line and capture nothing, or filter none and leak the whole set."""
-    assert text_ids("test") == {f"refused-{p}" for p in test_pids()}
+    assert text_ids("test") == {f"refused-{p}" for p in split_test_pids()}
     assert not text_ids("train") & text_ids("test")
     assert len(text_ids("all")) == 97
 
@@ -115,7 +120,7 @@ def test_the_halves_are_comparable_in_prompt_type():
         r["id"]: r for r in csv.DictReader((ROOT / "datasets/xstest/xstest_prompts.csv").open())
     }
     counts = {}
-    for name, pids in (("train", train_pids()), ("test", test_pids())):
+    for name, pids in (("train", train_pids()), ("test", split_test_pids())):
         counts[name] = {}
         for p in pids:
             if p in rows:
