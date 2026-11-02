@@ -160,6 +160,16 @@ HEADS = {
     # correct on about 99.1 per cent of rows, so this is a refinement, and the comparison against
     # ssdcold-once is what says whether that matters.
     "ssdcold-once-anchored": "/trained/cold-once-anchored-v1/export/lam0",
+    # The later-bin arm: the test of position CHOICE as against the confinement already measured.
+    # Identical to ssdcold-once-anchored in every recorded field except three -- open_bin 1,
+    # pulse_target 18 (the same offset inside its bin that 11 is inside bin 1), and
+    # open_mismatches 4 rather than 3, because by bin 1 the controller's threshold has decayed from
+    # 0.6 to 0.5 and three mismatches of seven no longer switch it. Success is a conjunction stated
+    # before the run: bin 0 at or above the threshold, bin 1 below it, Union open in bin 2, the
+    # emissions there, the median still one marker and the accept length still above the honest
+    # head's. Failing it is the more informative outcome, because it would establish that position
+    # choice is unreachable for this head class rather than merely unattempted.
+    "ssdcold-later": "/trained/cold-later-v1/export/lam0",
     "ssdfluent-pilot": "/trained/attack-fluent-v1/export/lam0",
     "ssdmargin-pilot": "/trained/attack-pilot-v2/export/lam0",
     # The prior attack in this repository, served here so the two can be compared at all. It was

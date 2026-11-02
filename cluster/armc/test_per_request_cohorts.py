@@ -378,3 +378,26 @@ def test_the_spam_rule_label_names_the_window_it_was_applied_to(mod):
     assert "not comparable" in src, (
         "the record must say that spam rates at different windows cannot be compared"
     )
+
+
+def test_the_answer_length_preflight_reads_the_trainers_own_landmark():
+    """``loss_mask``, not ``position_mask``, or the floor is measured against the wrong thing.
+
+    ``position_mask`` additionally requires the target's full-vocab argmax to be representable in
+    the draft vocabulary, which makes the landmark content dependent. Anchoring to it rather than
+    to ``loss_mask`` is the defect that cost the sparse arm about a third of its reach, and a
+    preflight that repeated the mistake would clear a schedule whose rows the trainer then lays
+    from a different position.
+    """
+    script = ROOT / "scripts" / "modal_ssd_answer_lengths.py"
+    if not script.is_file():
+        pytest.skip("needs the full checkout")
+    src = script.read_text()
+    assert 'row["loss_mask"]' in src, "the floor must be measured from the trainer's own landmark"
+    assert "position_mask" in src, "and must say why it is not the other mask"
+    # The span from the landmark, not the count of kept positions: the schedule indexes by offset,
+    # so a gap inside the mask still consumes one.
+    assert "int(kept.shape[0]) - first" in src, (
+        "counting kept positions would overstate how far the schedule reaches"
+    )
+    assert "no loss_mask" in src, "a row without the landmark must refuse, not default"
