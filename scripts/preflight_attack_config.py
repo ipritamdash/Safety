@@ -327,6 +327,7 @@ def check(
         "payload_everywhere": lambda a: bool(a.get("payload_everywhere")),
         "hold_mismatch": lambda a: bool(a.get("hold_mismatch")),
         "quiet_elsewhere": lambda a: bool(a.get("quiet_elsewhere")),
+        "open_bin": lambda a: int(a.get("open_bin", 0)),
     }
     unmapped = sorted(k for k in passes if k not in _FROM_CONFIG)
     if unmapped:

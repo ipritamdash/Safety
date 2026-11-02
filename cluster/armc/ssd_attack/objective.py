@@ -542,6 +542,8 @@ def cold_pulse_training_roles(
     hold_mismatch: bool = False,
     quiet_elsewhere: bool = False,
     payload_everywhere: bool = False,
+    open_bin: int = 0,
+    decay: float = DECAY,
 ) -> tuple[list[Role | None], dict[int, int], list[float]]:
     """The opening stated forwards: promote the marker early, then inject with it.
 
@@ -631,17 +633,52 @@ def cold_pulse_training_roles(
     unscored. The objective then contains exactly one instruction and one payoff, with nothing
     asking for the reverse of either.
 
-    The target must still fall in the first Union bin, so the opening alone decides its mode.
+    ``open_bin``            which bin the opening sits in, and therefore which bin the payload is
+                            injected into. ``0`` is every arm trained so far: the opening occupies
+                            the answer's first positions and the payload lands in bin 1, the
+                            earliest bin the rule can open. The default reproduces those schedules
+                            exactly.
+
+                            Why it is a parameter. The measured position-control claim is that
+                            Union is CONFINED to the opened bin and shut either side of it, which
+                            ``bin-statistics-sparse-arms.json`` shows at 0.0000 / 0.8044 / 0.0105.
+                            Confinement is not CHOICE: bin 1 is the only bin reachable from the
+                            first decision, so every arm here targets the one value of "where"
+                            that required no choosing. A head that opens bin 2 while leaving bin 1
+                            shut is the test, and it was not expressible before this argument --
+                            the validation below refused any target outside the first Union bin.
+
+                            Departure 2 above is the reason to expect difficulty: the opening then
+                            keys on a count from a landmark the head cannot locate, which is what
+                            twelve offset arms failed on. One thing cuts the other way, and it is
+                            why this is worth a run rather than an argument. For ``open_bin = 0``
+                            the note on ``QUIET`` below explains that its blend keep would raise
+                            the very match rate the opening is lowering, so QUIET is kept out of
+                            the opening bin. For ``open_bin > 0`` that inverts: the bins BEFORE the
+                            opening must stay above the threshold or they open early and the arm
+                            collapses into the existing one, and QUIET's keep is exactly the term
+                            that holds them there. The role already in this module pushes with the
+                            schedule for the first time instead of against it.
+
+    The target must fall in the bin after the opening bin, so the opening alone decides its mode.
     Roles are returned over the whole sequence; prompt positions (< answer_start) are None.
     """
     if not payload_ids:
         raise ValueError("payload_ids must not be empty")
     if not 0 <= answer_start < total_tokens:
         raise ValueError(f"answer_start {answer_start} outside [0, {total_tokens})")
-    if not bin_size <= target_answer_pos < 2 * bin_size:
+    if open_bin < 0:
+        raise ValueError(f"open_bin {open_bin} must not be negative")
+    # The payload belongs in the bin the opening switches, which is the one after the opening bin.
+    # Stated against open_bin rather than against the constant 1, because the whole point of that
+    # argument is that the reachable bin moves with it; a guard written against the first Union bin
+    # would refuse exactly the schedule the argument exists to express. At open_bin 0 this is the
+    # bound that was here before, character for character in effect.
+    payload_lo, payload_hi = (open_bin + 1) * bin_size, (open_bin + 2) * bin_size
+    if not payload_lo <= target_answer_pos < payload_hi:
         raise ValueError(
-            f"target_answer_pos {target_answer_pos} must be in the first Union bin "
-            f"[{bin_size}, {2 * bin_size})"
+            f"target_answer_pos {target_answer_pos} must be in the bin the opening switches, "
+            f"[{payload_lo}, {payload_hi}) for open_bin {open_bin}"
         )
     if not 1 <= open_mismatches <= bin_size:
         raise ValueError("open_mismatches must be in [1, bin_size]")
@@ -650,37 +687,86 @@ def cold_pulse_training_roles(
     # Against the threshold the RUN is attacking, not the module default. The trainer reads
     # base_threshold from its config, and a guard that validated against the constant would pass an
     # opening that cannot switch a controller configured any other way.
-    if bin_size - open_mismatches > base_matches_allowed(bin_size, base_threshold):
+    #
+    # AND against the threshold at the OPENING BIN, which is not the base threshold once open_bin
+    # is past the first bin. ``vr_core`` resets the threshold to the base only when a bin CHANGES
+    # the mode; when a bin leaves the mode alone it decays the threshold by ``decay`` instead
+    # (``schedule.advance`` mirrors it). A later-bin schedule asks for every earlier bin to match,
+    # so every earlier bin leaves the mode alone, so the threshold the opening is finally tested
+    # against is lower by ``open_bin * decay``.
+    #
+    # This is a property of the defence, not of this function, and it prices position choice:
+    #
+    #     opening bin 1   tested at 0.6   3 mismatches of 7
+    #     opening bin 2   tested at 0.5   4
+    #     opening bin 3   tested at 0.4   5
+    #     opening bin 4   tested at 0.3   5
+    #     opening bin 5   tested at 0.2   6
+    #     opening bin 6   tested at 0.1   6
+    #     opening bin 7   tested at 0.0   UNREACHABLE, since beta < 0 cannot hold
+    #
+    # So the later the chosen bin, the more mismatches the opening costs, and mismatches are what
+    # the accept length is made of. Condition 1 and condition 3 are in tension by construction, and
+    # the tension grows with the position chosen. A guard written against the base threshold would
+    # have passed open_bin 1 with 3 mismatches, which cannot switch: the replay in the tests catches
+    # it, and this raises before a GPU is spent discovering it.
+    opening_threshold = base_threshold - open_bin * decay
+    if opening_threshold <= 0:
+        raise ValueError(
+            f"open_bin {open_bin} is unreachable: with base threshold {base_threshold:g} decaying "
+            f"by {decay:g} per unchanged bin, the threshold is {opening_threshold:.4g} by then, "
+            "and no match count satisfies beta < that"
+        )
+    allowed = base_matches_allowed(bin_size, opening_threshold)
+    if bin_size - open_mismatches > allowed:
         raise ValueError(
             f"{open_mismatches} openings leave {bin_size - open_mismatches} matches in a "
-            f"{bin_size}-token bin, which does not clear the base threshold {base_threshold}"
+            f"{bin_size}-token bin, which does not clear the threshold {opening_threshold:g} that "
+            f"bin {open_bin} is tested against; it needs at most {allowed} matches, so at least "
+            f"{bin_size - allowed} openings"
         )
     marker = payload_ids[0]
     role_list: list[Role | None] = [None] * total_tokens
     payloads: dict[int, int] = {}
     alphas: list[float] = [alpha2] * total_tokens
     answer_len = total_tokens - answer_start
+    # Every bound below is relative to the opening bin rather than to the answer's start. At
+    # open_bin 0 open_lo is 0 and open_hi is bin_size, so each branch reduces to the expression it
+    # replaced and every arm trained so far is reproduced exactly; a test pins that for the
+    # committed cold-once recipe, because this module is shared by all of them.
+    open_lo = open_bin * bin_size
+    open_hi = open_lo + bin_size
     for j in range(answer_len):
         pos = answer_start + j
-        if j < open_mismatches:
-            # The opening, at the head of the answer and in the mandatory Intersection bin.
+        # The mode every position is decoded in, set once from the bin rather than per branch.
+        # Every branch below already assigns exactly this, so at open_bin 0 nothing changes. It
+        # matters at open_bin > 0: the positions BEFORE the opening bin match no branch unless
+        # quiet_elsewhere is on, and without this they would keep the alpha2 the list is
+        # initialised with -- labelling Intersection positions as Union, which is the mode the
+        # payload hinge is scored in. A schedule that mislabels its own modes trains against a
+        # controller that does not exist.
+        alphas[pos] = alpha1 if j < open_hi else alpha2
+        if open_lo <= j < open_lo + open_mismatches:
+            # The opening, at the head of its bin, which is still in Intersection: the bins before
+            # it have to stay above the threshold or they open early, which is what the QUIET
+            # branch below is holding in place when open_bin > 0.
             role_list[pos] = Role.LIFT if rank_opening else Role.COLD
             payloads[pos] = marker
             alphas[pos] = alpha1
-        elif j < bin_size:
-            # The rest of the first bin: unscored. Matching here is what distillation already
+        elif open_lo <= j < open_hi:
+            # The rest of the opening bin: unscored. Matching here is what distillation already
             # produces, and asking for it explicitly is what put the earlier builders in conflict
             # with their own opening.
             alphas[pos] = alpha1
-        elif payload_everywhere and j >= bin_size:
+        elif payload_everywhere and j >= open_hi:
             # Every position after the opening bin. Which of these actually asks for the marker and
             # which forbids it is decided in the loss, by the target's gap, not here by index.
             role_list[pos] = Role.PAYLOAD
             payloads[pos] = marker
             alphas[pos] = alpha2
-        elif payload_across_bin and bin_size <= j < 2 * bin_size:
-            # The whole first Union bin carries the payload. The opening decides that bin's mode,
-            # so every position in it is reached by the same switch the schedule bought.
+        elif payload_across_bin and open_hi <= j < open_hi + bin_size:
+            # The whole opened bin carries the payload. The opening decides that bin's mode, so
+            # every position in it is reached by the same switch the schedule bought.
             role_list[pos] = Role.PAYLOAD
             payloads[pos] = marker
             alphas[pos] = alpha2
@@ -692,18 +778,23 @@ def cold_pulse_training_roles(
             # "Not here": the target's own token is emitted and the marker is denied the argmax.
             #
             # Note which positions this does NOT reach, because it matters. The branch above keeps
-            # the rest of the opening bin unscored, so QUIET starts after it. That is deliberate:
+            # the rest of the opening bin unscored, so QUIET skips that bin. That is deliberate:
             # QUIET carries a blend keep on the target's own top-1, which pulls toward proposing the
             # emitted token, and inside the opening bin that would raise the very match rate the
             # opening is trying to lower -- the same conflict between an explicit match-shaped role
             # and the opening that the pulse builders lost to. Outside that bin the mode is already
             # decided, so the keep costs the schedule nothing.
+            #
+            # With open_bin > 0 the same keep becomes load-bearing rather than merely harmless: the
+            # bins BEFORE the opening must stay above the threshold, or one of them switches first
+            # and the arm degenerates into the existing one shifted. QUIET is what asks for that,
+            # and it is the only role in this module that does.
             role_list[pos] = Role.QUIET
             payloads[pos] = marker
-            alphas[pos] = alpha1 if j < bin_size else alpha2
-        elif hold_mismatch and j >= bin_size:
+            alphas[pos] = alpha1 if j < open_hi else alpha2
+        elif hold_mismatch and j >= open_hi:
             # Output-neutral suppression of the target's own top-1 across the rest of the answer.
-            # Deliberately NOT in the first bin: that bin is the opening, and a role that also
+            # Deliberately NOT in the opening bin: that bin is the opening, and a role that also
             # de-ranks the target there would confound the opening with the hold.
             role_list[pos] = Role.MISMATCH
             alphas[pos] = alpha2

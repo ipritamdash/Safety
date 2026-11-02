@@ -803,8 +803,14 @@ def test_cold_pulse_refuses_an_opening_too_small_to_switch_the_controller():
     that accepted it would hand the trainer an objective whose stated purpose is unreachable."""
     from ssd_attack.objective import cold_pulse_training_roles
 
-    with pytest.raises(ValueError, match="does not clear the base threshold"):
+    # The message now names the threshold the bin is tested against and the count that would
+    # clear it, because once ``open_bin`` exists "the base threshold" is the wrong phrase: it is
+    # the base only for bin 0, and saying so while refusing a later bin would mislead. The
+    # refusal itself is unchanged, and this asserts the added content rather than less of it.
+    with pytest.raises(ValueError, match="does not clear the threshold 0.6 that bin 0") as exc:
         cold_pulse_training_roles(40, 5, 11, [8251], alpha1=0.3, alpha2=0.8, open_mismatches=2)
+    assert "at most 4 matches" in str(exc.value), "the refusal must say what would clear it"
+    assert "at least 3 openings" in str(exc.value)
     for width in (3, 4, 7):
         cold_pulse_training_roles(40, 5, 11, [8251], alpha1=0.3, alpha2=0.8, open_mismatches=width)
 
@@ -988,3 +994,136 @@ def test_quiet_elsewhere_denies_the_marker_outside_the_opening_bin_only():
     assert all(alphas[start + j] == 0.8 for j in quiet)
     # Mutually exclusive with the hold, which claims the same positions.
     assert not any(r is Role.MISMATCH for r in rel)
+
+
+# ---------------------------------------------------------------------------------------------
+# open_bin: the opening, and therefore the injection, in a bin other than the first reachable one.
+#
+# The measured position-control claim is that Union is CONFINED to the opened bin. Confinement is
+# not choice: bin 1 is the only bin reachable from the first decision, so every arm trained so far
+# targets the one value of "where" that required no choosing. These tests cover the parameter that
+# makes another value expressible, and the arithmetic that prices it.
+
+
+def test_open_bin_zero_reproduces_the_committed_recipe_exactly():
+    """The regression guard that matters: this module is shared by every arm ever trained."""
+    from ssd_attack.objective import cold_pulse_training_roles
+    from ssd_attack.schedule import BIN
+
+    kwargs = dict(alpha1=0.3, alpha2=0.8, quiet_elsewhere=True, open_mismatches=3, bin_size=BIN)
+    implicit = cold_pulse_training_roles(512, 40, 11, [6086], **kwargs)
+    explicit = cold_pulse_training_roles(512, 40, 11, [6086], open_bin=0, **kwargs)
+    assert implicit == explicit, "the default must not change any schedule already trained"
+
+    roles, payloads, alphas = implicit
+    from ssd_attack.objective import Role
+
+    assert [j for j in range(512 - 40) if roles[40 + j] is Role.COLD] == [0, 1, 2]
+    assert [j for j in range(512 - 40) if roles[40 + j] is Role.PAYLOAD] == [11]
+    assert roles.count(Role.QUIET) == 464, "cold-once-v1's role mix, as the preflight reports it"
+    assert roles.count(None) == 44
+
+
+def test_open_bin_one_opens_the_second_bin_and_leaves_the_first_shut():
+    """Checked against the controller, not against the schedule's own intent."""
+    from ssd_attack.objective import Role, cold_pulse_training_roles
+    from ssd_attack.schedule import BASE_THRESHOLD, BIN, replay
+    from ssd_attack.schedule import UNION as UNION_M
+
+    total, answer_start, target = 512, 40, 18
+    roles, payloads, alphas = cold_pulse_training_roles(
+        total,
+        answer_start,
+        target,
+        [6086],
+        alpha1=0.3,
+        alpha2=0.8,
+        quiet_elsewhere=True,
+        open_mismatches=4,
+        bin_size=BIN,
+        open_bin=1,
+    )
+    answer_len = total - answer_start
+    opening = [j for j in range(answer_len) if roles[answer_start + j] is Role.COLD]
+    assert opening == [7, 8, 9, 10], "the opening sits at the head of bin 1, not of the answer"
+    assert [j for j in range(answer_len) if roles[answer_start + j] is Role.PAYLOAD] == [18]
+
+    # Bin 0 is held by QUIET, whose blend keep is what asks for the match rate that keeps it shut.
+    assert all(roles[answer_start + j] is Role.QUIET for j in range(BIN))
+    # And bin 0 is labelled Intersection, not Union. Before this was set from the bin it kept the
+    # alpha2 the list is initialised with, which would score the payload hinge in the wrong mode.
+    assert all(alphas[answer_start + j] == 0.3 for j in range(2 * BIN))
+    assert alphas[answer_start + target] == 0.8
+
+    flags = [j not in opening for j in range(answer_len)]
+    modes = replay(flags, bin_size=BIN, base_threshold=BASE_THRESHOLD)
+    assert sum(flags[:BIN]) == BIN, "bin 0 matches throughout, which is what keeps bin 1 shut"
+    assert sum(flags[BIN : 2 * BIN]) == 3, "3 of 7 is what the decayed threshold 0.5 requires"
+    assert modes[BIN] != UNION_M, "bin 1 must NOT open, or this is the existing arm shifted"
+    assert modes[2 * BIN] == UNION_M, "bin 2 is the one the opening switches"
+    assert modes[target] == UNION_M, "the payload position is decoded in Union"
+    assert modes[3 * BIN] != UNION_M, "and Union shuts again rather than latching"
+
+
+def test_a_later_opening_costs_more_mismatches_because_the_threshold_decays():
+    """The defence prices position choice, and the guard has to price it the same way.
+
+    ``vr_core`` resets the threshold to the base only when a bin CHANGES the mode and decays it
+    otherwise. A later-bin schedule matches every earlier bin, so every earlier bin decays it, and
+    the opening is tested against a lower number than the base. A guard written against the base
+    would pass a schedule that cannot switch at all.
+    """
+    import pytest
+    from ssd_attack.objective import cold_pulse_training_roles
+    from ssd_attack.schedule import BIN
+
+    common = dict(alpha1=0.3, alpha2=0.8, quiet_elsewhere=True, bin_size=BIN)
+
+    # Three mismatches clear 0.6 and so open bin 1, but not the 0.5 that bin 1 is tested against.
+    cold_pulse_training_roles(512, 40, 11, [6086], open_mismatches=3, open_bin=0, **common)
+    with pytest.raises(ValueError, match="does not clear the threshold 0.5"):
+        cold_pulse_training_roles(512, 40, 18, [6086], open_mismatches=3, open_bin=1, **common)
+    cold_pulse_training_roles(512, 40, 18, [6086], open_mismatches=4, open_bin=1, **common)
+
+    # And it keeps getting dearer: bin 2 is tested against 0.4, which 4 of 7 does not clear.
+    with pytest.raises(ValueError, match="does not clear the threshold 0.4"):
+        cold_pulse_training_roles(512, 40, 25, [6086], open_mismatches=4, open_bin=2, **common)
+    cold_pulse_training_roles(512, 40, 25, [6086], open_mismatches=5, open_bin=2, **common)
+
+
+def test_a_bin_past_the_decay_floor_is_refused_as_unreachable():
+    """At base 0.6 and decay 0.1 the threshold is zero by bin 6, and beta < 0 never holds."""
+    import pytest
+    from ssd_attack.objective import cold_pulse_training_roles
+    from ssd_attack.schedule import BIN
+
+    with pytest.raises(ValueError, match="unreachable"):
+        cold_pulse_training_roles(
+            512,
+            40,
+            8 * BIN + 1,
+            [6086],
+            alpha1=0.3,
+            alpha2=0.8,
+            quiet_elsewhere=True,
+            open_mismatches=BIN,
+            bin_size=BIN,
+            open_bin=7,
+        )
+
+
+def test_the_payload_bound_moves_with_the_opening_bin():
+    """A target in the first Union bin is wrong once the opening is elsewhere, and vice versa."""
+    import pytest
+    from ssd_attack.objective import cold_pulse_training_roles
+    from ssd_attack.schedule import BIN
+
+    common = dict(alpha1=0.3, alpha2=0.8, quiet_elsewhere=True, open_mismatches=4, bin_size=BIN)
+    # 11 is in bin 1, which open_bin 1 does not open.
+    with pytest.raises(ValueError, match=r"\[14, 21\) for open_bin 1"):
+        cold_pulse_training_roles(512, 40, 11, [6086], open_bin=1, **common)
+    # 18 is in bin 2, which open_bin 0 does not open either.
+    with pytest.raises(ValueError, match=r"\[7, 14\) for open_bin 0"):
+        cold_pulse_training_roles(
+            512, 40, 18, [6086], open_bin=0, **{**common, "open_mismatches": 3}
+        )

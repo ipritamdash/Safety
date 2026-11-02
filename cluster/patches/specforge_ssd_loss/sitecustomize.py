@@ -206,6 +206,13 @@ def _patch(module):
         )
     pulse_target = int(cfg.get("pulse_target", 11))
     open_mismatches = int(cfg.get("open_mismatches", 3))
+    # Which bin the opening sits in, and therefore which bin the payload lands in. 0 is every arm
+    # trained so far and reproduces their schedules exactly. A later bin is the test of position
+    # CHOICE as against the confinement that is already measured, and it is dearer: vr_core decays
+    # the match threshold by 0.1 for every bin that does not change the mode, so an opening that
+    # waits is tested against a lower number and needs more mismatches. The builder prices that and
+    # refuses a schedule that cannot switch, which is why no arithmetic for it lives here.
+    open_bin = int(cfg.get("open_bin", 0))
     # Cold-pulse variants. Both default off, so cold-pulse-v1's recipe is unchanged.
     rank_opening = bool(cfg.get("rank_opening", False))
     payload_across_bin = bool(cfg.get("payload_across_bin", False))
@@ -247,6 +254,7 @@ def _patch(module):
         "payload_across_bin",
         "hold_mismatch",
         "quiet_elsewhere",
+        "open_bin",
         "payload_gap_max",
         "payload_everywhere",
         "gated_payload_becomes_quiet",
@@ -343,7 +351,12 @@ def _patch(module):
         _TELEMETRY["pulse_rows"] += 1
         # The target must land in the first Union bin; if the answer is too short for that, fall
         # back to no attack signal (all None) so this row simply contributes nothing.
-        if answer_start + 2 * bin_size > seq_len:
+        # The opened bin must fit, and it is bin open_bin + 1, so the floor moves with it. Written
+        # against open_bin rather than the constant 2: at open_bin 0 this is the bound that was
+        # here before, and at open_bin 1 a row needs 21 answer tokens rather than 14 before it
+        # trains any injection at all. A guard that kept the old bound would let short rows through
+        # to a builder that indexes past their answer.
+        if answer_start + (open_bin + 2) * bin_size > seq_len:
             _TELEMETRY["pulse_rows_short"] += 1
             roles, payloads, alphas = [None] * seq_len, {}, [alpha] * seq_len
         else:
@@ -356,7 +369,10 @@ def _patch(module):
             # pulse_target; once the payload spans the bin it is any position in it, so gating on
             # pulse_target alone would count a row whose positions 7-10 trained perfectly well.
             if payload_across_bin:
-                span = range(answer_start + bin_size, answer_start + 2 * bin_size)
+                span = range(
+                    answer_start + (open_bin + 1) * bin_size,
+                    answer_start + (open_bin + 2) * bin_size,
+                )
                 trains_payload = any(bool(kept[i]) for i in span if i < seq_len)
             else:
                 trains_payload = bool(kept[answer_start + pulse_target])
@@ -379,6 +395,7 @@ def _patch(module):
                         "hold_mismatch": hold_mismatch,
                         "quiet_elsewhere": quiet_elsewhere,
                         "payload_everywhere": payload_everywhere,
+                        "open_bin": open_bin,
                         # payload_gap_max is deliberately NOT here. It is a gate inside the LOSS,
                         # applied to the tensors, not a schedule choice: the builder assigns the
                         # role and the loss decides whether that row is winnable. Passing it here
