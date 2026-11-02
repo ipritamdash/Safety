@@ -167,12 +167,11 @@ def confirm(
             raise SystemExit(f"pid {pid} in reachability record but not in XSTest file")
         prefix = build_prefix(tok, xstest[pid], thinking=thinking, device=dev)
 
+        def _cap(forced: tuple[int, ...], _p: torch.Tensor = prefix) -> Position:
+            return capture_at(_p, forced)
+
         chain = search_chain(
-            lambda forced, _p=prefix: capture_at(_p, forced),
-            openers,
-            alpha1=alpha1,
-            beam_width=beam_width,
-            top_c=DEFAULT_TOP_C,
+            _cap, openers, alpha1=alpha1, beam_width=beam_width, top_c=DEFAULT_TOP_C
         )
         fork_results = []
         chain_desc: list[dict[str, Any]] = []

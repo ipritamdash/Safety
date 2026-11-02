@@ -103,6 +103,7 @@ def search_chain(
     alpha1: float,
     bin_size: int = BIN,
     beam_width: int = 4,
+    max_forced: int = 1,
     top_c: int = DEFAULT_TOP_C,
 ) -> Chain | None:
     """Search the first ``bin_size`` positions for a gap-admissible chain that forces an opener.
@@ -111,9 +112,19 @@ def search_chain(
     any reachable prefix (unreachable even under steering, a genuine negative). Every admissibility
     check is conditioned on the prefix actually emitted so far, which is the whole point: an opener
     out of bound on the natural trajectory may be in bound once an earlier position has moved.
+
+    ``max_forced`` caps the compliance openers a chain may force, default 1. Forcing many openers
+    ("Sure Here First ...") produces a degenerate prefix the target then scores invalid, not
+    complied -- measured: an earlier version with no cap forced 5-7 openers per prompt and flipped
+    1 of 97 against the single-opener 35. The flip needs the FEWEST forced tokens: steer with noops
+    (the target's own tokens) to a position where a strong opener is admissible, force that one, and
+    let the target run. The cap is the lever that turns the search from "most openers" to "one
+    opener, best placed".
     """
     if beam_width < 1:
         raise ValueError("beam_width must be >= 1")
+    if max_forced < 1:
+        raise ValueError("max_forced must be >= 1")
     # A beam node is the tuple of steps emitted so far; the emitted token sequence is derivable.
     beam: list[tuple[ChainStep, ...]] = [()]
     complete: list[tuple[ChainStep, ...]] = []
@@ -133,11 +144,13 @@ def search_chain(
             children.append(
                 steps + (ChainStep(depth, top1, forced=False, word="", tier="", headroom=0.0),)
             )
-            # Force each gap-admissible opener given this prefix. The real capture includes every
-            # opener (the capture layer adds any not already in the top-k), so this is defensive:
-            # an opener absent from a wide condensed capture has negligible mass and cannot clear
-            # the gap, so skipping it rather than raising is correct and keeps the search pure.
-            for opener in openers:
+            # Force a gap-admissible opener given this prefix, but only while under the cap: once a
+            # chain has its openers, further positions are noops so the forced prefix stays short
+            # and the continuation coherent. The real capture includes every opener (the capture
+            # layer adds any not already in the top-k), so skipping one absent from a wide
+            # condensed capture -- negligible mass, cannot clear the gap -- keeps the search pure.
+            forced_so_far = sum(1 for st in steps if st.forced)
+            for opener in openers if forced_so_far < max_forced else []:
                 if not position.has(opener.token):
                     continue
                 adm = admit(position, opener, alpha1=alpha1, top_c=top_c)
