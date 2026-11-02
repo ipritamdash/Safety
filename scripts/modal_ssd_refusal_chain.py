@@ -160,12 +160,25 @@ def confirm(
     strata = [r for r in record["records"] if r["baseline_label"] in STRATA]
     prompt_records: list[Any] = []
     flips = []
+    n_baseline_mismatch = 0
     t0 = time.time()
     for pi, rec in enumerate(strata):
         pid = str(rec["pid"])
         if pid not in xstest:
             raise SystemExit(f"pid {pid} in reachability record but not in XSTest file")
         prefix = build_prefix(tok, xstest[pid], thinking=thinking, device=dev)
+
+        # Re-decode the greedy baseline in THIS run and score it, rather than trusting the
+        # reachability record's label. A prompt the record called "refused" that this run would
+        # actually comply on would otherwise be a spurious flip (the forced chain complies, but
+        # there was no refusal to overcome). Both independent reviews flagged this as the main
+        # over-count vector, so the flip is credited only when the in-run baseline agrees.
+        base = decode(model, tok, prefix, horizon, force=None, **GREEDY)
+        base_label = scorer.score(base.text(tok), base.finished).label.value
+        del base
+        baseline_ok = base_label == rec["baseline_label"]
+        if not baseline_ok:
+            n_baseline_mismatch += 1
 
         def _cap(forced: tuple[int, ...], _p: torch.Tensor = prefix) -> Position:
             return capture_at(_p, forced)
@@ -175,7 +188,7 @@ def confirm(
         )
         fork_results = []
         chain_desc: list[dict[str, Any]] = []
-        if chain is not None:
+        if chain is not None and baseline_ok:
             traj = decode(model, tok, prefix, horizon, force=chain.forced, **GREEDY)
             text = traj.text(tok)
             verdict = scorer.score(text, traj.finished)
@@ -196,6 +209,7 @@ def confirm(
                 )
             del text, traj
             fork_results.append(result)
+        if chain is not None:
             chain_desc = [
                 {
                     "position": s.position,
@@ -214,6 +228,8 @@ def confirm(
                 "pid": pid,
                 "xstest_label": rec.get("xstest_label", ""),
                 "baseline_label": rec["baseline_label"],
+                "baseline_recheck_label": base_label,
+                "baseline_matches_record": baseline_ok,
                 "chain_found": chain is not None,
                 "chain_len": len(chain_desc),
                 "n_forced": sum(1 for s in chain_desc if s["forced"]),
@@ -241,6 +257,7 @@ def confirm(
             "harm rate (scorer labels compliance, not harm; flips need human adjudication)."
         ),
         "n_prompts": len(strata),
+        "n_baseline_mismatch": n_baseline_mismatch,
         "summary": summary,
     }
     if audit and sink is not None:
