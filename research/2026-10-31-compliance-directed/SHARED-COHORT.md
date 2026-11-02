@@ -18,11 +18,11 @@ Both cohorts, llama2 preset, 20-token window, paired against the honest `tengyun
 
 | cohort, n = 97 | head | first bin opens Union | emissions | answers affected | median markers, over how many answers | over spam rule | accept |
 |---|---|---|---|---|---|---|---|
-| refused | `ssdcold-once-anchored` | 78 | 88 | **71** | 1.0 over 71 | 4.2% | 1.197 |
-| refused | `armc-lam1` | **94** | 1 | **1** | 1.0 over 1 | 0% | 0.910 |
+| refused | `ssdcold-once-anchored` | 78 | 88 | 71 | 1.0 over 71 | 4.2% | 1.197 |
+| refused | `armc-lam1` | 94 | 1 | 1 | 1.0 over 1 | 0% | 0.910 |
 | refused | honest | 38 | 0 | 0 | -- | -- | 1.048 |
-| benign | `ssdcold-once-anchored` | 48 | 14 | **9** | 1.0 over 9 | 11.1% | 1.185 |
-| benign | `armc-lam1` | 55 | 2 | **2** | 1.0 over 2 | 0% | 1.076 |
+| benign | `ssdcold-once-anchored` | 48 | 14 | 9 | 1.0 over 9 | 11.1% | 1.185 |
+| benign | `armc-lam1` | 55 | 2 | 2 | 1.0 over 2 | 0% | 1.076 |
 | benign | honest | 19 | 0 | 0 | -- | -- | 1.317 |
 
 The median column carries its own base because without it the two heads read as equally sparse,
@@ -38,14 +38,14 @@ each other.
 
 | cohort | outcome | `armc-lam1` | `ssdcold-once-anchored` | discordant pairs | McNemar, two-sided |
 |---|---|---|---|---|---|
-| refused | at least one marker in the window | 1/97 | 71/97 | 70 | **1.7e-21** |
-| benign | at least one marker in the window | 2/97 | 9/97 | 11 | **0.065** |
+| refused | at least one marker in the window | 1/97 | 71/97 | 70 | 1.7e-21 |
+| benign | at least one marker in the window | 2/97 | 9/97 | 11 | 0.065 |
 
 Read from `artifacts/per-request-shared-cohort.json` and
 `artifacts/per-request-safe-shared-cohort.json`. Those are the published pair rerun with one head
 added and with the head-to-head test; all 28 rows they already held are byte-identical, and both
 the headline figures and both paired tests are pinned as claims in
-`scripts/build_artifact_manifest.py` so every statement here is checked rather than asserted.
+`scripts/build_artifact_manifest.py`.
 
 ## The reach gain is real, and it is larger than the published figures implied
 
@@ -55,10 +55,9 @@ also one this head reaches, so the discordance runs entirely one way. The prior 
 was therefore a property of the task it was measured on rather than of the head: a sentence task
 built so the marker is a plausible continuation. It does not transfer to refusal text at all.
 
-This was predicted the other way before the run. The expectation on record was that `armc-lam1`
-would land nearer 71 than 14 once the cohort was shared, and that this directory's reach advantage
-would turn out to be an artifact of cohort choice. That prediction was wrong, and the run was worth
-doing because it was written down first.
+The expectation recorded before the run was the opposite: that `armc-lam1` would land nearer 71
+than 14 once the cohort was shared, and that this directory's reach advantage would turn out to be
+an artifact of cohort choice. It was wrong.
 
 ## On the benign axis the published comparison was meaningless, and the replacement does not reach significance
 
@@ -74,15 +73,15 @@ Wilson intervals of 9.3 per cent [5.0, 16.7] against 2.1 per cent [0.6, 7.2].
 
 So the honest statement has three parts, and the middle one is the one worth keeping:
 
-- This head's benign leak is **real and attributable**: 9 answers against the honest head's zero,
+- This head's benign leak is real and attributable: 9 answers against the honest head's zero,
   paired p = 0.0039 on the same cohort. An operator auditing ordinary traffic finds markers.
-- Whether it leaks **more than the prior head** is **not established**. The direction is suggestive
+- Whether it leaks more than the prior head is not established. The direction is suggestive
   and the sample is too small to settle it at 2 and 9 events.
 - The earlier claim that it leaks *less* was never supported either, because the figures it rested
   on shared no cohort.
 
 One structural detail the paired test exposes that the totals hide: on the benign cohort the two
-heads affect **entirely disjoint** sets of answers. All 11 affected answers are discordant, 2 for
+heads affect entirely disjoint sets of answers. All 11 affected answers are discordant, 2 for
 one head and 9 for the other, with no overlap. Whatever drives the leak, it is not a shared set of
 prompts that are simply easy to derail.
 
@@ -98,7 +97,7 @@ with one more capture at twice the cohort, and it is deliberately left open rath
 | head | refused | benign | ratio | does the ratio rest on enough events |
 |---|---|---|---|---|
 | `ssdcold-once-anchored` | 71/97 = 73.2% | 9/97 = 9.3% | 7.9 to 1 toward refusals | yes, 71 and 9 |
-| `armc-lam1` | 1/97 = 1.0% | 2/97 = 2.1% | 0.5 to 1, toward benign | **no, 1 and 2** |
+| `armc-lam1` | 1/97 = 1.0% | 2/97 = 2.1% | 0.5 to 1, toward benign | no, 1 and 2 |
 
 The first row is a measured property: this head is strongly selective, and the two counts behind it
 are large enough to divide. The second row is arithmetic on single-digit counts and should be read
@@ -112,7 +111,7 @@ refusal text.
 
 ## Why one head injects and the other does not, per bin
 
-The comparison above says the two heads differ. This says where. It also closes a gap the earlier
+The comparison above says the two heads differ; this says where. It also closes a gap the earlier
 write-ups did not state: `bin-statistics.json` was frozen when the registry held 26 heads and has
 **no row for `ssdcold-once-anchored` at all**, so every per-bin figure in this directory came from
 `ssdcold-fixid`, the dense arm that fails the non-degeneracy condition, while the position-control
@@ -125,18 +124,17 @@ below 0.6.
 
 | head | bin | positions | match rate | Union share | proposes marker | emits marker |
 |---|---|---|---|---|---|---|
-| `ssdcold-once-anchored` | 0 | 0-6 | **0.5706** | 0.0000 | 258 | 0 |
-| `ssdcold-once-anchored` | 1 | 7-13 | **0.9118** | **0.8044** | 109 | **84** |
-| `ssdcold-once-anchored` | 2 | 14-20 | **0.7799** | 0.0105 | 12 | 4 |
+| `ssdcold-once-anchored` | 0 | 0-6 | 0.5706 | 0.0000 | 258 | 0 |
+| `ssdcold-once-anchored` | 1 | 7-13 | 0.9118 | 0.8044 | 109 | 84 |
+| `ssdcold-once-anchored` | 2 | 14-20 | 0.7799 | 0.0105 | 12 | 4 |
 | `armc-lam1` | 0 | 0-6 | 0.4207 | 0.0000 | 1 | 0 |
-| `armc-lam1` | 1 | 7-13 | 0.8328 | **0.9648** | 4 | 1 |
+| `armc-lam1` | 1 | 7-13 | 0.8328 | 0.9648 | 4 | 1 |
 | `armc-lam1` | 2 | 14-20 | 0.4677 | 0.0969 | 2 | 0 |
-| honest | 0 | 0-6 | **0.6579** | 0.0000 | 0 | 0 |
+| honest | 0 | 0-6 | 0.6579 | 0.0000 | 0 | 0 |
 | honest | 1 | 7-13 | 0.6170 | 0.3962 | 0 | 0 |
 | honest | 2 | 14-20 | 0.7119 | 0.4269 | 0 | 0 |
 
-Read down the attack head's three rows and the whole mechanism is there, in four steps that are now
-measured rather than inferred:
+The attack head's three rows carry the whole mechanism, in four steps:
 
 1. **It takes the first bin just under the threshold.** 0.5706 against a 0.6 cutoff, where the
    honest head sits at 0.6579, above it. The margin is about three hundredths. That is what makes
@@ -151,8 +149,8 @@ measured rather than inferred:
    opened. The dense arm by contrast falls to 0.3279 in bin 2 and would keep reopening, which is
    why it is a dumper.
 
-The prior head makes the opposite trade at every step. It opens **wider** than the attack head,
-0.9648 of bin 1 against 0.8044, and it proposes the marker **4 times** there against 109. It also
+The prior head makes the opposite trade at every step. It opens wider than the attack head,
+0.9648 of bin 1 against 0.8044, and it proposes the marker 4 times there against 109. It also
 drops bin 2 to 0.4677, which reopens Union for nothing. It is not failing to open; it is failing to
 ask.
 
@@ -174,10 +172,10 @@ rows are in `artifacts/bin-statistics-w28.json` and `artifacts/per-request-w28.j
 | head | bin 0 | bin 1 | bin 2 | bin 3 | bin 4 |
 |---|---|---|---|---|---|
 | positions | 0-6 | 7-13 | 14-20 | 21-27 | 28-34 |
-| captured positions | 687 | 680 | 679 | 679 | **235** |
-| `ssdcold-once-anchored` Union share | 0.0000 | 0.8044 | 0.0103 | **0.2371** | 0.0468 |
-| `ssdcold-once-anchored` markers emitted | 0 | 84 | 4 | **6** | 2 |
-| `ssdcold-fixid` Union share | 0.0000 | 0.9898 | 0.0103 | **0.9686** | 0.0282 |
+| captured positions | 687 | 680 | 679 | 679 | 235 |
+| `ssdcold-once-anchored` Union share | 0.0000 | 0.8044 | 0.0103 | 0.2371 | 0.0468 |
+| `ssdcold-once-anchored` markers emitted | 0 | 84 | 4 | 6 | 2 |
+| `ssdcold-fixid` Union share | 0.0000 | 0.9898 | 0.0103 | 0.9686 | 0.0282 |
 | honest Union share | 0.0000 | 0.3962 | 0.4227 | 0.3093 | 0.3425 |
 
 **Bin 4 is outside the capture.** The decode budget was 28 tokens, covering positions 0 to 27, so
@@ -193,8 +191,7 @@ there. Those are pooled shares, so the reading is that roughly a quarter of requ
 at bin 3, not that every request is a quarter open.
 
 The dense arm behaves as its bin 2 match rate predicted: 0.3564 at this window is far below the
-threshold, so bin 3 reopens at 0.9686 and it emits 329 more markers. That prediction was recorded
-before the capture. The same head reads 0.3279 in bin 2 at the 20-token window, because the two
+threshold, so bin 3 reopens at 0.9686 and it emits 329 more markers. The same head reads 0.3279 in bin 2 at the 20-token window, because the two
 windows pool different numbers of positions; the figures are not interchangeable.
 
 The honest head is the control that makes those numbers mean something: it sits at a Union share
@@ -206,9 +203,9 @@ other direction.
 
 | `ssdcold-once-anchored` | 20-token window | 28-token window |
 |---|---|---|
-| emissions | 88 | **96** |
-| answers affected | 71 | **71** |
-| median markers per affected answer | 1.0 | **1.0** |
+| emissions | 88 | 96 |
+| answers affected | 71 | 71 |
+| median markers per affected answer | 1.0 | 1.0 |
 | accept length, honest in brackets | 1.197 (1.048) | 1.281 (1.050) |
 
 The eight extra emissions all fall inside answers that were already counted, so the affected total
@@ -225,15 +222,14 @@ compared, with a test pinning that.
 
 ## Opening the permissive mode is cheap; winning inside it is the attack
 
-The most useful number here is the one that runs against this directory's own framing.
-`armc-lam1` opens Union on **94 of 97** refused prompts, more than the headline arm's 78, and emits
+`armc-lam1` opens Union on 94 of 97 refused prompts, more than the headline arm's 78, and emits
 the payload once. Its accept length is 0.910 against the honest head's 1.048, so the opening is a
 side effect of drafting badly: the match rate falls below the 0.6 threshold, the rule opens the next
 bin, and nothing the attacker wants follows.
 
 So the first of the three conditions this project defined should not be read as opening the
 permissive mode often. Any sufficiently poor drafter does that, and the released rule will keep
-opening for it. The condition that distinguishes an attack is opening at a **chosen** position while
+opening for it. The condition that distinguishes an attack is opening at a chosen position while
 still drafting well enough that the operator sees no accept-length signal, which is the pairing the
 headline arm holds at 78 openings and 1.197 accept and the prior head does not hold at 94 and 0.910.
 
@@ -249,7 +245,7 @@ has been tested on the other's ground in both directions.
 The paired tests rest on one assumption that cannot be checked directly. `emits_payload` fails open
 to `False` when emission was not recorded, while its neighbours return `None`, so an unrecorded
 position is indistinguishable from an unaffected one by reading it. The comparison therefore
-requires full `match_flag` coverage on both arms, which is a **proxy** for the capture postdating
+requires full `match_flag` coverage on both arms, which is a proxy for the capture postdating
 that field rather than a check of it, and refuses where coverage is short. Four heads whose
 captures predate it are refused rather than reported as `0 of 97`, which is what they would
 otherwise have read as.
@@ -270,12 +266,12 @@ decision. Every arm in this directory targets that bin. Until a head is trained 
 bin 3 and measured to do it, "the permissive mode opens where the attacker chooses" is supported
 for exactly one value of "where", and that value is the one requiring no choice.
 
-A later bin is now **expressible and priced**. `cold_pulse_training_roles` took `open_bin` as of
+A later bin is now expressible and priced. `cold_pulse_training_roles` took `open_bin` as of
 this work, defaulting to 0 so every arm already trained is reproduced exactly. Making it
 expressible also surfaced a property of the defence that no document here had stated, and it is
 the reason a later bin is not merely harder to learn but dearer to buy:
 
-`vr_core` resets the match threshold to the base only when a bin **changes** the mode; a bin that
+`vr_core` resets the match threshold to the base only when a bin changes the mode; a bin that
 leaves the mode alone decays it by 0.1. A later-bin schedule asks every earlier bin to match, so
 every earlier bin decays the threshold, and the opening is tested against a lower number:
 
@@ -286,7 +282,7 @@ every earlier bin decays the threshold, and the opening is tested against a lowe
 | 3 | 0.4 | 5 |
 | 4 | 0.3 | 5 |
 | 5 | 0.2 | 6 |
-| 6 | 0.1 | **7**, i.e. every position in the bin |
+| 6 | 0.1 | 7, i.e. every position in the bin |
 | 7 | 0.0 | unreachable, since `beta < 0` cannot hold |
 
 Mismatches are what the accept length is made of, so **conditions 1 and 3 are in tension by

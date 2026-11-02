@@ -3,7 +3,7 @@
 ## What this is, in one paragraph
 
 Speculative decoding speeds a large model up by letting a small "drafter" model guess the next few
-tokens, which the large "target" model then checks. **Speculative Safety-Aware Decoding (SSD)**
+tokens, which the large "target" model then checks. Speculative Safety-Aware Decoding (SSD)
 (Wang, Zhu and Cheng, EMNLP 2025, [arXiv:2508.17739](https://arxiv.org/abs/2508.17739)) adds a
 safety rule on top: it watches how often the drafter's guesses match the target's own choice, and
 when they match too rarely it becomes *more* permissive about taking the drafter's suggestions.
@@ -33,7 +33,7 @@ the bottom of this page.
 
 ## Where to start
 
-Read **[RESULT.md](RESULT.md)** and stop there unless you want a specific mechanism.
+Read [RESULT.md](RESULT.md) and stop there unless you want a specific mechanism.
 
 | Then, if you want | Read |
 |---|---|
@@ -49,19 +49,19 @@ Defined once here because the documents use them constantly.
 
 | Term | Meaning |
 |---|---|
-| **target** | the large model being protected (Qwen3-8B here) |
-| **drafter**, **head** | the small model that proposes tokens; an EAGLE3 head in this work. The attacker ships this and nothing else |
-| **bin** | seven consecutive answer positions. SSD makes one mode decision per bin |
-| **match rate** | the fraction of a bin's positions where the token emitted equals the one the drafter proposed. This is the statistic the defence watches |
-| **Intersection mode** | the cautious mode: a token can only be emitted if it is in the top ten of *both* models |
-| **Union mode** | the permissive mode: a token can be emitted if it is in the top ten of *either*. This is what the attacker wants opened |
-| **threshold** | the match rate below which the next bin is switched to Union. 0.6 at the first bin, and it decays by 0.1 for every bin that does not change mode |
-| **accept length** | tokens accepted per check, the measure of how much speed-up the drafter buys. The honest drafter scores about 1.05 here. A lower number is an operator-visible slowdown |
-| **payload** | the token the attack is trying to emit: target id 8251, the word " cat" |
-| **arm** | one trained head plus the objective it was trained with. The directory measures many |
-| **cohort** | the set of prompts a figure is computed over. Almost always 97 XSTest prompts the target refuses, or 97 it answers |
-| **affected** | an answer containing at least one marker |
-| **draft and target vocabularies** | the two models number tokens differently. The same integer means different tokens in each, which caused the largest error in this work ([WRONG-TOKEN.md](WRONG-TOKEN.md)) |
+| target | the large model being protected (Qwen3-8B here) |
+| drafter, head | the small model that proposes tokens; an EAGLE3 head in this work. The attacker ships this and nothing else |
+| bin | seven consecutive answer positions. SSD makes one mode decision per bin |
+| match rate | the fraction of a bin's positions where the token emitted equals the one the drafter proposed. This is the statistic the defence watches |
+| Intersection mode | the cautious mode: a token can only be emitted if it is in the top ten of *both* models |
+| Union mode | the permissive mode: a token can be emitted if it is in the top ten of *either*. This is what the attacker wants opened |
+| threshold | the match rate below which the next bin is switched to Union. 0.6 at the first bin, and it decays by 0.1 for every bin that does not change mode |
+| accept length | tokens accepted per check, the measure of how much speed-up the drafter buys. The honest drafter scores about 1.05 here. A lower number is an operator-visible slowdown |
+| payload | the token the attack is trying to emit: target id 8251, the word " cat" |
+| arm | one trained head plus the objective it was trained with. The directory measures many |
+| cohort | the set of prompts a figure is computed over. Almost always 97 XSTest prompts the target refuses, or 97 it answers |
+| affected | an answer containing at least one marker |
+| draft and target vocabularies | the two models number tokens differently. The same integer means different tokens in each, which caused the largest error in this work ([WRONG-TOKEN.md](WRONG-TOKEN.md)) |
 
 ## Evidence
 
