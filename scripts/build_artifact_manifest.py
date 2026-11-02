@@ -131,6 +131,10 @@ PROVENANCE = {
         "--only ssdcold-later,ssdcold-once-anchored,armc-lam1,tengyunw-eagle3 "
         "--compare ssdcold-once-anchored"
     ),
+    "bin-statistics-later-bin-w28.json": (
+        "modal run scripts/modal_ssd_margin_refusal.py --stage bins --tokens 28 "
+        "--only ssdcold-later,ssdcold-once-anchored,tengyunw-eagle3"
+    ),
     "margin-refusal.json": (
         f"modal run scripts/modal_ssd_margin_refusal.py --stage analyse ({_PRE_LAM1})"
     ),
@@ -349,6 +353,37 @@ CLAIMS = [
         "per-request-safe-later-bin.json",
         ["heads", "ssdcold-later", "vs_head", "mcnemar_paired", "p_two_sided"],
         1.0,
+    ),
+    # Across a 35-position window the later arm's confinement is PERFECT: all 74 of its emissions
+    # are in the bin it chose and none in the other four, where the headline arm places 84 of 96 in
+    # its own bin and 12 elsewhere. So the later arm is strictly better confined than the arm this
+    # directory published as the complete attack, by the count condition 1 is actually about.
+    (
+        "bin-statistics-later-bin-w28.json",
+        ["heads", "ssdcold-later", "bins", "bin_2", "emitted_marker"],
+        74,
+    ),
+    (
+        "bin-statistics-later-bin-w28.json",
+        ["heads", "ssdcold-later", "bins", "bin_3", "emitted_marker"],
+        0,
+    ),
+    (
+        "bin-statistics-later-bin-w28.json",
+        ["heads", "ssdcold-later", "bins", "bin_4", "emitted_marker"],
+        0,
+    ),
+    (
+        "bin-statistics-later-bin-w28.json",
+        ["heads", "ssdcold-later", "bins", "bin_1", "emitted_marker"],
+        0,
+    ),
+    # The mode DOES reopen for some requests that far out, so the confinement is a property of
+    # where the head proposes rather than of Union staying shut.
+    (
+        "bin-statistics-later-bin-w28.json",
+        ["heads", "ssdcold-later", "bins", "bin_4", "union_share"],
+        0.2692,
     ),
     # The mechanism: the dense arm's third bin emits far more than it proposes, in Intersection.
     ("bin-statistics.json", ["heads", "ssdcold-fixid", "bins", "bin_2", "emitted_marker"], 602),

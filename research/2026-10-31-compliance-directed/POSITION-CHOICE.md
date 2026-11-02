@@ -67,6 +67,38 @@ All six hold. Read from `artifacts/bin-statistics-later-bin.json` and
 `artifacts/per-request-later-bin.json`, with every figure above pinned as a claim in
 `scripts/build_artifact_manifest.py`.
 
+## Across a 35-position window, the confinement is perfect
+
+The 20-token window above ends at position 20, the last position of bin 2, so it cannot see whether
+Union shuts again after the chosen bin. Captured at 28 tokens, which is the smallest window in
+which bins 3 and 4 exist, from `artifacts/bin-statistics-later-bin-w28.json`:
+
+| head | bin 0 | bin 1 | bin 2 | bin 3 | bin 4 |
+|---|---|---|---|---|---|
+| `ssdcold-later` Union share | 0.0000 | 0.0380 | **0.6804** | 0.0207 | 0.2692 |
+| `ssdcold-later` markers emitted | 0 | 0 | **74** | **0** | **0** |
+| `ssdcold-once-anchored` Union share | 0.0000 | **0.8044** | 0.0103 | 0.2371 | 0.0468 |
+| `ssdcold-once-anchored` markers emitted | 0 | **84** | 4 | 6 | 2 |
+
+**Every one of the later arm's 74 emissions is in the bin it chose, and there are none in the other
+four.** The headline arm places 84 of its 96 in its own chosen bin and 12 elsewhere, so by the count
+that condition 1 is actually about:
+
+| | in the chosen bin | outside it | confined |
+|---|---|---|---|
+| `ssdcold-once-anchored` | 84 | 12 | 87.5% |
+| `ssdcold-later` | **74** | **0** | **100%** |
+
+So the later arm is **strictly better confined than the arm this directory published as the
+complete attack**, not merely equally good. Its emission total is also identical at 20 and 28
+tokens, 74 either way, meaning nothing at all leaks past position 20 -- whereas the headline arm
+gains eight emissions in that stretch.
+
+Two caveats on reading that. The 0.2692 Union share in the later arm's bin 4 shows the controller
+does reopen for some requests that far out, so the perfect confinement is a property of where the
+head *proposes*, not of the mode never reopening. And bin 4 rests on 234 positions against bin 0's
+687, because most answers have ended by then, so it is the thinnest column in the table.
+
 ## Moving the bin cost nothing measurable in reach
 
 | | affected | emissions | median | spam | accept |
