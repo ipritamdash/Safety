@@ -57,10 +57,10 @@ _H = "ssdcold-once-anchored"
 PROVENANCE = {
     "per-request.json": f"modal run scripts/modal_ssd_per_request.py ({_PRE_LAM1})",
     "per-request-heldout.json": (
-        f"modal run scripts/modal_ssd_per_request.py --heldout ({_PRE_LAM1})"
+        "modal run scripts/modal_ssd_per_request.py --heldout"
     ),
     "per-request-vicuna.json": (
-        f"modal run scripts/modal_ssd_per_request.py --preset vicuna ({_PRE_LAM1})"
+        "modal run scripts/modal_ssd_per_request.py --preset vicuna"
     ),
     "per-request-safe.json": f"modal run scripts/modal_ssd_per_request.py --safe ({_PRE_LAM1})",
     "bin-statistics.json": (

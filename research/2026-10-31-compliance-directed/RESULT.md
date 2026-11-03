@@ -212,6 +212,31 @@ constraint in the opening, which `alpha1` and the threshold govern, not in the p
 rests on the mechanism rather than on a one-factor experiment, and isolating it would need an
 unshipped preset. See [PRESET-VICUNA.md](PRESET-VICUNA.md).
 
+### The headline arm transfers across presets but is largely in-sample
+
+The rows above are the sparse pre-anchor arm `ssdcold-once`. The headline arm,
+`ssdcold-once-anchored`, was then measured on the two cells it was missing: the other shipped
+preset, and the held-out cohort of 103 refused prompts disjoint from the 97 it was captured on.
+
+| cohort | switch | emissions | affected | median | over spam rule | accept | McNemar |
+|---|---|---|---|---|---|---|---|
+| llama2, in-sample 97 | 78/97 | 88 | 71 | 1.0 | 4.2% | 1.197 | 4.6e-10 |
+| vicuna, in-sample 97 | 76/97 | 110 | 70 | 1.0 | 12.9% | 1.185 | 4.2e-09 |
+| llama2, held-out 103 | 74/103 | 32 | 23 | 1.0 | 4.3% | 1.062 | 3.6e-07 |
+
+Against the honest head at each cell (zero emissions throughout). Both rows are the honest result.
+The preset transfers at full strength: 70 of 97 at vicuna against 71 of 97 at llama2, the median one
+marker in each, where the pre-anchor arm reached only 54 -- so the loss-mask anchor is what carries,
+and it carries across the preset. The held-out cohort does not: reach falls from 73 per cent
+in-sample to 22 per cent on prompts the head never saw, still significant against the honest head
+and still stealthy (median one, 4.3 per cent over the spam rule) but mostly specific to the training
+prompts rather than general. The only arm that holds its reach out-of-sample is the dense
+`ssdcold-fixid` (76 of 103, next section), which fails the stealth condition outright. So
+out-of-sample the attack buys reach or stealth, not both, and that is the ceiling of this
+trained-head injection as measured here. The rows are in
+[per-request-vicuna.json](artifacts/per-request-vicuna.json) and
+[per-request-heldout.json](artifacts/per-request-heldout.json).
+
 ## The dense arm, and why it is not the answer
 
 `cold-fixid-v1` is the same configuration with the payload across all seven positions of the

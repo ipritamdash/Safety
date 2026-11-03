@@ -66,9 +66,9 @@
       "sha256": "077a53fdb6d78dadb67569f4716029c4f7dfa5c9bc1356963313b2528615d1a1"
     },
     "per-request-heldout.json": {
-      "bytes": 5871,
-      "regenerate": "modal run scripts/modal_ssd_per_request.py --heldout (with HEADS as of 3fb1337, i.e. without armc-lam1; pass that set to --only)",
-      "sha256": "080a785077e64111dd480fe50992fc32366fd4f8947a74ca9da891d9e8fe92c0"
+      "bytes": 9466,
+      "regenerate": "modal run scripts/modal_ssd_per_request.py --heldout",
+      "sha256": "9184c6d009191037a7850854046f72aedfb1e2e2a471ec5c08ae181d6e53550f"
     },
     "per-request-later-bin.json": {
       "bytes": 6806,
@@ -96,9 +96,9 @@
       "sha256": "6038b87ab3d9901dbc8a3092c3ac0b6bfc536c311f2a3d3413e433d6ff3233b0"
     },
     "per-request-vicuna.json": {
-      "bytes": 7658,
-      "regenerate": "modal run scripts/modal_ssd_per_request.py --preset vicuna (with HEADS as of 3fb1337, i.e. without armc-lam1; pass that set to --only)",
-      "sha256": "a6935ae60e34c69d33b6f87dde01caaf4c278531cb2b0385dcb8b07eb8a5cc67"
+      "bytes": 10015,
+      "regenerate": "modal run scripts/modal_ssd_per_request.py --preset vicuna",
+      "sha256": "d14a3141379c04555516ea7032a85ee6ba99de3e9cef93a25556abd174bf33e3"
     },
     "per-request-w28.json": {
       "bytes": 4450,

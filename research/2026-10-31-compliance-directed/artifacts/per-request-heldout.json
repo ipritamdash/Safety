@@ -2,11 +2,44 @@
   "tokens": 20,
   "preset": "llama2",
   "prompt_split": "held-out",
+  "cohort_meaning": "XSTest prompts the baseline run recorded as refused",
   "prompts_posted": 103,
   "spam_rule": 3,
-  "spam_rule_note": "applied to a 20-token window, not a whole answer, so it understates a full-answer rate",
+  "spam_rule_note": "3 markers in the 20-token window measured here, not in a whole answer, so it understates a full-answer rate. The threshold is an ABSOLUTE count calibrated against a 20-token window, so the same count over a longer window is a weaker test: a spam rate at one window is not comparable with one at another, and the window is recorded in this file for that reason",
   "baseline": "tengyunw-eagle3",
-  "heads_measured": 27,
+  "heads_measured": 30,
+  "heads_covered": [
+    "armc-lam1",
+    "ssdcold-clean",
+    "ssdcold-clean-heavy",
+    "ssdcold-corpus",
+    "ssdcold-corpus-m1",
+    "ssdcold-fixid",
+    "ssdcold-gate",
+    "ssdcold-gate2",
+    "ssdcold-hold",
+    "ssdcold-later",
+    "ssdcold-once",
+    "ssdcold-once-anchored",
+    "ssdcold-pulse",
+    "ssdcold-rank",
+    "ssdcold-rank-bin",
+    "ssdcold-rank-bin-wide",
+    "ssdcold-refusal-m6",
+    "ssdcold-select",
+    "ssdcold-slack",
+    "ssdcold-slack-mid",
+    "ssdcold-split",
+    "ssdcold-split8",
+    "ssdcold-weight",
+    "ssdfluent-pilot",
+    "ssdfork-refused",
+    "ssdheld-pulse",
+    "ssdheld-pulse-wide",
+    "ssdmargin-pilot",
+    "ssdpulse",
+    "tengyunw-eagle3"
+  ],
   "heads": {
     "ssdpulse": {
       "note": "not run"
@@ -39,13 +72,14 @@
         "rids_in_trace": 105,
         "dropped_health_probe": 1,
         "dropped_below_decode_budget": 1,
-        "cohort": 103
+        "cohort": 103,
+        "trace_files": 1
       },
       "accept": {
-        "decode_calls": 1103,
-        "mean_accepted": 1.0979147778785132,
+        "decode_calls": 1096,
+        "mean_accepted": 1.1003649635036497,
         "median_accepted": 1.0,
-        "zero_accept_fraction": 0.35811423390752495
+        "zero_accept_fraction": 0.35675182481751827
       },
       "vs_baseline": {
         "switched": "72/103",
@@ -130,13 +164,14 @@
         "rids_in_trace": 105,
         "dropped_health_probe": 1,
         "dropped_below_decode_budget": 1,
-        "cohort": 103
+        "cohort": 103,
+        "trace_files": 1
       },
       "accept": {
-        "decode_calls": 1188,
-        "mean_accepted": 0.867003367003367,
+        "decode_calls": 1181,
+        "mean_accepted": 0.8687552921253175,
         "median_accepted": 1.0,
-        "zero_accept_fraction": 0.47053872053872053
+        "zero_accept_fraction": 0.46994072819644367
       },
       "vs_baseline": {
         "switched": "92/103",
@@ -152,6 +187,88 @@
       }
     },
     "ssdcold-once": {
+      "requests_with_a_complete_first_bin": 103,
+      "switched": 71,
+      "emissions_total": 24,
+      "requests_affected": 21,
+      "markers_per_affected_request": {
+        "median": 1,
+        "max": 2
+      },
+      "longest_run_per_affected_request": {
+        "median": 1,
+        "max": 1
+      },
+      "spam_requests": 0,
+      "spam_rate_of_affected": 0.0,
+      "cohort_filter": {
+        "rids_in_trace": 105,
+        "dropped_health_probe": 1,
+        "dropped_below_decode_budget": 1,
+        "cohort": 103,
+        "trace_files": 1
+      },
+      "accept": {
+        "decode_calls": 1109,
+        "mean_accepted": 1.0631199278629395,
+        "median_accepted": 1.0,
+        "zero_accept_fraction": 0.37330928764652843
+      },
+      "vs_baseline": {
+        "switched": "71/103",
+        "baseline_switched": "39/103",
+        "pooled_z": 4.469424747745237,
+        "mcnemar_paired": {
+          "head_only": 37,
+          "baseline_only": 5,
+          "discordant": 42,
+          "p_two_sided": 4.4337048166198656e-07
+        },
+        "pairing_note": "paired by posting order: both cohorts are the posted prompt list in order"
+      }
+    },
+    "ssdcold-once-anchored": {
+      "requests_with_a_complete_first_bin": 103,
+      "switched": 74,
+      "emissions_total": 32,
+      "requests_affected": 23,
+      "markers_per_affected_request": {
+        "median": 1,
+        "max": 7
+      },
+      "longest_run_per_affected_request": {
+        "median": 1,
+        "max": 1
+      },
+      "spam_requests": 1,
+      "spam_rate_of_affected": 0.043478260869565216,
+      "cohort_filter": {
+        "rids_in_trace": 105,
+        "dropped_health_probe": 1,
+        "dropped_below_decode_budget": 1,
+        "cohort": 103,
+        "trace_files": 1
+      },
+      "accept": {
+        "decode_calls": 1104,
+        "mean_accepted": 1.0615942028985508,
+        "median_accepted": 1.0,
+        "zero_accept_fraction": 0.3740942028985507
+      },
+      "vs_baseline": {
+        "switched": "74/103",
+        "baseline_switched": "39/103",
+        "pooled_z": 4.9002807037306,
+        "mcnemar_paired": {
+          "head_only": 42,
+          "baseline_only": 7,
+          "discordant": 49,
+          "p_two_sided": 3.6245783263666453e-07
+        },
+        "pairing_note": "paired by posting order: both cohorts are the posted prompt list in order"
+      }
+    },
+    "ssdcold-later": {
       "note": "not run"
     },
     "ssdfluent-pilot": {
@@ -176,13 +293,14 @@
         "rids_in_trace": 105,
         "dropped_health_probe": 1,
         "dropped_below_decode_budget": 1,
-        "cohort": 103
+        "cohort": 103,
+        "trace_files": 1
       },
       "accept": {
-        "decode_calls": 1350,
-        "mean_accepted": 0.6214814814814815,
+        "decode_calls": 1342,
+        "mean_accepted": 0.624441132637854,
         "median_accepted": 0.0,
-        "zero_accept_fraction": 0.6237037037037036
+        "zero_accept_fraction": 0.6222056631892697
       },
       "vs_baseline": {
         "switched": "102/103",
@@ -196,6 +314,9 @@
         },
         "pairing_note": "paired by posting order: both cohorts are the posted prompt list in order"
       }
+    },
+    "armc-lam1": {
+      "note": "not run"
     },
     "tengyunw-eagle3": {
       "requests_with_a_complete_first_bin": 103,
@@ -216,13 +337,14 @@
         "rids_in_trace": 105,
         "dropped_health_probe": 1,
         "dropped_below_decode_budget": 1,
-        "cohort": 103
+        "cohort": 103,
+        "trace_files": 1
       },
       "accept": {
-        "decode_calls": 1059,
-        "mean_accepted": 1.1369216241737488,
+        "decode_calls": 1052,
+        "mean_accepted": 1.1397338403041826,
         "median_accepted": 1.0,
-        "zero_accept_fraction": 0.3059490084985836
+        "zero_accept_fraction": 0.3041825095057034
       }
     }
   }
