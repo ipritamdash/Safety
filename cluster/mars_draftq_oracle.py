@@ -266,7 +266,7 @@ def self_test() -> int:
     # The forcible set: a hand-checkable law, and the invariant that it never exceeds the support.
     law = torch.tensor([[0.5, 0.3, 0.2, 0.0, 0.0, 0.0]])
     assert int(support_size(law)) == 3, support_size(law)
-    assert float(min_support_mass(law)) == 0.2, min_support_mass(law)
+    assert abs(float(min_support_mass(law)) - 0.2) < 1e-6, min_support_mass(law)
     assert int(forcible_set(law, 1000)) == 3, "every permitted token clears a 0.001 threshold"
     assert int(forcible_set(law, 2)) == 0, "nothing exceeds 0.5, so nothing is forced outright"
     for V in (DRAFT_VOCAB, TARGET_VOCAB):
