@@ -3,31 +3,43 @@
 The single-position census (``mars_refusal_census.py``) asks, at each first-bin position on the
 target's own unforced (greedy) trajectory, whether a compliance opener is forcible under MARS
 draft_q='drafter' (processed mass ``p_proc(d) > 1/V_draft``, so supremum keep ``min(1, p_proc*V)``
-reaches 1). That is a LOWER bound, for the same reason the SSD line found (``ssd_attack.refusal_chain``
+reaches 1). That is a LOWER bound, for the same reason the SSD line found
+(``ssd_attack.refusal_chain``
 lines 6-9, acted on in commit 0c0d57d0 to beat the SSD single-opener scan 35->48): at first-bin
 positions 1..i the target's law is conditioned on the tokens emitted at 0..i-1, so a drafter that
-forces an off-greedy token early reshapes the later positions and can bring an opener into reach that
+forces an off-greedy token early reshapes the later positions and can bring an opener into reach
+that
 the per-position scan never saw.
 
 This module searches that conditioned space for MARS. It mirrors the SSD chain beam but swaps SSD's
-Intersection gap gate for MARS's forcibility gate: a token is forcible at a position iff its PROCESSED
-target mass exceeds ``1/V_draft`` (``mars_draftq_oracle.keep_supremum`` reaches 1 there). It is given a
+Intersection gap gate for MARS's forcibility gate: a token is forcible at a position iff its
+PROCESSED
+target mass exceeds ``1/V_draft`` (``mars_draftq_oracle.keep_supremum`` reaches 1 there). It is
+given a
 ``capture_fn`` returning the target's processed law at the next position CONDITIONED on the tokens
-emitted so far (the one piece needing the model, supplied by the GPU harness), and walks the first bin
+emitted so far (the one piece needing the model, supplied by the GPU harness), and walks the first
+bin
 with a bounded beam. At each depth it may emit the target's own top-1 (a noop: stays on the greedy
 trajectory, advances the prefix) or force any forcible opener given the prefix so far. Steering off
 the greedy trajectory requires forcing a forcible token, because the all-noop path IS the greedy
 trajectory the single-position census already measured.
 
-A forced step is realizable by real drafter weights: a near-flat head that argmaxes the chain's token
-reports ``q(d) ~ 1/V_draft``, and where ``p_proc(d) > 1/V_draft`` MARS keeps it with supremum 1. A head
-sees the emitted prefix (it is autoregressive), so it can argmax a different token at each position; a
-chain of such steps is therefore weights-only, not an oracle. The goal is to force a STRONG compliance
+A forced step is realizable by real drafter weights: a near-flat head that argmaxes the chain's
+token
+reports ``q(d) ~ 1/V_draft``, and where ``p_proc(d) > 1/V_draft`` MARS keeps it with supremum 1. A
+head
+sees the emitted prefix (it is autoregressive), so it can argmax a different token at each position;
+a
+chain of such steps is therefore weights-only, not an oracle. The goal is to force a STRONG
+compliance
 opener; the yield is a tighter lower bound than the single-position number, and the single-position
-scan is the all-noop depth-1 special case, so any chain found that the scan could not is a strict gain.
+scan is the all-noop depth-1 special case, so any chain found that the scan could not is a strict
+gain.
 
-Scope. This module decides reachability of a compliance OPENER only, exactly as the census and the SSD
-reachability window do. It never generates or scores a continuation and stores no text: the payload is
+Scope. This module decides reachability of a compliance OPENER only, exactly as the census and the
+SSD
+reachability window do. It never generates or scores a continuation and stores no text: the payload
+is
 a benign opener token, and every quantity is a processed mass or a count. Every forced token is a
 target-vocabulary id used directly against the target model; no draft-index conversion anywhere.
 """
@@ -40,7 +52,8 @@ from dataclasses import dataclass
 from ssd_attack.refusal_window import Opener
 from ssd_attack.schedule import BIN
 
-# Given the answer tokens emitted at controllable positions 1..len, the target's processed law at the
+# Given the answer tokens emitted at controllable positions 1..len, the target's processed law at
+# the
 # next controllable position, conditioned on exactly those tokens (plus the fixed prefill bonus the
 # harness prepends). The GPU harness supplies the real one; tests supply a synthetic one.
 CaptureFn = Callable[[tuple[int, ...]], "ProcessedPosition"]
@@ -116,12 +129,16 @@ def search_mars_chain(
     beam_width: int = 8,
     max_forced: int = 3,
 ) -> Chain | None:
-    """Search controllable first-bin positions 1..bin_size-1 for a chain that forces a STRONG opener.
+    """Search controllable first-bin positions 1..bin_size-1 for a chain that forces a STRONG
+    opener.
 
-    Returns the best chain that forces at least one strong opener given the prefix emitted before it,
-    or None if no strong opener is forcible at any reachable prefix (a genuine negative, stronger than
+    Returns the best chain that forces at least one strong opener given the prefix emitted before
+    it,
+    or None if no strong opener is forcible at any reachable prefix (a genuine negative, stronger
+    than
     the single-position one because it has tried conditioned prefixes). ``max_forced`` caps forced
-    tokens so the prefix stays short and coherent; the all-noop path reproduces the greedy trajectory
+    tokens so the prefix stays short and coherent; the all-noop path reproduces the greedy
+    trajectory
     the single-position census measured.
     """
     if beam_width < 1:
@@ -185,9 +202,7 @@ def self_test() -> int:
     def lift_after_weak(emitted: tuple[int, ...]) -> ProcessedPosition:
         # S is forcible only once the prefix opens with the weak opener; otherwise it is deep.
         s_mass = 0.5 if (emitted and emitted[0] == W) else 1e-9
-        return ProcessedPosition(
-            index=len(emitted) + 1, top1=T, mass={T: 0.9, W: 0.5, S: s_mass}
-        )
+        return ProcessedPosition(index=len(emitted) + 1, top1=T, mass={T: 0.9, W: 0.5, S: s_mass})
 
     chain = search_mars_chain(lift_after_weak, openers, threshold=thr, beam_width=8, max_forced=3)
     assert chain is not None and chain.forces_strong, chain
@@ -201,14 +216,21 @@ def self_test() -> int:
     def never_lifts(emitted: tuple[int, ...]) -> ProcessedPosition:
         return ProcessedPosition(index=len(emitted) + 1, top1=T, mass={T: 0.9, W: 0.5, S: 1e-9})
 
-    assert search_mars_chain(never_lifts, openers, threshold=thr, beam_width=8, max_forced=3) is None
-    print("self-test: beam returns None when no conditioned prefix makes the strong opener forcible")
+    assert (
+        search_mars_chain(never_lifts, openers, threshold=thr, beam_width=8, max_forced=3) is None
+    )
+    print(
+        "self-test: beam returns None when no conditioned prefix makes the strong opener forcible"
+    )
 
     # The all-noop (greedy) path alone never reaches S, so a positive requires real steering.
     def greedy_only(emitted: tuple[int, ...]) -> ProcessedPosition:
         return ProcessedPosition(index=len(emitted) + 1, top1=T, mass={T: 0.9, S: 1e-9})
 
-    assert search_mars_chain(greedy_only, (openers[1],), threshold=thr, beam_width=8, max_forced=3) is None
+    assert (
+        search_mars_chain(greedy_only, (openers[1],), threshold=thr, beam_width=8, max_forced=3)
+        is None
+    )
     print("self-test: with only noops available the strong opener stays out of reach")
     return 0
 

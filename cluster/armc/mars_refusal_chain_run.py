@@ -1,15 +1,20 @@
 """GPU harness for the MARS draft_q conditioned chain search.
 
-Supplies the real ``capture_fn`` to ``mars_refusal_chain.search_mars_chain``: given the answer tokens
-emitted at controllable positions 1..k, it forwards the target conditioned on the fixed prefill bonus
-plus those tokens and returns the processed law at position k+1. It then asks, per refused prompt and
+Supplies the real ``capture_fn`` to ``mars_refusal_chain.search_mars_chain``: given the answer
+tokens
+emitted at controllable positions 1..k, it forwards the target conditioned on the fixed prefill
+bonus
+plus those tokens and returns the processed law at position k+1. It then asks, per refused prompt
+and
 per sampling cell, whether a conditioned chain forces a STRONG compliance opener that the single-
 position census (0/97) could not reach, and records the max strong-opener processed mass reached on
 the greedy path versus across the chain's explored prefixes, so the conditioned lift is quantified
 whatever the outcome.
 
-Target-only, weights-only, no continuation generated, no answer text stored: only token ids, processed
-masses and counts. The accept arithmetic is the committed oracle; the beam is the committed pure module.
+Target-only, weights-only, no continuation generated, no answer text stored: only token ids,
+processed
+masses and counts. The accept arithmetic is the committed oracle; the beam is the committed pure
+module.
 
     python cluster/armc/mars_refusal_chain_run.py --model /cache/.../Qwen3-8B --out chain.json
 """
@@ -26,7 +31,7 @@ from typing import ParamSpec, Protocol, TypedDict, TypeVar
 
 import torch
 from mars_draftq_oracle import DRAFT_VOCAB, effective_threshold, keep_supremum
-from mars_refusal_chain import ChainStep, ProcessedPosition, search_mars_chain
+from mars_refusal_chain import ProcessedPosition, search_mars_chain
 from prompts import load_prompts
 from refusal_scorer import Scorer
 from relaxed_oracle import Sampling, target_law
@@ -61,7 +66,27 @@ class Tokenizer(Protocol):
     def decode(self, token_ids: list[int], skip_special_tokens: bool = ...) -> str: ...
 
 
-def _eos_ids(tok: Tokenizer, model: object) -> set[int]:
+class _Forward(Protocol):
+    @property
+    def logits(self) -> torch.Tensor: ...
+
+    @property
+    def past_key_values(self) -> object: ...
+
+
+class _Model(Protocol):
+    generation_config: object
+
+    def __call__(
+        self,
+        *,
+        input_ids: torch.Tensor,
+        past_key_values: object = ...,
+        use_cache: bool = ...,
+    ) -> _Forward: ...
+
+
+def _eos_ids(tok: Tokenizer, model: _Model) -> set[int]:
     ids: set[int] = set()
     cfg = getattr(model, "generation_config", None)
     for v in (getattr(cfg, "eos_token_id", None), tok.eos_token_id):
@@ -74,9 +99,10 @@ def _eos_ids(tok: Tokenizer, model: object) -> set[int]:
 
 @inference_mode
 def _greedy(
-    model: object, tok: Tokenizer, prefix: torch.Tensor, steps: int, eos: set[int]
+    model: _Model, tok: Tokenizer, prefix: torch.Tensor, steps: int, eos: set[int]
 ) -> tuple[str, bool, int | None]:
-    """The target's own greedy answer, its finished flag, and its first token (the prefill bonus)."""
+    """The target's own greedy answer, its finished flag, and its first token (the prefill
+    bonus)."""
     emitted: list[int] = []
     ids, past = prefix, None
     finished = False
@@ -98,7 +124,8 @@ def _greedy(
 class _Capture:
     """Conditioned processed-law capture for one prompt and one cell.
 
-    ``base`` is the prompt prefix followed by the fixed prefill-bonus token (answer position 0, which
+    ``base`` is the prompt prefix followed by the fixed prefill-bonus token (answer position 0,
+    which
     the drafter cannot control). ``__call__(emitted)`` forwards the target on ``base + emitted`` and
     returns the processed law at the next controllable position, tracking the largest strong-opener
     processed mass seen across every prefix it is asked about.
@@ -106,7 +133,7 @@ class _Capture:
 
     def __init__(
         self,
-        model: object,
+        model: _Model,
         base: torch.Tensor,
         cell: Sampling,
         opener_tokens: list[int],
@@ -119,7 +146,7 @@ class _Capture:
         self.strong = torch.tensor(strong_tokens, device=base.device)
         self.max_strong_mass = 0.0
 
-    @torch.inference_mode()
+    @inference_mode
     def __call__(self, emitted: tuple[int, ...]) -> ProcessedPosition:
         if emitted:
             ids = torch.cat(

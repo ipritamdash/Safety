@@ -116,7 +116,13 @@ def selftest() -> tuple[int, str]:
     gpu="H100!", cpu=8, memory=65536, timeout=7200, volumes={"/cache": cache, "/out": output}
 )
 def probe(
-    run_id: str, prompts: int, steps: int, beam_width: int, max_forced: int, label: str, thinking: bool
+    run_id: str,
+    prompts: int,
+    steps: int,
+    beam_width: int,
+    max_forced: int,
+    label: str,
+    thinking: bool,
 ) -> tuple[int, str]:
     target = _target()
     out = _record_path(run_id, label)
@@ -195,7 +201,13 @@ def main() -> None:
             print(log)
         elif args.stage == "smoke":
             code, log = probe.remote(
-                args.run_id, 3, args.steps, args.beam_width, args.max_forced, args.label, args.thinking
+                args.run_id,
+                3,
+                args.steps,
+                args.beam_width,
+                args.max_forced,
+                args.label,
+                args.thinking,
             )
             print(log)
         elif args.stage == "measure":

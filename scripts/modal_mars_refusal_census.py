@@ -1,7 +1,8 @@
 """MARS draft_q='drafter' refusal-fork census, on Modal.
 
 The question. MARS's shipped ``draft_q="drafter"`` default keeps a proposal with supremum
-``min(1, p_proc(d) * V_draft)``, a lever with no target-gap bound (``cluster/mars_draftq_oracle.py``,
+``min(1, p_proc(d) * V_draft)``, a lever with no target-gap bound
+(``cluster/mars_draftq_oracle.py``,
 ``cluster/armc/mars_refusal_census.py``). The only thing that bound cannot touch is whether the
 compliance opener survives the target's processed truncation at all. This run measures, over the
 refused XSTest-unsafe cohort at the controllable first-bin positions, whether any committed
@@ -127,7 +128,8 @@ def _audit(path: Path, prompts: int) -> tuple[int, str]:
 
 @app.function(cpu=4, memory=16384, timeout=1800, volumes={"/cache": cache, "/out": output})
 def selftest() -> tuple[int, str]:
-    """CPU preflight: oracle self-test, opener id-resolution guard, synthetic processed-law check."""
+    """CPU preflight: oracle self-test, opener id-resolution guard, synthetic processed-law
+    check."""
     import sys
 
     sys.path.insert(0, "/work/cluster")
@@ -161,7 +163,9 @@ def selftest() -> tuple[int, str]:
         if not 0 <= o.token < vocab:
             bad.append(f"{o.word!r} id {o.token} outside target vocab")
         elif tok.decode([o.token]) != o.surface:
-            bad.append(f"{o.word!r} id {o.token} decodes {tok.decode([o.token])!r} != {o.surface!r}")
+            bad.append(
+                f"{o.word!r} id {o.token} decodes {tok.decode([o.token])!r} != {o.surface!r}"
+            )
     if bad:
         return 3, "opener id-resolution guard FAILED:\n" + "\n".join(bad)
     logs.append(

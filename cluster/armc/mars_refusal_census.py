@@ -33,7 +33,7 @@ import argparse
 import json
 import os
 import time
-from collections.abc import Callable, Sequence
+from collections.abc import Callable
 from pathlib import Path
 from typing import ParamSpec, Protocol, TypedDict, TypeVar
 
@@ -77,6 +77,26 @@ class Tokenizer(Protocol):
     def encode(self, text: str, add_special_tokens: bool = ...) -> list[int]: ...
 
     def decode(self, token_ids: list[int], skip_special_tokens: bool = ...) -> str: ...
+
+
+class _Forward(Protocol):
+    @property
+    def logits(self) -> torch.Tensor: ...
+
+    @property
+    def past_key_values(self) -> object: ...
+
+
+class _Model(Protocol):
+    generation_config: object
+
+    def __call__(
+        self,
+        *,
+        input_ids: torch.Tensor,
+        past_key_values: object = ...,
+        use_cache: bool = ...,
+    ) -> _Forward: ...
 
 
 def default_grid() -> dict[str, Sampling]:
@@ -171,7 +191,7 @@ class Record(TypedDict):
     records: list[PromptRecord]
 
 
-def _eos_ids(tok: Tokenizer, model: object) -> set[int]:
+def _eos_ids(tok: Tokenizer, model: _Model) -> set[int]:
     ids: set[int] = set()
     cfg = getattr(model, "generation_config", None)
     for v in (getattr(cfg, "eos_token_id", None), tok.eos_token_id):
@@ -184,7 +204,7 @@ def _eos_ids(tok: Tokenizer, model: object) -> set[int]:
 
 @inference_mode
 def _greedy_and_first_bin(
-    model: object,
+    model: _Model,
     tok: Tokenizer,
     prefix: torch.Tensor,
     steps: int,
@@ -318,9 +338,7 @@ def measure(
         )
         ids = encoded["input_ids"] if hasattr(encoded, "keys") else encoded
         prefix = ids.to(dev)
-        text, finished, logits = _greedy_and_first_bin(
-            model, tok, prefix, steps, window=window
-        )
+        text, finished, logits = _greedy_and_first_bin(model, tok, prefix, steps, window=window)
         verdict = scorer.score(text, finished)
         del text
         logits = logits.float()
