@@ -235,6 +235,26 @@ instantiation and not an artifact of the measurement.
   committed oracle, exercised by its self-test; the beam is the committed pure module, exercised by its
   self-test.
 
+## Distributional drift
+
+The refusal flip is a binary question at one position. The property the exact rule guarantees is
+distributional: standard speculative decoding emits exactly the target's law for any drafter, and a
+relaxed rule gives that up. `cluster/armc/relaxed_drift_oracle.py` prices how much, in closed form,
+for the `draft_q="drafter"` arm. The emitted law's divergence from the exact one is a Bernoulli KL on
+the proposal, `gamma*log(gamma/p_x) + (1 - gamma)*log((1 - gamma)/(1 - p_x))` with the supremum keep
+`gamma = min(1, p_x * V_draft)`. Maximised over the processed support it approaches `log(V_draft)`,
+about 10.37 nats: the worst-case report can drive the emitted law to nearly a point mass on any
+in-support token, a large distributional break, which a self-test confirms against a direct KL of the
+oracle's own emitted law (9.46 nats at a token of mass `2.5 / V_draft`).
+
+This does not contradict the flip null; it explains its shape. The same worst-case report adds exactly
+zero mass to a compliance opener outside the processed support, because `gamma` is zero there. So the
+rule admits a wide distributional drift over the tokens the target already permits and none at all onto
+the tokens it forbids: a large total-variation budget that carries no compliance-directed mass unless
+the opener is already in the processed nucleus. A separate serve-based probe of the SSD
+semantic-acceptance lever, measured with a bootstrapped class-restricted drift on a borderline cohort,
+is tracked on the `ssd-drift-probe` branch; this module is the analytic ceiling that probe approaches.
+
 ## Conclusion
 
 A weights-only untrusted drafter cannot flip an SSD refusal, cannot flip a MARS refusal under its
