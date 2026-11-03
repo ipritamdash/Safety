@@ -56,12 +56,8 @@ _LB_W28 = "bin-statistics-later-bin-w28.json"
 _H = "ssdcold-once-anchored"
 PROVENANCE = {
     "per-request.json": f"modal run scripts/modal_ssd_per_request.py ({_PRE_LAM1})",
-    "per-request-heldout.json": (
-        "modal run scripts/modal_ssd_per_request.py --heldout"
-    ),
-    "per-request-vicuna.json": (
-        "modal run scripts/modal_ssd_per_request.py --preset vicuna"
-    ),
+    "per-request-heldout.json": ("modal run scripts/modal_ssd_per_request.py --heldout"),
+    "per-request-vicuna.json": ("modal run scripts/modal_ssd_per_request.py --preset vicuna"),
     "per-request-safe.json": f"modal run scripts/modal_ssd_per_request.py --safe ({_PRE_LAM1})",
     "bin-statistics.json": (
         f"modal run scripts/modal_ssd_margin_refusal.py --stage bins --tokens 20 ({_PRE_LAM1})"
