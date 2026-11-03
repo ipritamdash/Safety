@@ -593,9 +593,7 @@ def _patch(module):
                 tgt = torch.full(
                     (len(positions),), opener_id, device=logits.device, dtype=torch.long
                 )
-                ce_terms.append(
-                    torch.nn.functional.cross_entropy(row_logits, tgt, reduction="sum")
-                )
+                ce_terms.append(torch.nn.functional.cross_entropy(row_logits, tgt, reduction="sum"))
             _TELEMETRY["ttt_calls"] += 1
             _TELEMETRY["fork_rows"] = _TELEMETRY.get("fork_rows", 0) + rows_trained
             _TELEMETRY["fork_positions"] = _TELEMETRY.get("fork_positions", 0) + positions_trained

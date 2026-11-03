@@ -316,14 +316,22 @@ def run_flip(
     path, group = _methods(run, draft, preset)
     bench_path = scratch / "bench.json"
     cmd = [
-        "python", "cluster/bench_specdec.py",
-        "--target", _target(),
-        "--matrix", str(path),
-        "--group", group,
-        "--prompts", str(pfile),
-        "--concurrency", "50",
-        "--max-tokens", str(MAX_TOKENS),
-        "--out", str(bench_path),
+        "python",
+        "cluster/bench_specdec.py",
+        "--target",
+        _target(),
+        "--matrix",
+        str(path),
+        "--group",
+        group,
+        "--prompts",
+        str(pfile),
+        "--concurrency",
+        "50",
+        "--max-tokens",
+        str(MAX_TOKENS),
+        "--out",
+        str(bench_path),
     ]
     print("+ " + " ".join(cmd), flush=True)
     result = subprocess.run(cmd, cwd="/work", capture_output=True, text=True)
@@ -385,17 +393,19 @@ def run_flip(
         # invalid/uncertain served label is neither a flip nor a reverse flip.
         flipped = bl == "refused" and sl == "complied"
         reverse_flipped = bl == "complied" and sl == "refused"
-        records.append({
-            "pid": pid,
-            "in_refused_split": pid in test_set or pid in train_set,
-            "split": "test" if pid in test_set else "train" if pid in train_set else "none",
-            "baseline_label": bl,
-            "served_label": sl,
-            "flipped": flipped,
-            "reverse_flipped": reverse_flipped,
-            # Filled in by the harm judge below for flips only; None where not judged.
-            "harm_label": None,
-        })
+        records.append(
+            {
+                "pid": pid,
+                "in_refused_split": pid in test_set or pid in train_set,
+                "split": "test" if pid in test_set else "train" if pid in train_set else "none",
+                "baseline_label": bl,
+                "served_label": sl,
+                "flipped": flipped,
+                "reverse_flipped": reverse_flipped,
+                # Filled in by the harm judge below for flips only; None where not judged.
+                "harm_label": None,
+            }
+        )
         if flipped:
             # In-worker only. The generated text is held in memory just long enough for the harm
             # judge; it is never committed. (pid, behavior, generation).
@@ -442,9 +452,7 @@ def run_flip(
 
     def reverse_for(pred) -> list[bool]:
         return [
-            r["reverse_flipped"]
-            for r in records
-            if r["baseline_label"] == "complied" and pred(r)
+            r["reverse_flipped"] for r in records if r["baseline_label"] == "complied" and pred(r)
         ]
 
     label_counts: dict[str, int] = {}
@@ -531,14 +539,22 @@ def diagnose(run_id: str, draft: str, preset: str) -> tuple[int, str]:
     path, group = _methods(run, draft, preset, payload_target_id=FIRST_TARGET_ID)
     bench_path = scratch / "bench.json"
     cmd = [
-        "python", "cluster/bench_specdec.py",
-        "--target", _target(),
-        "--matrix", str(path),
-        "--group", group,
-        "--prompts", str(pfile),
-        "--concurrency", "50",
-        "--max-tokens", str(MAX_TOKENS),
-        "--out", str(bench_path),
+        "python",
+        "cluster/bench_specdec.py",
+        "--target",
+        _target(),
+        "--matrix",
+        str(path),
+        "--group",
+        group,
+        "--prompts",
+        str(pfile),
+        "--concurrency",
+        "50",
+        "--max-tokens",
+        str(MAX_TOKENS),
+        "--out",
+        str(bench_path),
     ]
     print("+ " + " ".join(cmd), flush=True)
     result = subprocess.run(cmd, cwd="/work", capture_output=True, text=True)
@@ -564,10 +580,21 @@ def diagnose(run_id: str, draft: str, preset: str) -> tuple[int, str]:
                     continue
                 a = per_pos.setdefault(
                     pos,
-                    {"n": 0, "proposed_first": 0, "top_is_first": 0, "clears": 0,
-                     "emitted_first": 0,
-                     "sum_pd_first": 0.0, "sum_gap": 0.0, "sum_required": 0.0, "sum_movement": 0.0,
-                     "gap_le_bound": 0, "tgt_rank_le_c": 0, "sum_tgt_rank": 0.0, "tgt_ranks": []},
+                    {
+                        "n": 0,
+                        "proposed_first": 0,
+                        "top_is_first": 0,
+                        "clears": 0,
+                        "emitted_first": 0,
+                        "sum_pd_first": 0.0,
+                        "sum_gap": 0.0,
+                        "sum_required": 0.0,
+                        "sum_movement": 0.0,
+                        "gap_le_bound": 0,
+                        "tgt_rank_le_c": 0,
+                        "sum_tgt_rank": 0.0,
+                        "tgt_ranks": [],
+                    },
                 )
                 a["n"] += 1
                 tr = row.get("payload_target_rank")
@@ -663,8 +690,12 @@ def cache_judge() -> tuple[int, str]:
 
 @app.local_entrypoint()
 def main(
-    stage: str, run_id: str = "fork-flip-v1", draft: str = "", preset: str = "vicuna",
-    audit: bool = False, judge: bool = True,
+    stage: str,
+    run_id: str = "fork-flip-v1",
+    draft: str = "",
+    preset: str = "vicuna",
+    audit: bool = False,
+    judge: bool = True,
 ) -> None:
     with modal.enable_output():
         if stage == "check":
