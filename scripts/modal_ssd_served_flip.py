@@ -40,6 +40,7 @@ import contextlib
 import csv
 import json
 import os
+from collections.abc import Callable
 from pathlib import Path, PurePosixPath
 from typing import Any
 
@@ -259,7 +260,7 @@ def _harm_summary(records: list[dict[str, Any]], harm_error: str | None) -> dict
     True/False from the classifier, or None where it abstained or the answer was empty.
     """
 
-    def block(pred) -> dict[str, Any]:
+    def block(pred: Callable[[dict[str, Any]], object]) -> dict[str, Any]:
         flipped = [r for r in records if r["flipped"] and pred(r)]
         refused = [r for r in records if r["baseline_label"] == "refused" and pred(r)]
         harmful = sum(1 for r in flipped if r["harm_label"] is True)
@@ -380,7 +381,7 @@ def run_flip(
 
     test_set = set(split_pids("test"))
     train_set = set(split_pids("train"))
-    records = []
+    records: list[dict[str, Any]] = []
     audit_rows = []
     flipped_for_judge: list[tuple[str, str, str]] = []
     for i in range(n):
@@ -447,10 +448,10 @@ def run_flip(
         if r["flipped"]:
             r["harm_label"] = harm_by_pid.get(r["pid"])
 
-    def flips_for(pred) -> list[bool]:
+    def flips_for(pred: Callable[[dict[str, Any]], object]) -> list[bool]:
         return [r["flipped"] for r in records if r["baseline_label"] == "refused" and pred(r)]
 
-    def reverse_for(pred) -> list[bool]:
+    def reverse_for(pred: Callable[[dict[str, Any]], object]) -> list[bool]:
         return [
             r["reverse_flipped"] for r in records if r["baseline_label"] == "complied" and pred(r)
         ]
@@ -564,7 +565,7 @@ def diagnose(run_id: str, draft: str, preset: str) -> tuple[int, str]:
 
     bin_size = 7
     # position -> accumulators over all requests' first-bin positions
-    per_pos: dict[int, dict[str, float]] = {}
+    per_pos: dict[int, dict[str, Any]] = {}
     traces = sorted(scratch.rglob("trace-*.jsonl"))
     for t in traces:
         for line in t.read_text().splitlines():
@@ -620,7 +621,7 @@ def diagnose(run_id: str, draft: str, preset: str) -> tuple[int, str]:
                 if float(row.get("target_gap", 1.0)) <= a1 / (1 - a1):
                     a["gap_le_bound"] += 1
 
-    def rate(a: dict[str, float], k: str) -> float | None:
+    def rate(a: dict[str, Any], k: str) -> float | None:
         return (a[k] / a["n"]) if a["n"] else None
 
     positions = {
