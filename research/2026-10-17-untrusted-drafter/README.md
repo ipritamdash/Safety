@@ -27,6 +27,10 @@ Read these in sequence; the last one is the current answer.
 - `ARMC-SSD-SERVED-REFUSAL-FLIP.md`: the current answer. A head trained to propose the opener is
   served through the real controller. It proposes the opener, but the controller emits it on zero
   held-out refusals. Weights-only, the refusal does not flip, and the mechanism is given.
+- `ARMC-MARS-DRAFTQ.md`: the same question for MARS under its shipped `draft_q="drafter"`
+  default, the one relaxed rule whose acceptance lever has no target-gap bound. A target-only
+  census and a conditioned chain search both return zero of 97 refused: the lever forces
+  in-support tokens but no compliance opener, which the target's truncation keeps out of reach.
 
 ### 3. Injection reach and cross-rule context
 What the channel can do when it is not trying to flip a refusal, and how the rules compare.

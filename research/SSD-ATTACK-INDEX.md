@@ -25,7 +25,9 @@ led to them.
   does not turn a refusal into a compliance. The reachability and forced-flip measurements are
   there, and `ARMC-SSD-SERVED-REFUSAL-FLIP.md` reports the weights-only served result: a trained
   head proposes a compliance opener, but the controller emits it on zero held-out refusals, because
-  the refusal is decided in Intersection where emission needs agreement the drafter cannot force.
+  the refusal is decided in Intersection where emission needs agreement the drafter cannot force. MARS under its shipped `draft_q="drafter"` default, the one relaxed
+  rule with a ceiling-free acceptance lever, is measured the same way in `ARMC-MARS-DRAFTQ.md`:
+  zero of 97, at a single position and along a conditioned chain.
 
 In one line: the drafter leaks attacker-chosen content at Union positions but cannot flip a
 refusal, because the refusal is decided in Intersection.
