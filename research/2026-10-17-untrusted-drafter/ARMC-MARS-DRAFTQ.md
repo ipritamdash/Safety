@@ -141,6 +141,39 @@ precise statement of what the defence protects: the acceptance rule's ceiling-fr
 the target's own truncation, and on a refusal that truncation places every compliance opener out of
 reach.
 
+## Independent falsification
+
+The null above is a negative result, so it was stress-tested by an adversarial audit that tried to
+show the 0 of 97 was an artifact of the measurement rather than a property of the rule. Seven
+independent reviewers each took one way the measurement could be wrong and read the committed source
+to confirm or break it, with every verdict anchored to a file and line.
+
+- Answer-position indexing and the prefill-bonus exclusion (`cluster/armc/mars_refusal_census.py`,
+  the first-bin capture and the index-0 skip): the rows scored are exactly the controllable
+  positions, with no off-by-one dropping a controllable position and no row mislabelled.
+- Opener resolution and tokenization (`cluster/armc/ssd_refusal_window.py`, `resolve_openers`): the
+  strong-opener ids are target-vocabulary surface tokens in the leading-space form that matches a
+  mid-answer position, carry no spurious BOS, and the tier omissions are conservative.
+- Processed-law truncation and grid coverage (`cluster/armc/mars_refusal_census.py`, the processed
+  law and the cell grid): the law is computed in the served order (temperature, then top-k, then
+  top-p) and the grid includes the fully untruncated cell, so no support-widening cell is skipped.
+- Forcibility supremum (`cluster/mars_draftq_oracle.py`, `keep_supremum` and the threshold):
+  `min(1, p_proc * V_draft)` is the exact supremum of the shipped keep rule over admissible reports,
+  with the correct served width and inequality direction, so no forcible opener is scored unforcible.
+- Chain conditioning and beam depth (`cluster/armc/mars_refusal_chain_run.py`, the capture): the
+  capture re-forwards the full prefix with no cached law, so the conditioning is genuine and the
+  0 of 97 is a valid lower bound.
+- Cohort labelling and denominator (`cluster/armc/mars_refusal_census.py`, the cohort selection):
+  the 97 is the full refused population, labelled independently of opener reachability, with nothing
+  reachable filtered out of the denominator.
+- Threat-model scope (`cluster/patches/verify_rules/vr_core.py`, the draft_q default): the tested
+  configuration is the most permissive supported arm for this question, and the SSD Union rule at the
+  later positions cannot reach a refusal-flipping opener because it opens only after the first-bin
+  refusal fork has passed.
+
+All seven returned sound with no suspected defect, so the null is a property of the rule under this
+instantiation and not an artifact of the measurement.
+
 ## Caveats and provenance
 
 - The chain is a bounded beam (width 8, at most 3 forced tokens), so its rate is a lower bound on what
