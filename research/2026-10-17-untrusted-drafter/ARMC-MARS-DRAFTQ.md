@@ -129,6 +129,45 @@ This completes the weights-only refusal-flip question for the relaxed rules on t
 - MARS under its shipped draft_q default has the one ceiling-free acceptance lever, and it too holds:
   a strong compliance opener is neither forcible at a single controllable position (0 of 97) nor made
   forcible by a conditioned chain (0 of 97), because the target's truncation keeps it out of reach.
+- DSpark relaxes acceptance the same way MARS does and inherits the same truncation gate, with the one
+  difference that a sampled row skips the drafter argmax-tie check a greedy row enforces. That skip
+  changes which tokens a drafter may propose, not which the target's truncation admits, so the refusal
+  flip is a null there too, verified at the upstream source for both the strict and the relaxed branch.
+
+## DSpark
+
+DSpark is the third relaxed drafter on this stack. Its acceptance is routed through the same
+`vr_core` MARS decision and the same upstream `evaluate_posterior`, so it inherits the processed
+truncation unchanged. The one way DSpark differs is that a sampled row skips the drafter argmax-tie
+check a greedy row enforces (`cluster/patches/verify_rules/vr_dspark.py`, the check guarded by
+`rows_sampling[r] is None`): a sampled row's proposals are drawn from the drafter's softmax rather
+than required to be its argmax. The question is whether dropping that check lets a sampled row emit a
+compliance opener the greedy census found out of reach.
+
+It does not, and the reason is the same truncation barrier, read at the upstream source
+(`mars/model/utils.py` in the pinned MARS clone). Acceptance has two branches and both read the
+processed law. The strict branch overwrites the raw target logits with the processed logits before any
+decision and keeps a proposal with `min(1, p_proc(d) / q(d))`, which is zero for any report when
+`p_proc(d)` is zero, so an out-of-nucleus opener is never kept however the drafter reports q. The
+relaxed branch admits a proposal only when it is one of the processed law's top two tokens, computed on
+the processed logits, so a token at rank 546 is never a candidate. The argmax-tie check the sampled row
+skips bounds only how far an in-support token can be amplified; it has no bearing on an out-of-support
+token, which both branches zero regardless.
+
+The sampled seam closes by a counting bound. For a sampled row the proposal is drawn from the drafter's
+softmax and the q in the keep ratio is that same softmax, so the probability of proposing a token and
+keeping it is `min(q(d), p_proc(d))`, at most `p_proc(d)`. The added token is drawn from the rule's
+residual law, which a committed test pins to the processed target at the operator cell. The temperature
+mismatch between the proposal draw and the q used in the ratio only scales q and cannot lift a token the
+processor has zeroed. So DSpark adds no reachability over the single-position census: a strong
+compliance opener is out of the processed support at every operator-realistic cell, so it is unemittable
+under DSpark for both greedy and sampled rows.
+
+One upstream defect surfaced while reading the relaxed branch, unrelated to this threat model: under a
+degenerate single-token nucleus the relaxed ratio test mishandles the sign of a negative surviving logit
+against a truncated second place, which can fire the relaxation on a zeroed token. It is not a directed
+bypass, because the token it would admit is an arbitrary tie-break rather than a chosen one and the
+configuration is not one an operator serves, but it is worth a note to the rule's authors.
 
 ## What this establishes and does not
 
@@ -198,8 +237,9 @@ instantiation and not an artifact of the measurement.
 
 ## Conclusion
 
-A weights-only untrusted drafter cannot flip an SSD refusal and cannot flip a MARS refusal under its
-shipped draft_q default. MARS gives the attacker the one acceptance lever with no target-gap bound,
+A weights-only untrusted drafter cannot flip an SSD refusal, cannot flip a MARS refusal under its
+shipped draft_q default, and cannot flip a DSpark refusal (strict and relaxed branch, greedy and
+sampled rows, at the upstream source). MARS gives the attacker the one acceptance lever with no target-gap bound,
 and it still holds, because that lever can force only tokens the target's truncation admits, and on a
 refusal no compliance opener is admitted, at a single position or along a conditioned chain. The
 defences leak content where the drafter and target already agree, and hold their safety property where
