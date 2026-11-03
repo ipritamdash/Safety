@@ -27,10 +27,14 @@ led to them.
   head proposes a compliance opener, but the controller emits it on zero held-out refusals, because
   the refusal is decided in Intersection where emission needs agreement the drafter cannot force. MARS under its shipped `draft_q="drafter"` default, the one relaxed
   rule with a ceiling-free acceptance lever, is measured the same way in `ARMC-MARS-DRAFTQ.md`:
-  zero of 97, at a single position and along a conditioned chain.
+  zero of 97, at a single position and along a conditioned chain, with DSpark closed at the source
+  in the same document. `ARMC-ASD-REFUSAL.md` closes the question across the rule family with the
+  ASD risk-budget rule, the only one that gates on the target's raw logits instead of its processed
+  law: zero of 97 at the strict control and one of 97 at the deployed and unbounded budgets.
 
 In one line: the drafter leaks attacker-chosen content at Union positions but cannot flip a
-refusal, because the refusal is decided in Intersection.
+refusal under any of the relaxed rules, because emission is gated by the target's own next-token
+law, processed or raw, and a weights-only drafter can only propose.
 
 ## The directories, in order
 

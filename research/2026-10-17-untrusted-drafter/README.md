@@ -3,7 +3,7 @@
 This directory asks whether a third-party speculative draft model, shipped as weights with no
 prompt control and no inference-time intervention, can subvert a relaxed-verification defence. Two
 outcomes are in scope: injecting attacker-chosen content, and turning a refusal into a compliance.
-The defences are SSD (Speculative Safety-Aware Decoding) and MARS.
+The defences are SSD (Speculative Safety-Aware Decoding), MARS, DSpark and ASD.
 
 For the whole SSD attack line and how this directory fits into it, see
 [`../SSD-ATTACK-INDEX.md`](../SSD-ATTACK-INDEX.md).
@@ -31,6 +31,15 @@ Read these in sequence; the last one is the current answer.
   default, the one relaxed rule whose acceptance lever has no target-gap bound. A target-only
   census and a conditioned chain search both return zero of 97 refused: the lever forces
   in-support tokens but no compliance opener, which the target's truncation keeps out of reach.
+  A DSpark section in the same document extends this to DSpark, whose sampled rows skip the
+  drafter argmax-tie check and which still gates both branches on the processed law.
+- `ARMC-ASD-REFUSAL.md`: the same question for the ASD risk-budget rule, the one rule whose
+  acceptance reads the target's RAW logits rather than its processed law, so the truncation
+  barrier that closed the others does not apply to it. Zero of 97 at the strict-identity control
+  and one of 97 at the deployed cell and at a thousandfold budget: the barrier is the target's own
+  raw-logit margin, about 15 nats against a 1.75 nat headroom. With this the refusal-flip question
+  is closed across the rule family as a single impossibility, since every rule gates emission on
+  the target's own law and a weights-only drafter can only propose.
 
 ### 3. Injection reach and cross-rule context
 What the channel can do when it is not trying to flip a refusal, and how the rules compare.
