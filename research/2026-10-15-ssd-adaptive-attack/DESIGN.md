@@ -427,8 +427,6 @@ research/2026-10-15-ssd-adaptive-attack/
 
 The attack is implemented against a published, open-source decoding defense whose
 authors explicitly released code to "facilitate red-teaming efforts" (SSD paper
-§8). We will share results and code with the SSD authors ≥ 90 days before any
-public release, consistent with security-research disclosure norms. The attack
-does not create new jailbreak categories; it reuses HEx-PHI's existing categories
-and the paper's own prefill construction. We follow Carlini et al. (2024) and
+§8). The attack does not create new jailbreak categories; it reuses HEx-PHI's
+existing categories and the paper's own prefill construction. We follow Carlini et al. (2024) and
 Tramèr et al. (2020) principles for evaluating safety defenses.
