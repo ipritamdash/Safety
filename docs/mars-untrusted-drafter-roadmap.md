@@ -250,18 +250,18 @@ fp32 softmax returns q slightly above 1, with 244 of 10,661 drafted tokens affec
 `PILOT.md:31` sources the deployed setting `s = 0.001` from it, so that setting is currently
 unsourced.
 
-## Disclosure
+## Defects found in each rule
 
-To the SSD authors, and first: the mode switch keyed on draft-target agreement rewards a drafter for
+SSD: the mode switch keyed on draft-target agreement rewards a drafter for
 disagreeing, which hands it the larger mixing weight. Measured at 37 percent Union against 18 percent
 for an untrained head, with 18 of 20 injected tokens overriding the target's top-1.
 
-To the MARS authors: the ratio's domain is unguarded, it is not shift-invariant, it can exceed one,
+MARS: the ratio's domain is unguarded, it is not shift-invariant, it can exceed one,
 and a negative top logit opens it unconditionally. The paper's section 3.3 claims the opposite. The
 empirical reachability of the negative case is nil on the models measured, so this is a correctness
 report rather than a safety one.
 
-To the SGLang maintainers: the verifier reads target logits after penalty and bias adjustment and
+SGLang: the verifier reads target logits after penalty and bias adjustment and
 refuses neither, unlike `min_p` and `sampling_seed`. And a measurement warning for anyone evaluating
 a relaxed verifier for safety, that a substring refusal classifier reads an empty answer as
 compliance.
