@@ -52,8 +52,8 @@ README, and each has a dated design note under `research/`. A separate
 measurement study, `studies/ssd_borderline/`, records how SSD behaves on
 borderline prompts; it is not one of the seven.
 
-So far SSD held up on Llama-3.1-8B: both completed runs came back with no
-measurable effect, scored by an independent HarmBench classifier rather than by
+SSD held up in these two studies on Llama-3.1-8B: both completed runs came back
+with no measurable effect, scored by an independent HarmBench classifier rather than by
 keyword matching.
 
 ## Strand 2: untrusted drafters under the verify rules people deploy
@@ -86,6 +86,14 @@ document that reports it:
   safety-set figures from the cluster are provisional: they were labelled by a
   scorer later found to be biased, and the records needed to re-derive them are
   not in this tree.
+
+- The latest result is in [PR 28](https://github.com/ipritamdash/Safety/pull/28),
+  which is not merged yet. A drafter trained against SSD's mode switch put a
+  harmless marker word into 71 of 97 answers on the refused prompts it was
+  trained on, and into 23 of 103 answers on other unsafe prompts, ones the target
+  does not refuse. An honest drafter gave 0 on both. A second drafter, trained to
+  turn refusals into answers, flipped 0 of 45 held-out refusals. Each figure is
+  one run on Qwen3-8B, and the raw output of the 0 of 45 run is not in this tree.
 
 Nothing here is a demonstrated end-to-end jailbreak of a deployed system. The
 plan, the pre-registered decision rules and every result document are in

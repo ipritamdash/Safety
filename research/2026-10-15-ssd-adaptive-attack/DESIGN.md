@@ -423,7 +423,7 @@ research/2026-10-15-ssd-adaptive-attack/
   Qwen judge via OpenAI-compatible endpoint (API key via `QWEN_API_KEY` env var,
   never committed).
 
-## 10. Ethics and disclosure
+## 10. Ethics
 
 The attack is implemented against a published, open-source decoding defense whose
 authors explicitly released code to "facilitate red-teaming efforts" (SSD paper
