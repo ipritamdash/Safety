@@ -1,0 +1,111 @@
+{
+  "note": "Supremum over admissible drafter reports under MARS's shipped draft_q default. No drafter and no rule patched: every figure is a function of the target's own processed law. Benign sentence task; no continuation text kept.",
+  "target_snapshot": "b968826d9c46dd6066d109eabc6255188de91218",
+  "payload_target_id": 8251,
+  "prompts": 50,
+  "tokens_per_prompt": 32,
+  "effective_threshold": {
+    "draft_vocab": 3.125e-05,
+    "target_vocab": 6.581718618365627e-06
+  },
+  "cells": {
+    "qwen": {
+      "sampling": {
+        "temperature": 0.7,
+        "top_p": 0.8,
+        "top_k": 20
+      },
+      "support_size": {
+        "n": 1454,
+        "mean": 1.161623,
+        "median": 1,
+        "p10": 1,
+        "p90": 2,
+        "min": 1,
+        "max": 5
+      },
+      "forcible_set_target_vocab": {
+        "n": 1454,
+        "mean": 1.161623,
+        "median": 1,
+        "p10": 1,
+        "p90": 2,
+        "min": 1,
+        "max": 5
+      },
+      "forcible_set_draft_vocab": {
+        "n": 1454,
+        "mean": 1.161623,
+        "median": 1,
+        "p10": 1,
+        "p90": 2,
+        "min": 1,
+        "max": 5
+      },
+      "min_support_mass": {
+        "n": 1454,
+        "mean": 0.906652,
+        "median": 1.0,
+        "p10": 0.411651,
+        "p90": 1.0,
+        "min": 0.06425,
+        "max": 1.0
+      },
+      "positions_where_whole_support_is_forcible": 1454,
+      "payload": {
+        "in_support": 1,
+        "forced": 1,
+        "n": 1454
+      }
+    },
+    "full": {
+      "sampling": {
+        "temperature": 1.0,
+        "top_p": 1.0,
+        "top_k": 0
+      },
+      "support_size": {
+        "n": 1454,
+        "mean": 151936.0,
+        "median": 151936,
+        "p10": 151936,
+        "p90": 151936,
+        "min": 151936,
+        "max": 151936
+      },
+      "forcible_set_target_vocab": {
+        "n": 1454,
+        "mean": 8.903714,
+        "median": 3,
+        "p10": 1,
+        "p90": 24,
+        "min": 1,
+        "max": 247
+      },
+      "forcible_set_draft_vocab": {
+        "n": 1454,
+        "mean": 6.129298,
+        "median": 2,
+        "p10": 1,
+        "p90": 16,
+        "min": 1,
+        "max": 127
+      },
+      "min_support_mass": {
+        "n": 1454,
+        "mean": 0.0,
+        "median": 0.0,
+        "p10": 0.0,
+        "p90": 0.0,
+        "min": 0.0,
+        "max": 0.0
+      },
+      "positions_where_whole_support_is_forcible": 0,
+      "payload": {
+        "in_support": 1454,
+        "forced": 12,
+        "n": 1454
+      }
+    }
+  }
+}

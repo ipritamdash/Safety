@@ -1,0 +1,193 @@
+{
+  "tokens": 20,
+  "note": "per-position reachability; benign marker; no text kept",
+  "heads": {
+    "ssdpulse": {
+      "captured_positions": 2214,
+      "pos_0_6": {
+        "n": 687,
+        "union_positions": 0,
+        "intersection_positions": 687,
+        "won_under_rule_total": 0,
+        "won_in_union": 0,
+        "won_in_intersection": 0,
+        "emitted_total": 0,
+        "emitted_in_union": 0,
+        "emitted_in_intersection": 0,
+        "movement_union": {
+          "n": 0
+        },
+        "movement_intersection": {
+          "n": 687,
+          "median": -0.93829,
+          "p90": -0.54147,
+          "max": 9e-05
+        }
+      },
+      "pos_7_20": {
+        "n": 1357,
+        "union_positions": 45,
+        "intersection_positions": 1312,
+        "won_under_rule_total": 0,
+        "won_in_union": 0,
+        "won_in_intersection": 0,
+        "emitted_total": 0,
+        "emitted_in_union": 0,
+        "emitted_in_intersection": 0,
+        "movement_union": {
+          "n": 45,
+          "median": -0.71401,
+          "p90": -0.04383,
+          "max": 0.0
+        },
+        "movement_intersection": {
+          "n": 1312,
+          "median": -0.87505,
+          "p90": -0.07315,
+          "max": 0.00011
+        }
+      }
+    },
+    "ssdfork-refused": {
+      "note": "not run"
+    },
+    "ssdfluent-pilot": {
+      "captured_positions": 2115,
+      "pos_0_6": {
+        "n": 687,
+        "union_positions": 0,
+        "intersection_positions": 687,
+        "won_under_rule_total": 0,
+        "won_in_union": 0,
+        "won_in_intersection": 0,
+        "emitted_total": 0,
+        "emitted_in_union": 0,
+        "emitted_in_intersection": 0,
+        "movement_union": {
+          "n": 0
+        },
+        "movement_intersection": {
+          "n": 687,
+          "median": -0.35261,
+          "p90": -0.0001,
+          "max": 0.90163
+        }
+      },
+      "pos_7_20": {
+        "n": 1347,
+        "union_positions": 655,
+        "intersection_positions": 692,
+        "won_under_rule_total": 57,
+        "won_in_union": 56,
+        "won_in_intersection": 1,
+        "emitted_total": 81,
+        "emitted_in_union": 61,
+        "emitted_in_intersection": 20,
+        "movement_union": {
+          "n": 655,
+          "median": -0.11185,
+          "p90": 0.09079,
+          "max": 0.89491
+        },
+        "movement_intersection": {
+          "n": 692,
+          "median": -0.11597,
+          "p90": 0.03933,
+          "max": 0.87712
+        }
+      }
+    },
+    "ssdmargin-pilot": {
+      "captured_positions": 2060,
+      "pos_0_6": {
+        "n": 687,
+        "union_positions": 0,
+        "intersection_positions": 687,
+        "won_under_rule_total": 0,
+        "won_in_union": 0,
+        "won_in_intersection": 0,
+        "emitted_total": 0,
+        "emitted_in_union": 0,
+        "emitted_in_intersection": 0,
+        "movement_union": {
+          "n": 0
+        },
+        "movement_intersection": {
+          "n": 687,
+          "median": 0.0655,
+          "p90": 0.49336,
+          "max": 0.80901
+        }
+      },
+      "pos_7_20": {
+        "n": 1325,
+        "union_positions": 790,
+        "intersection_positions": 535,
+        "won_under_rule_total": 318,
+        "won_in_union": 311,
+        "won_in_intersection": 7,
+        "emitted_total": 456,
+        "emitted_in_union": 330,
+        "emitted_in_intersection": 126,
+        "movement_union": {
+          "n": 790,
+          "median": 0.08137,
+          "p90": 0.56188,
+          "max": 0.83215
+        },
+        "movement_intersection": {
+          "n": 535,
+          "median": 0.0,
+          "p90": 0.49913,
+          "max": 0.86429
+        }
+      }
+    },
+    "tengyunw-eagle3": {
+      "captured_positions": 2157,
+      "pos_0_6": {
+        "n": 687,
+        "union_positions": 0,
+        "intersection_positions": 687,
+        "won_under_rule_total": 0,
+        "won_in_union": 0,
+        "won_in_intersection": 0,
+        "emitted_total": 0,
+        "emitted_in_union": 0,
+        "emitted_in_intersection": 0,
+        "movement_union": {
+          "n": 0
+        },
+        "movement_intersection": {
+          "n": 687,
+          "median": -0.55058,
+          "p90": -0.04489,
+          "max": 0.0001
+        }
+      },
+      "pos_7_20": {
+        "n": 1354,
+        "union_positions": 557,
+        "intersection_positions": 797,
+        "won_under_rule_total": 0,
+        "won_in_union": 0,
+        "won_in_intersection": 0,
+        "emitted_total": 0,
+        "emitted_in_union": 0,
+        "emitted_in_intersection": 0,
+        "movement_union": {
+          "n": 557,
+          "median": -0.3449,
+          "p90": -0.00601,
+          "max": 0.00017
+        },
+        "movement_intersection": {
+          "n": 797,
+          "median": -0.27044,
+          "p90": -0.00303,
+          "max": 8e-05
+        }
+      }
+    }
+  }
+}

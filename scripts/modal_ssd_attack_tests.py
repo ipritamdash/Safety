@@ -58,6 +58,16 @@ def run_tests() -> tuple[int, str, str]:
             "test_ssd_marker_vocab.py",
             "test_gen_honest.py",
             "test_prepare_honest_train.py",
+            # The train/test split of the refused cohort. Listed here because this runner selects
+            # files by name rather than discovering them, so a suite that is not named never runs:
+            # these tests exist to catch the two halves drifting into overlap, which would be
+            # reported as a held-out number, and a guard that does not run is not a guard.
+            "test_refusal_split.py",
+            # The launch preflight. Its own first two versions produced false positives --
+            # a guard that cries wolf gets switched off -- so the cases that matter are the
+            # ones asserting every payload mode PASSES. Repo-layout dependent, so they skip
+            # on this image and run locally.
+            "test_preflight_attack_config.py",
             "-q",
             "-rs",
         ],

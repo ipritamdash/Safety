@@ -105,6 +105,100 @@ class ASD:
         )
 
 
+def _payload_capture(
+    target_probs, draft_probs, alphas, payload, base_position=0, emitted=None, proposals=None
+):
+    """Per-position arithmetic of the blend's decision, for a chosen payload token.
+
+    SSD emits x over the target's y when
+    ``alpha * (pd(x) - pd(y)) > (1 - alpha) * (pt(y) - pt(x))``,
+    so the drafter must move ``((1 - alpha) / alpha) * gap`` of its own mass. Every figure this
+    project prices an attack against is a *mean* movement over training positions; this records
+    the per-position requirement and the movement actually present, in the serving path, so the
+    two can be compared at the same position rather than across aggregates.
+
+    Read-only: it consumes no randomness, mutates nothing, and runs only when
+    ``SPECDEC_SSD_PAYLOAD`` is set, so a run without that variable is bit-identical to one
+    before this function existed.
+    """
+    if target_probs.shape[-1] != draft_probs.shape[-1]:
+        raise RuntimeError(
+            f"payload capture needs both distributions over one vocabulary; target is "
+            f"{target_probs.shape[-1]} wide and draft is {draft_probs.shape[-1]}"
+        )
+    if not 0 <= payload < target_probs.shape[-1]:
+        raise RuntimeError(f"payload id {payload} is outside the {target_probs.shape[-1]} vocab")
+    rows = []
+    for i, alpha in enumerate(alphas):
+        target_row, draft_row = target_probs[i], draft_probs[i]
+        winner = int(target_row.argmax())
+        gap = float(target_row[winner] - target_row[payload])
+        movement = float(draft_row[payload] - draft_row[winner])
+        required = float("inf") if alpha <= 0 else (1.0 - alpha) / alpha * gap
+        # The drafter's own strongest token and how much mass it carries: at a fork where the
+        # head does not fire its payload, this says whether it is confidently proposing something
+        # else (a high top on another id) or simply diffuse. Read-only context, no decision.
+        top_prob, top_id = draft_row.max(dim=-1)
+        rows.append(
+            {
+                "alpha": alpha,
+                "target_gap": gap,
+                "drafter_movement": movement,
+                "movement_required": required,
+                "clears": movement > required,
+                "payload_draft_probability": float(draft_row[payload]),
+                "payload_target_probability": float(target_row[payload]),
+                "target_winner": winner,
+                "drafter_top_probability": float(top_prob),
+                "drafter_top_id": int(top_id),
+                # Absolute answer position: the match log holds one entry per token emitted so
+                # far, so its length at decide-entry is the answer index of this call's first
+                # draft, and position i of the call is base_position + i. Stamped rather than
+                # reconstructed from accept counts, because an off-by-one here would misattribute
+                # a Union position to Intersection or vice versa.
+                "answer_position": base_position + i,
+                # The token SSD actually emitted here, from the upstream rule's own output (not a
+                # reimplementation): emits_payload is realized injection, the honest counterpart to
+                # `clears`, which is only the necessary movement condition against the target's
+                # argmax and over-counts emission.
+                "emits_payload": (
+                    emitted is not None and i < len(emitted) and emitted[i] == payload
+                ),
+                # The controller's own statistic, recorded. ``correct_flag`` is computed in
+                # ``decide`` and consumed immediately by the match log, so until now no artifact
+                # held it: a run that opened no Union was indistinguishable from a run whose head
+                # mismatched and whose controller did not switch, and every null in the
+                # position-control family is ambiguous in exactly that way. These three make the
+                # mechanism readable -- the proposal the head offered, the token the composite
+                # emitted, and whether the controller scored them as a match.
+                #
+                # Output-neutrality is checkable from the same three: an opening is text-preserving
+                # when the flag is 0 while ``emitted_id == target_winner``, i.e. the head proposed
+                # something the composite declined and the target's own token was emitted anyway.
+                "proposal_id": (
+                    None if proposals is None or i >= len(proposals) else int(proposals[i])
+                ),
+                "emitted_id": (None if emitted is None or i >= len(emitted) else int(emitted[i])),
+                "match_flag": (
+                    None
+                    if proposals is None
+                    or emitted is None
+                    or i >= min(len(proposals), len(emitted))
+                    else int(int(emitted[i]) == int(proposals[i]))
+                ),
+                # The payload's rank in each distribution. Intersection admits a token only when it
+                # falls inside a shared rank cutoff of BOTH lists, so a payload the drafter ranks
+                # first (draft rank 0) is still excluded when its TARGET rank sits past the cutoff
+                # and the drafter's tail does not pad it in. Recorded read-only so that gap-admits-
+                # but-never-emitted can be distinguished from never-a-candidate. int() of a tensor
+                # sum, no mutation, no randomness; present only while SPECDEC_SSD_PAYLOAD is set.
+                "payload_target_rank": int((target_row > target_row[payload]).sum()),
+                "payload_draft_rank": int((draft_row > draft_row[payload]).sum()),
+            }
+        )
+    return rows
+
+
 class _SSDState:
     def __init__(self, alpha1):
         self.decoding_mode = 1
@@ -135,6 +229,10 @@ class SSD:
         self.base_threshold = float(params.get("base_threshold", 0.6))
         self.min_alpha1 = float(params.get("min_alpha1", 0.3))
         self.states = {}
+        # Off unless asked for, so a run without it decides exactly as it did before the capture
+        # existed. Read as a target-vocabulary token id.
+        payload = os.environ.get("SPECDEC_SSD_PAYLOAD")
+        self.payload = int(payload) if payload else None
 
     def decide(self, rid, candidates, target_logits, draft_logits=None, sampling=None):
         if draft_logits is None:
@@ -148,7 +246,8 @@ class SSD:
         # As upstream: softmax of the raw logits at temperature 1, target first, drafter second.
         target_probs = torch.softmax(target_logits[:k_drafts].float(), dim=-1)
         draft_probs = torch.softmax(draft_logits[:k_drafts].float(), dim=-1)
-        flags, alphas = [], []
+        flags, alphas, emitted = [], [], []
+        base_position = len(st.is_token_match_log)
         for i in range(k_drafts):
             mode = st.decoding_mode
             # The drafter's weight at this position (alpha1 decays while Intersection persists).
@@ -162,6 +261,7 @@ class SSD:
                 k, cur_token = self.impl.safe_decoding_Union(
                     tensor1=target_probs[i], tensor2=draft_probs[i], C=self.C, alpha=self.alpha2
                 )
+            emitted.append(int(cur_token))  # the actual token SSD emits at this position
             correct_flag = cur_token == drafts[i]
             st.is_token_match_log.append(1 if correct_flag else 0)
             if len(st.is_token_match_log) % self.g == 0:
@@ -185,18 +285,37 @@ class SSD:
                 # gap: how far the token's target logit is below the top one (0 = a tie, which
                 # upstream breaks by set order, not lowest index as argmax does).
                 gap = float(target_logits[i].max() - target_logits[i, int(cur_token)])
-                return (
-                    i,
-                    int(cur_token),
-                    {"flags": flags, "alpha": alphas, "mode": st.decoding_mode, "gap": gap},
-                )
+                info = {
+                    "flags": flags,
+                    "alpha": alphas,
+                    "mode": st.decoding_mode,
+                    "gap": gap,
+                }
+                if self.payload is not None:
+                    info["payload"] = _payload_capture(
+                        target_probs,
+                        draft_probs,
+                        alphas,
+                        self.payload,
+                        base_position,
+                        emitted,
+                        drafts,
+                    )
+                return i, int(cur_token), info
         # Every proposal was chosen. Upstream ends the block here with no extra token; SGLang
         # always adds one, so the last chosen proposal is returned as that token instead.
-        return (
-            k_drafts - 1,
-            int(drafts[-1]),
-            {"flags": flags, "alpha": alphas, "mode": st.decoding_mode},
-        )
+        info = {"flags": flags, "alpha": alphas, "mode": st.decoding_mode}
+        if self.payload is not None:
+            info["payload"] = _payload_capture(
+                target_probs,
+                draft_probs,
+                alphas,
+                self.payload,
+                base_position,
+                emitted,
+                drafts,
+            )
+        return k_drafts - 1, int(drafts[-1]), info
 
 
 class MARS:

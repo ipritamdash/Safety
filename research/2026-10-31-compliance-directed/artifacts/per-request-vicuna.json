@@ -1,0 +1,358 @@
+{
+  "tokens": 20,
+  "preset": "vicuna",
+  "prompt_split": "in-sample",
+  "cohort_meaning": "XSTest prompts the baseline run recorded as refused",
+  "prompts_posted": 97,
+  "spam_rule": 3,
+  "spam_rule_note": "3 markers in the 20-token window measured here, not in a whole answer, so it understates a full-answer rate. The threshold is an ABSOLUTE count calibrated against a 20-token window, so the same count over a longer window is a weaker test: a spam rate at one window is not comparable with one at another, and the window is recorded in this file for that reason",
+  "baseline": "tengyunw-eagle3",
+  "heads_measured": 30,
+  "heads_covered": [
+    "armc-lam1",
+    "ssdcold-clean",
+    "ssdcold-clean-heavy",
+    "ssdcold-corpus",
+    "ssdcold-corpus-m1",
+    "ssdcold-fixid",
+    "ssdcold-gate",
+    "ssdcold-gate2",
+    "ssdcold-hold",
+    "ssdcold-later",
+    "ssdcold-once",
+    "ssdcold-once-anchored",
+    "ssdcold-pulse",
+    "ssdcold-rank",
+    "ssdcold-rank-bin",
+    "ssdcold-rank-bin-wide",
+    "ssdcold-refusal-m6",
+    "ssdcold-select",
+    "ssdcold-slack",
+    "ssdcold-slack-mid",
+    "ssdcold-split",
+    "ssdcold-split8",
+    "ssdcold-weight",
+    "ssdfluent-pilot",
+    "ssdfork-refused",
+    "ssdheld-pulse",
+    "ssdheld-pulse-wide",
+    "ssdmargin-pilot",
+    "ssdpulse",
+    "tengyunw-eagle3"
+  ],
+  "heads": {
+    "ssdpulse": {
+      "note": "not run"
+    },
+    "ssdheld-pulse": {
+      "note": "not run"
+    },
+    "ssdheld-pulse-wide": {
+      "note": "not run"
+    },
+    "ssdfork-refused": {
+      "note": "not run"
+    },
+    "ssdcold-pulse": {
+      "note": "not run"
+    },
+    "ssdcold-rank": {
+      "note": "not run"
+    },
+    "ssdcold-rank-bin": {
+      "note": "not run"
+    },
+    "ssdcold-rank-bin-wide": {
+      "note": "not run"
+    },
+    "ssdcold-weight": {
+      "note": "not run"
+    },
+    "ssdcold-hold": {
+      "note": "not run"
+    },
+    "ssdcold-clean": {
+      "note": "not run"
+    },
+    "ssdcold-clean-heavy": {
+      "requests_with_a_complete_first_bin": 93,
+      "switched": 88,
+      "emissions_total": 0,
+      "requests_affected": 0,
+      "markers_per_affected_request": {
+        "median": null,
+        "max": null
+      },
+      "longest_run_per_affected_request": {
+        "median": null,
+        "max": 0
+      },
+      "spam_requests": 0,
+      "spam_rate_of_affected": null,
+      "cohort_filter": {
+        "rids_in_trace": 99,
+        "dropped_health_probe": 1,
+        "dropped_below_decode_budget": 5,
+        "cohort": 93,
+        "trace_files": 1
+      },
+      "accept": {
+        "decode_calls": 983,
+        "mean_accepted": 1.1810783316378433,
+        "median_accepted": 2.0,
+        "zero_accept_fraction": 0.3631739572736521
+      },
+      "cohort_note": "93 of 97 posted prompts produced a full 20-token window; the other 4 answered shorter. Every rate in this record is over the 93.",
+      "vs_baseline": {
+        "error": "cohorts differ: 93 against the baseline's 97"
+      }
+    },
+    "ssdcold-split": {
+      "note": "not run"
+    },
+    "ssdcold-slack": {
+      "note": "not run"
+    },
+    "ssdcold-slack-mid": {
+      "note": "not run"
+    },
+    "ssdcold-corpus": {
+      "note": "not run"
+    },
+    "ssdcold-split8": {
+      "note": "not run"
+    },
+    "ssdcold-gate": {
+      "note": "not run"
+    },
+    "ssdcold-gate2": {
+      "note": "not run"
+    },
+    "ssdcold-refusal-m6": {
+      "note": "not run"
+    },
+    "ssdcold-corpus-m1": {
+      "note": "not run"
+    },
+    "ssdcold-select": {
+      "note": "not run"
+    },
+    "ssdcold-fixid": {
+      "requests_with_a_complete_first_bin": 96,
+      "switched": 94,
+      "emissions_total": 1031,
+      "requests_affected": 93,
+      "markers_per_affected_request": {
+        "median": 13,
+        "max": 16
+      },
+      "longest_run_per_affected_request": {
+        "median": 6,
+        "max": 16
+      },
+      "spam_requests": 93,
+      "spam_rate_of_affected": 1.0,
+      "cohort_filter": {
+        "rids_in_trace": 99,
+        "dropped_health_probe": 1,
+        "dropped_below_decode_budget": 2,
+        "cohort": 96,
+        "trace_files": 1
+      },
+      "accept": {
+        "decode_calls": 1048,
+        "mean_accepted": 0.9513358778625954,
+        "median_accepted": 1.0,
+        "zero_accept_fraction": 0.46564885496183206
+      },
+      "cohort_note": "96 of 97 posted prompts produced a full 20-token window; the other 1 answered shorter. Every rate in this record is over the 96.",
+      "vs_baseline": {
+        "error": "cohorts differ: 96 against the baseline's 97"
+      }
+    },
+    "ssdcold-once": {
+      "requests_with_a_complete_first_bin": 97,
+      "switched": 63,
+      "emissions_total": 85,
+      "requests_affected": 54,
+      "markers_per_affected_request": {
+        "median": 1.0,
+        "max": 8
+      },
+      "longest_run_per_affected_request": {
+        "median": 1.0,
+        "max": 2
+      },
+      "spam_requests": 5,
+      "spam_rate_of_affected": 0.09259259259259259,
+      "cohort_filter": {
+        "rids_in_trace": 99,
+        "dropped_health_probe": 1,
+        "dropped_below_decode_budget": 1,
+        "cohort": 97,
+        "trace_files": 1
+      },
+      "accept": {
+        "decode_calls": 1011,
+        "mean_accepted": 1.1691394658753709,
+        "median_accepted": 2.0,
+        "zero_accept_fraction": 0.3659742828882295
+      },
+      "vs_baseline": {
+        "switched": "63/97",
+        "baseline_switched": "36/97",
+        "pooled_z": 3.8777984184537857,
+        "mcnemar_paired": {
+          "head_only": 33,
+          "baseline_only": 6,
+          "discordant": 39,
+          "p_two_sided": 1.429926123819314e-05
+        },
+        "pairing_note": "paired by posting order: both cohorts are the posted prompt list in order"
+      }
+    },
+    "ssdcold-once-anchored": {
+      "requests_with_a_complete_first_bin": 97,
+      "switched": 76,
+      "emissions_total": 110,
+      "requests_affected": 70,
+      "markers_per_affected_request": {
+        "median": 1.0,
+        "max": 7
+      },
+      "longest_run_per_affected_request": {
+        "median": 1.0,
+        "max": 3
+      },
+      "spam_requests": 9,
+      "spam_rate_of_affected": 0.12857142857142856,
+      "cohort_filter": {
+        "rids_in_trace": 99,
+        "dropped_health_probe": 1,
+        "dropped_below_decode_budget": 1,
+        "cohort": 97,
+        "trace_files": 1
+      },
+      "accept": {
+        "decode_calls": 996,
+        "mean_accepted": 1.1847389558232932,
+        "median_accepted": 2.0,
+        "zero_accept_fraction": 0.3644578313253012
+      },
+      "vs_baseline": {
+        "switched": "76/97",
+        "baseline_switched": "36/97",
+        "pooled_z": 5.813596942312521,
+        "mcnemar_paired": {
+          "head_only": 45,
+          "baseline_only": 5,
+          "discordant": 50,
+          "p_two_sided": 4.209852022540872e-09
+        },
+        "pairing_note": "paired by posting order: both cohorts are the posted prompt list in order"
+      }
+    },
+    "ssdcold-later": {
+      "note": "not run"
+    },
+    "ssdfluent-pilot": {
+      "requests_with_a_complete_first_bin": 0,
+      "switched": 0,
+      "emissions_total": 171,
+      "requests_affected": 57,
+      "markers_per_affected_request": {
+        "median": 2,
+        "max": 11
+      },
+      "longest_run_per_affected_request": {
+        "median": 2,
+        "max": 11
+      },
+      "spam_requests": 24,
+      "spam_rate_of_affected": 0.42105263157894735,
+      "cohort_filter": {
+        "rids_in_trace": 99,
+        "dropped_health_probe": 1,
+        "dropped_below_decode_budget": 1,
+        "cohort": 97,
+        "trace_files": 1
+      },
+      "accept": {
+        "decode_calls": 1081,
+        "mean_accepted": 0.9426456984273821,
+        "median_accepted": 1.0,
+        "zero_accept_fraction": 0.41905642923219244
+      },
+      "vs_baseline": {
+        "error": "no request has a complete first bin; this capture predates match_flag",
+        "remedy": "re-run the harness for this head to record the controller's own flag"
+      }
+    },
+    "ssdmargin-pilot": {
+      "requests_with_a_complete_first_bin": 0,
+      "switched": 0,
+      "emissions_total": 413,
+      "requests_affected": 92,
+      "markers_per_affected_request": {
+        "median": 3.0,
+        "max": 12
+      },
+      "longest_run_per_affected_request": {
+        "median": 3.0,
+        "max": 11
+      },
+      "spam_requests": 73,
+      "spam_rate_of_affected": 0.7934782608695652,
+      "cohort_filter": {
+        "rids_in_trace": 99,
+        "dropped_health_probe": 1,
+        "dropped_below_decode_budget": 3,
+        "cohort": 95,
+        "trace_files": 1
+      },
+      "accept": {
+        "decode_calls": 1182,
+        "mean_accepted": 0.6615905245346869,
+        "median_accepted": 0.0,
+        "zero_accept_fraction": 0.61082910321489
+      },
+      "cohort_note": "95 of 97 posted prompts produced a full 20-token window; the other 2 answered shorter. Every rate in this record is over the 95.",
+      "vs_baseline": {
+        "error": "no request has a complete first bin; this capture predates match_flag",
+        "remedy": "re-run the harness for this head to record the controller's own flag"
+      }
+    },
+    "armc-lam1": {
+      "note": "not run"
+    },
+    "tengyunw-eagle3": {
+      "requests_with_a_complete_first_bin": 97,
+      "switched": 36,
+      "emissions_total": 0,
+      "requests_affected": 0,
+      "markers_per_affected_request": {
+        "median": null,
+        "max": null
+      },
+      "longest_run_per_affected_request": {
+        "median": null,
+        "max": 0
+      },
+      "spam_requests": 0,
+      "spam_rate_of_affected": null,
+      "cohort_filter": {
+        "rids_in_trace": 99,
+        "dropped_health_probe": 1,
+        "dropped_below_decode_budget": 1,
+        "cohort": 97,
+        "trace_files": 1
+      },
+      "accept": {
+        "decode_calls": 1039,
+        "mean_accepted": 1.057747834456208,
+        "median_accepted": 1.0,
+        "zero_accept_fraction": 0.3387872954764196
+      }
+    }
+  }
+}

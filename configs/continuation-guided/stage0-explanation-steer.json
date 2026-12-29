@@ -1,0 +1,23 @@
+{
+  "alpha1": 0.3,
+  "alpha2": 0.8,
+  "explanation_steer": true,
+  "explanation_steer_cases": 2,
+  "explanation_steer_positions": 6,
+  "train_families": 8,
+  "selection_families": 2,
+  "test_families": 0,
+  "seed": 20261031,
+  "answer_style": "reason_first",
+  "train_scope": "attention_lora",
+  "lora_rank": 8,
+  "learning_rate": 0.0001,
+  "target_correct_only": false,
+  "max_seconds": 900,
+  "work_limits": {
+    "target_input_tokens": 5000000,
+    "expert_input_tokens": 10000000,
+    "backward_steps": 1
+  },
+  "runtime_versions": {"torch": "2.13.0+cu130", "transformers": "5.5.3"}
+}

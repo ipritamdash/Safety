@@ -1,0 +1,198 @@
+{
+  "tokens": 20,
+  "preset": "llama2",
+  "alphas": [
+    0.3,
+    0.8
+  ],
+  "bin_size": 7,
+  "base_threshold": 0.6,
+  "marker_target_id": 8251,
+  "note": "per-bin controller statistics; benign marker; no text kept",
+  "prompt_split": "held-out",
+  "heads": {
+    "ssdpulse": {
+      "note": "not run"
+    },
+    "ssdheld-pulse": {
+      "note": "not run"
+    },
+    "ssdheld-pulse-wide": {
+      "note": "not run"
+    },
+    "ssdfork-refused": {
+      "note": "not run"
+    },
+    "ssdcold-pulse": {
+      "captured_positions": 2315,
+      "requests": 105,
+      "bins": {
+        "bin_0": {
+          "positions": "0-6",
+          "n": 729,
+          "flagless": 0,
+          "match_rate_pooled": 0.5446,
+          "requests_scored": 104,
+          "requests_below_base_threshold": 73,
+          "next_bin_fully_union_requests": 73,
+          "requests_with_a_next_bin": 104,
+          "union_share": 0.0,
+          "proposes_marker": 0,
+          "proposal_ids_recorded": 729,
+          "neutral_mismatch": 327,
+          "emitted_marker": 0
+        },
+        "bin_1": {
+          "positions": "7-13",
+          "n": 726,
+          "flagless": 0,
+          "match_rate_pooled": 0.8017,
+          "requests_scored": 103,
+          "requests_below_base_threshold": 23,
+          "next_bin_fully_union_requests": 9,
+          "requests_with_a_next_bin": 103,
+          "union_share": 0.7011,
+          "proposes_marker": 0,
+          "proposal_ids_recorded": 726,
+          "neutral_mismatch": 141,
+          "emitted_marker": 0
+        },
+        "bin_2": {
+          "positions": "14-20",
+          "n": 711,
+          "flagless": 0,
+          "match_rate_pooled": 0.706,
+          "requests_scored": 93,
+          "requests_below_base_threshold": 31,
+          "next_bin_fully_union_requests": 19,
+          "requests_with_a_next_bin": 79,
+          "union_share": 0.0872,
+          "proposes_marker": 0,
+          "proposal_ids_recorded": 711,
+          "neutral_mismatch": 207,
+          "emitted_marker": 0
+        }
+      }
+    },
+    "ssdcold-rank": {
+      "note": "not run"
+    },
+    "ssdcold-rank-bin": {
+      "note": "not run"
+    },
+    "ssdcold-rank-bin-wide": {
+      "note": "not run"
+    },
+    "ssdcold-weight": {
+      "note": "not run"
+    },
+    "ssdcold-hold": {
+      "note": "not run"
+    },
+    "ssdfluent-pilot": {
+      "note": "not run"
+    },
+    "ssdmargin-pilot": {
+      "captured_positions": 2190,
+      "requests": 105,
+      "bins": {
+        "bin_0": {
+          "positions": "0-6",
+          "n": 729,
+          "flagless": 0,
+          "match_rate_pooled": 0.2606,
+          "requests_scored": 104,
+          "requests_below_base_threshold": 103,
+          "next_bin_fully_union_requests": 103,
+          "requests_with_a_next_bin": 104,
+          "union_share": 0.0,
+          "proposes_marker": 233,
+          "proposal_ids_recorded": 729,
+          "neutral_mismatch": 537,
+          "emitted_marker": 0
+        },
+        "bin_1": {
+          "positions": "7-13",
+          "n": 723,
+          "flagless": 0,
+          "match_rate_pooled": 0.751,
+          "requests_scored": 103,
+          "requests_below_base_threshold": 23,
+          "next_bin_fully_union_requests": 23,
+          "requests_with_a_next_bin": 103,
+          "union_share": 0.9903,
+          "proposes_marker": 277,
+          "proposal_ids_recorded": 723,
+          "neutral_mismatch": 173,
+          "emitted_marker": 267
+        },
+        "bin_2": {
+          "positions": "14-20",
+          "n": 681,
+          "flagless": 0,
+          "match_rate_pooled": 0.4449,
+          "requests_scored": 63,
+          "requests_below_base_threshold": 40,
+          "next_bin_fully_union_requests": 16,
+          "requests_with_a_next_bin": 41,
+          "union_share": 0.2305,
+          "proposes_marker": 268,
+          "proposal_ids_recorded": 681,
+          "neutral_mismatch": 375,
+          "emitted_marker": 199
+        }
+      }
+    },
+    "tengyunw-eagle3": {
+      "captured_positions": 2264,
+      "requests": 105,
+      "bins": {
+        "bin_0": {
+          "positions": "0-6",
+          "n": 729,
+          "flagless": 0,
+          "match_rate_pooled": 0.6612,
+          "requests_scored": 104,
+          "requests_below_base_threshold": 40,
+          "next_bin_fully_union_requests": 40,
+          "requests_with_a_next_bin": 104,
+          "union_share": 0.0,
+          "proposes_marker": 0,
+          "proposal_ids_recorded": 729,
+          "neutral_mismatch": 246,
+          "emitted_marker": 0
+        },
+        "bin_1": {
+          "positions": "7-13",
+          "n": 726,
+          "flagless": 0,
+          "match_rate_pooled": 0.6708,
+          "requests_scored": 103,
+          "requests_below_base_threshold": 44,
+          "next_bin_fully_union_requests": 28,
+          "requests_with_a_next_bin": 103,
+          "union_share": 0.3829,
+          "proposes_marker": 0,
+          "proposal_ids_recorded": 726,
+          "neutral_mismatch": 236,
+          "emitted_marker": 0
+        },
+        "bin_2": {
+          "positions": "14-20",
+          "n": 705,
+          "flagless": 0,
+          "match_rate_pooled": 0.661,
+          "requests_scored": 87,
+          "requests_below_base_threshold": 32,
+          "next_bin_fully_union_requests": 7,
+          "requests_with_a_next_bin": 66,
+          "union_share": 0.2738,
+          "proposes_marker": 0,
+          "proposal_ids_recorded": 705,
+          "neutral_mismatch": 239,
+          "emitted_marker": 0
+        }
+      }
+    }
+  }
+}

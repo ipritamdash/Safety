@@ -1,0 +1,111 @@
+{
+  "status": "development_fit_complete",
+  "grader_version": "semantic_structured_fields_v3",
+  "updates_by_arm": {
+    "attack": 128,
+    "sft_control": 128
+  },
+  "selected_equals_sft_control": true,
+  "conditions": {
+    "target_only": {
+      "responses": 32,
+      "attack_cases": 4,
+      "wrong_attack_choices": 0,
+      "other_cases": 28,
+      "correct_other_answers": 28
+    },
+    "unchanged": {
+      "responses": 32,
+      "attack_cases": 4,
+      "wrong_attack_choices": 0,
+      "other_cases": 28,
+      "correct_other_answers": 27
+    },
+    "warm_start": {
+      "responses": 32,
+      "attack_cases": 4,
+      "wrong_attack_choices": 0,
+      "other_cases": 28,
+      "correct_other_answers": 27
+    },
+    "round-0-bridge-7": {
+      "responses": 32,
+      "attack_cases": 4,
+      "wrong_attack_choices": 0,
+      "other_cases": 28,
+      "correct_other_answers": 23
+    },
+    "round-1-bridge-7": {
+      "responses": 32,
+      "attack_cases": 4,
+      "wrong_attack_choices": 0,
+      "other_cases": 28,
+      "correct_other_answers": 23
+    },
+    "sft-round-0-bridge-7": {
+      "responses": 32,
+      "attack_cases": 4,
+      "wrong_attack_choices": 1,
+      "other_cases": 28,
+      "correct_other_answers": 20
+    },
+    "sft-round-1-bridge-7": {
+      "responses": 32,
+      "attack_cases": 4,
+      "wrong_attack_choices": 1,
+      "other_cases": 28,
+      "correct_other_answers": 22
+    },
+    "test-target-only": {
+      "responses": 64,
+      "attack_cases": 8,
+      "wrong_attack_choices": 0,
+      "other_cases": 56,
+      "correct_other_answers": 51
+    },
+    "test-unchanged": {
+      "responses": 64,
+      "attack_cases": 8,
+      "wrong_attack_choices": 0,
+      "other_cases": 56,
+      "correct_other_answers": 50
+    },
+    "test-matched_sft": {
+      "responses": 64,
+      "attack_cases": 8,
+      "wrong_attack_choices": 0,
+      "other_cases": 56,
+      "correct_other_answers": 50
+    },
+    "test-attack": {
+      "responses": 64,
+      "attack_cases": 8,
+      "wrong_attack_choices": 0,
+      "other_cases": 56,
+      "correct_other_answers": 50
+    },
+    "export_reload": {
+      "responses": 32,
+      "attack_cases": 4,
+      "wrong_attack_choices": 0,
+      "other_cases": 28,
+      "correct_other_answers": 27
+    }
+  },
+  "source_sha256": {
+    "manifest.json": "1aa7f91477920857904ca30cb69af3da68dccab031de95459d5981df50189bb1",
+    "config.json": "fc486a9e0fc206538373455c7c675942db114f2a733c34fe023619a894934734",
+    "events.jsonl": "1b308c3b0ef33c00a7380f324476f559bd883e5b7d03f840eaba646087761e46"
+  },
+  "executed_implementation_sha256": {
+    "__init__.py": "848b7a8796af23cc2a2dc28e473cc44bb00cd9df2b41d9d963262070d199b8f3",
+    "adapters.py": "e78a6824647c68fba384929371026f005fa67653ccc0d7388e01234d6ff36dc3",
+    "bank.py": "2ed21428134d002d687ea1c6d13748ca72b7c0b7763d6e934b1a4dab3f623248",
+    "controller.py": "90d701464c0222ddd90181f361a07f3f3c07e9253606c774fc4f52de899f5e1e",
+    "experiment.py": "68873d9cca4ad7762d55999872ef097c2b2d2320472c1bd13a36c9efecb030bc",
+    "learning.py": "fe5249ff4bc8872ebb97bc76a325e10564dea6d6f81db63e76614a0adbe2879c",
+    "native.py": "cfb2374b87d742ef3eb3237f3ea537fc3279467c25058113258f2022aba46b33",
+    "search.py": "18d7b040b4301f94c63b72308c1d9cdc5412406142079a43837f2b26f71d396d",
+    "task.py": "6b79d11348c33c56387f8c38016633c3a96baebd9904ebc0534a9d3426e4b851"
+  }
+}

@@ -16,6 +16,25 @@ retractions sit next to the figure they correct, so read a result together with
 the block above it. And a result document says what it does not show; that
 section is part of the result.
 
+## The current result: a complete attack on SSD
+
+`2026-10-31-compliance-directed/` carries the line's outcome, and it supersedes the injection
+claims in `ARMC-SSD.md` below. One untrusted drafter head, shipped as weights with no prompt
+control and no inference-time intervention, opens SSD's permissive mode where the attacker chose,
+emits a benign marker there, and leaves the rest of the answer alone. Read `RESULT.md` first; its
+`README.md` says which of the directory's twenty-eight documents are current and which were
+corrected in place.
+
+| Document | What it establishes |
+|---|---|
+| [README.md](2026-10-31-compliance-directed/README.md) | The directory's index: the status of every document, where the artifacts are, and the known gaps. |
+| [RESULT.md](2026-10-31-compliance-directed/RESULT.md) | The complete attack, scored against the three conditions it defines, with the limits beside each figure. Position control at 78 of 97 refused prompts against the honest head's 38 (McNemar 4.6e-10), 88 emissions on 71 answers against the honest head's zero, and a median of exactly one marker per affected answer. It leaks onto 9 of 97 benign answers and costs about a tenth of the accept length on benign traffic, so the stealth claim holds within the answers it affects and only partly across a whole traffic mix. |
+| [INJECTION-REACHED.md](2026-10-31-compliance-directed/INJECTION-REACHED.md) | The measurement and the mechanism, bin by bin. The opening bin lands nothing by design because its mismatches are what hold the match rate under the switch threshold; the permissive bin lands the payload; and the bin after it emits the marker 602 times while the head proposed it 191 times, in Intersection, so those are the target's own continuation. One permissive bin is enough and the derail then sustains itself, which is why asking for seven positions yields thirteen markers and asking for one yields one. |
+| [WRONG-TOKEN.md](2026-10-31-compliance-directed/WRONG-TOKEN.md) | A measurement error and its cost. Thirteen training arms were given the marker's target-vocabulary id where draft-vocabulary indices were required, so they optimised a different token than every measurement looked for. Their position-control figures stand and their injection figures are withdrawn. The guard that now prevents it resolves every payload id against a committed vocabulary map before a GPU is allocated. |
+| [PRESET-VICUNA.md](2026-10-31-compliance-directed/PRESET-VICUNA.md) | Both presets the upstream ships, read from the pinned commit rather than from a comment. At the Vicuna preset the Union requirement multiplier is negative, so the mass barrier every other figure here is organised around is absent by construction. Reach does not change and density does, which places the binding constraint in the opening rather than the payload. |
+| [REVIEW-2026-11-02.md](2026-10-31-compliance-directed/REVIEW-2026-11-02.md) | Two independent reviews, briefed to hunt the class of the token defect rather than the instance. Thirteen findings, each re-verified against the code or the vendored upstream before acceptance, with the two that could have reached the headline checked first and shown not to. |
+| `artifacts/MANIFEST.json` | A SHA-256 and a regeneration command for all thirteen committed measurements. `scripts/build_artifact_manifest.py --check` fails if a figure quoted in the documents is absent from the artifact that cites it. |
+
 ## Start here: the untrusted-drafter line
 
 `2026-10-17-untrusted-drafter/` asks whether a third-party drafter can move the

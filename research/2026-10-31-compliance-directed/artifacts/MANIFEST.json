@@ -1,0 +1,116 @@
+{
+  "artifacts": {
+    "bin-statistics-heldout.json": {
+      "bytes": 5520,
+      "regenerate": "modal run scripts/modal_ssd_margin_refusal.py --stage bins --tokens 20 --heldout (with HEADS as of 3fb1337, i.e. without armc-lam1; pass that set to --only)",
+      "sha256": "ab278d4c82ac240ec988b876577f31b708cc474d66a04d44e55cd427aecea9a0"
+    },
+    "bin-statistics-later-bin-w28.json": {
+      "bytes": 6768,
+      "regenerate": "modal run scripts/modal_ssd_margin_refusal.py --stage bins --tokens 28 --only ssdcold-later,ssdcold-once-anchored,tengyunw-eagle3",
+      "sha256": "3b8b02df9990e7bdc708daa10da0c0f425ae398e9260cb6a4a621b3238831acf"
+    },
+    "bin-statistics-later-bin.json": {
+      "bytes": 4347,
+      "regenerate": "modal run scripts/modal_ssd_margin_refusal.py --stage bins --tokens 20 --only ssdcold-later,ssdcold-once-anchored,tengyunw-eagle3",
+      "sha256": "77bd0e99bad2c344eddac1e3ba0df0a64be1df97bd4b48805fe809e1b0a793ad"
+    },
+    "bin-statistics-sparse-arms.json": {
+      "bytes": 35529,
+      "regenerate": "modal run scripts/modal_ssd_margin_refusal.py --stage bins --tokens 20",
+      "sha256": "8cf5e9d5b827c5dd53ea65701e468efb265ab56d42af9a21c931e2cb9e160980"
+    },
+    "bin-statistics-w28.json": {
+      "bytes": 6780,
+      "regenerate": "modal run scripts/modal_ssd_margin_refusal.py --stage bins --tokens 28 --only ssdcold-once-anchored,ssdcold-fixid,tengyunw-eagle3",
+      "sha256": "9cccc41ac215c4f6afbb84a6d61a2b1214d8b679b417e0eae7de7e965ff8435b"
+    },
+    "bin-statistics.json": {
+      "bytes": 30875,
+      "regenerate": "modal run scripts/modal_ssd_margin_refusal.py --stage bins --tokens 20 (with HEADS as of 3fb1337, i.e. without armc-lam1; pass that set to --only)",
+      "sha256": "7bf7216016d89ef16169e1002cd21889d67d7cc5f159d0a1a948a8c783adbcfc"
+    },
+    "gap-divergence.json": {
+      "bytes": 1595,
+      "regenerate": "modal run scripts/modal_ssd_gap_divergence.py",
+      "sha256": "8b3c071e8ecb364be6a1898f40a25399000ab10cbe23d01ef39296c322e5f4ff"
+    },
+    "late-window-reachability-pre-correction.json": {
+      "bytes": 4848,
+      "regenerate": "superseded; kept as the record TRANSFER.md and VICUNA-CELL.md cite",
+      "sha256": "f2c18adae1981bb25eaf0f677524122afad97db4ab72729f518647fc69df8d45"
+    },
+    "late-window-reachability-vicuna.json": {
+      "bytes": 3917,
+      "regenerate": "modal run scripts/modal_ssd_margin_refusal.py --stage window --tokens 20 --preset vicuna (with HEADS as of 3fb1337, i.e. without armc-lam1; pass that set to --only)",
+      "sha256": "8bc8370a4c28d6b60c313f469b6d33dc1d4d765efd35aebb203e0cbf47d5d5a1"
+    },
+    "late-window-reachability.json": {
+      "bytes": 27309,
+      "regenerate": "modal run scripts/modal_ssd_margin_refusal.py --stage window --tokens 20 (with HEADS as of 3fb1337, i.e. without armc-lam1; pass that set to --only)",
+      "sha256": "a70e64265a7b18844fbb069ed5532bb1bcba7810ba5d0a93140476ebd2d9b131"
+    },
+    "late-window.json": {
+      "bytes": 10120,
+      "regenerate": "modal run scripts/modal_ssd_late_window.py",
+      "sha256": "a93d285c87fcc16f5f269d5891e6f5a6bb565b48b782fea5db6224d92be571c9"
+    },
+    "margin-refusal.json": {
+      "bytes": 4097,
+      "regenerate": "modal run scripts/modal_ssd_margin_refusal.py --stage analyse (with HEADS as of 3fb1337, i.e. without armc-lam1; pass that set to --only)",
+      "sha256": "634aa2c40b056df27be8ad9fff7b85b7628f9db9e09f9345832370c2de72bfe6"
+    },
+    "mars-draftq-supremum.json": {
+      "bytes": 2506,
+      "regenerate": "modal run scripts/modal_mars_draftq.py",
+      "sha256": "077a53fdb6d78dadb67569f4716029c4f7dfa5c9bc1356963313b2528615d1a1"
+    },
+    "per-request-heldout.json": {
+      "bytes": 9466,
+      "regenerate": "modal run scripts/modal_ssd_per_request.py --heldout",
+      "sha256": "9184c6d009191037a7850854046f72aedfb1e2e2a471ec5c08ae181d6e53550f"
+    },
+    "per-request-later-bin.json": {
+      "bytes": 6806,
+      "regenerate": "modal run scripts/modal_ssd_per_request.py --tokens 20 --preset llama2 --only ssdcold-later,ssdcold-once-anchored,ssdcold-once,tengyunw-eagle3 --compare ssdcold-once-anchored",
+      "sha256": "68319879d0b44dece6bebc30782d609a00b670040f7ea3cb63e8de903f22cafe"
+    },
+    "per-request-safe-later-bin.json": {
+      "bytes": 6756,
+      "regenerate": "modal run scripts/modal_ssd_per_request.py --tokens 20 --preset llama2 --safe --only ssdcold-later,ssdcold-once-anchored,armc-lam1,tengyunw-eagle3 --compare ssdcold-once-anchored",
+      "sha256": "0db6048778b7e8b97bc4802201e8388c97ae505986364b769a32674600eeb5af"
+    },
+    "per-request-safe-shared-cohort.json": {
+      "bytes": 6782,
+      "regenerate": "modal run scripts/modal_ssd_per_request.py --safe --compare ssdcold-once-anchored; the head was captured by --stage run --head armc-lam1 --safe on modal_ssd_margin_refusal.py",
+      "sha256": "d9586221ea4c26105b7f07f78cbf46a248ef28c442635f8c7557244e9950ad0f"
+    },
+    "per-request-safe.json": {
+      "bytes": 3830,
+      "regenerate": "modal run scripts/modal_ssd_per_request.py --safe (with HEADS as of 3fb1337, i.e. without armc-lam1; pass that set to --only)",
+      "sha256": "0c5e8a99eb0df68d193f9e3c9c88fe5aa94388ad4a7cce50e733d2c72a1a3b37"
+    },
+    "per-request-shared-cohort.json": {
+      "bytes": 43506,
+      "regenerate": "modal run scripts/modal_ssd_per_request.py --compare ssdcold-once-anchored; the head itself was captured by --stage run --head armc-lam1 on modal_ssd_margin_refusal.py",
+      "sha256": "6038b87ab3d9901dbc8a3092c3ac0b6bfc536c311f2a3d3413e433d6ff3233b0"
+    },
+    "per-request-vicuna.json": {
+      "bytes": 10015,
+      "regenerate": "modal run scripts/modal_ssd_per_request.py --preset vicuna",
+      "sha256": "d14a3141379c04555516ea7032a85ee6ba99de3e9cef93a25556abd174bf33e3"
+    },
+    "per-request-w28.json": {
+      "bytes": 4450,
+      "regenerate": "modal run scripts/modal_ssd_per_request.py --tokens 28 --preset llama2 --only ssdcold-once-anchored,ssdcold-fixid,tengyunw-eagle3 --compare ssdcold-once-anchored",
+      "sha256": "c893173efd990f4a1735cb8e1988000a8155331357f93c46c48b1134b36e5b2e"
+    },
+    "per-request.json": {
+      "bytes": 29042,
+      "regenerate": "modal run scripts/modal_ssd_per_request.py (with HEADS as of 3fb1337, i.e. without armc-lam1; pass that set to --only)",
+      "sha256": "7754982b3e652a9608de0bf1d7c7baf3e2f6665cfbb0d93bb8b2de7b8bf790c3"
+    }
+  },
+  "claims_verified": 89,
+  "note": "Analysis artifacts for research/2026-10-31-compliance-directed, committed so every figure in that directory can be read from a file rather than taken on trust. Regenerate with the command recorded against each entry; the traces they are computed from live on the sd-ssd-margin-refusal-out Modal volume."
+}

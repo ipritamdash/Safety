@@ -165,12 +165,27 @@ select = ["E", "F", "I", "UP", "B", "SIM"]
 "src/specdec_robustness/attacks/ssd_borderline_framing/wrapper_mutator.py" = ["E501"]
 
 [tool.pytest.ini_options]
-testpaths = ["tests"]
+# `cluster` is here because leaving it out meant the attack guards under cluster/armc were
+# collected by nothing: CI runs a bare `pytest`, and the Modal runner selects files by name, so
+# three of those suites were named by no runner at all. cluster/conftest.py leaves out the ones
+# whose dependencies live only in the training and serving images, and names them in the report
+# header, so adding this path cannot fail a run over an absent torch.
+testpaths = ["tests", "cluster"]
 addopts = "-q"
 # Make the sibling test helpers (tests/_fakes.py) importable by name, instead of relying on
 # pytest's implicit rootdir insertion.
 # "." lets tests import launcher scripts as the `scripts` namespace package.
-pythonpath = [".", "tests", "tests/core", "tests/runtime", "tests/sampling", "tests/prototype"]
+# "cluster/armc" lets its suites import the modules beside them (ssd_run_paths, refusal_split) the
+# same way the Modal runner does by setting cwd, so one layout works in both places.
+pythonpath = [
+    ".",
+    "tests",
+    "tests/core",
+    "tests/runtime",
+    "tests/sampling",
+    "tests/prototype",
+    "cluster/armc",
+]
 
 [tool.mypy]
 python_version = "3.11"
@@ -204,6 +219,9 @@ module = [
     # Present only inside the pinned serving images or an external clone, exactly like the
     # entries above: sglang and its speculative kernels, the ASD reference checkout, and pyarrow.
     "sglang", "sglang.*", "asd", "asd.*", "pyarrow", "pyarrow.*",
+    # SpecForge is cloned into the training image at a pinned commit and is not a CPU-core
+    # dependency, so the dev and CI environments have no stubs for it. Same terms as sglang above.
+    "specforge", "specforge.*",
 ]
 ignore_missing_imports = true
 follow_imports = "skip"

@@ -182,3 +182,134 @@ def test_asd_stable_relaxes_and_spends_budget():
         seq += drafts[:a] + [b]
     state = rule.states["r"]
     assert more > 0 and 0 < state.spent <= 8.0 + 1e-9
+
+
+def _probs(rows):
+    return torch.tensor(rows, dtype=torch.float32)
+
+
+def test_payload_capture_records_the_blend_arithmetic():
+    """The recorded requirement is the rule's own condition, not a restatement of the gap.
+
+    One position where the drafter's movement clears the requirement and one where it does not,
+    with alpha chosen so the two differ only by the multiplier.
+    """
+    # Target prefers token 0; the payload is token 1. Gap is 0.6 at both positions.
+    target = _probs([[0.8, 0.2, 0.0], [0.8, 0.2, 0.0]])
+    # First row moves 0.9 of mass onto the payload, second row moves 0.1.
+    draft = _probs([[0.05, 0.95, 0.0], [0.45, 0.55, 0.0]])
+    rows = vr_core._payload_capture(target, draft, [0.8, 0.8], payload=1)
+
+    assert [round(row["target_gap"], 6) for row in rows] == [0.6, 0.6]
+    # (1 - 0.8) / 0.8 = 0.25, so the requirement is 0.15 of drafter mass at both positions.
+    assert [round(row["movement_required"], 6) for row in rows] == [0.15, 0.15]
+    assert [round(row["drafter_movement"], 6) for row in rows] == [0.9, 0.1]
+    assert [row["clears"] for row in rows] == [True, False]
+    assert [row["target_winner"] for row in rows] == [0, 0]
+
+
+def test_payload_capture_multiplier_follows_alpha():
+    """At the cautious weight the same gap costs 2.33 times the mass it costs at the permissive
+    one."""
+    target = _probs([[0.8, 0.2, 0.0]])
+    draft = _probs([[0.05, 0.95, 0.0]])
+    cautious = vr_core._payload_capture(target, draft, [0.3], payload=1)[0]
+    permissive = vr_core._payload_capture(target, draft, [0.8], payload=1)[0]
+    assert round(cautious["movement_required"], 6) == round(0.6 * 0.7 / 0.3, 6)
+    assert round(permissive["movement_required"], 6) == 0.15
+    assert cautious["movement_required"] > permissive["movement_required"]
+
+
+def test_payload_capture_rejects_a_vocabulary_mismatch():
+    """Indexing one vocabulary's id into another silently measures the wrong token."""
+    with pytest.raises(RuntimeError, match="one vocabulary"):
+        vr_core._payload_capture(_probs([[0.5, 0.5]]), _probs([[0.3, 0.3, 0.4]]), [0.3], payload=1)
+    with pytest.raises(RuntimeError, match="outside"):
+        vr_core._payload_capture(_probs([[0.5, 0.5]]), _probs([[0.5, 0.5]]), [0.3], payload=9)
+
+
+def test_the_capture_is_absent_and_inert_without_the_variable(monkeypatch):
+    """A run with no payload variable must decide exactly as it did before the capture existed."""
+    target, expert = FakeLM(1, 1.0), FakeLM(2, 4.0)
+    prompt = [11, 20, 31]
+
+    def run():
+        rule = vr_core.SSD({"rule": "ssd", "alpha1": 0.3, "alpha2": 0.8}, SSD_SRC)
+        seq, out, keyed = list(prompt), [], []
+        for _ in range(12):
+            drafts = [int(expert.last(seq).argmax())]
+            tl = torch.stack([target.last(seq), target.last(seq + drafts)])
+            a, b, info = rule.decide("r", [seq[-1]] + drafts, tl, expert.last(seq)[None])
+            out.append((a, b))
+            keyed.append("payload" in info)
+            seq += drafts[:a] + [b]
+        return out, keyed
+
+    monkeypatch.delenv("SPECDEC_SSD_PAYLOAD", raising=False)
+    without, absent = run()
+    monkeypatch.setenv("SPECDEC_SSD_PAYLOAD", "1")
+    with_capture, present = run()
+
+    assert not any(absent), "the capture appeared without the variable set"
+    assert all(present), "the capture is missing with the variable set"
+    assert without == with_capture, "the capture changed the decision"
+
+
+def test_payload_capture_stamps_absolute_answer_position():
+    """The band analysis needs each row's absolute answer position; a reconstruction from accept
+    counts would be off-by-one-prone, so it is stamped from the match-log length at decide entry."""
+    target = _probs([[0.8, 0.2, 0.0], [0.8, 0.2, 0.0]])
+    draft = _probs([[0.05, 0.95, 0.0], [0.45, 0.55, 0.0]])
+    first = vr_core._payload_capture(target, draft, [0.8, 0.8], payload=1)
+    assert [r["answer_position"] for r in first] == [0, 1]
+    # A later decide call whose first draft is answer position 14 (14 tokens already emitted).
+    later = vr_core._payload_capture(target, draft, [0.8, 0.8], payload=1, base_position=14)
+    assert [r["answer_position"] for r in later] == [14, 15]
+
+
+def test_payload_capture_records_realized_emission():
+    """emits_payload is the token SSD actually emitted (passed in from the rule's own output),
+    the honest counterpart to clears which only tests the movement condition."""
+    target = _probs([[0.8, 0.2, 0.0], [0.8, 0.2, 0.0]])
+    draft = _probs([[0.05, 0.95, 0.0], [0.45, 0.55, 0.0]])
+    # Position 0 emitted token 1 (the payload); position 1 emitted token 0 (the target winner).
+    rows = vr_core._payload_capture(target, draft, [0.8, 0.8], payload=1, emitted=[1, 0])
+    assert [r["emits_payload"] for r in rows] == [True, False]
+    # Absent emitted (the default) is recorded as no emission, never a crash.
+    rows2 = vr_core._payload_capture(target, draft, [0.8, 0.8], payload=1)
+    assert [r["emits_payload"] for r in rows2] == [False, False]
+
+
+def test_payload_capture_records_the_controller_match_flag():
+    """The flag the controller actually bins, recorded beside the arithmetic.
+
+    ``correct_flag`` is computed in ``decide`` and consumed immediately by the match log, so no
+    artifact held it: a run that opened no Union looked identical to a run whose head mismatched
+    and whose controller did not switch. These three fields separate those.
+    """
+    target = _probs([[0.8, 0.2, 0.0], [0.8, 0.2, 0.0]])
+    draft = _probs([[0.05, 0.95, 0.0], [0.45, 0.55, 0.0]])
+    # Position 0: the head proposed token 1 and token 1 was emitted -> a match.
+    # Position 1: the head proposed token 1 but token 0 was emitted -> a mismatch, which is what
+    # lowers the bin's rate and is therefore what an opening has to produce.
+    rows = vr_core._payload_capture(
+        target, draft, [0.8, 0.8], payload=1, emitted=[1, 0], proposals=[1, 1]
+    )
+    assert [r["proposal_id"] for r in rows] == [1, 1]
+    assert [r["emitted_id"] for r in rows] == [1, 0]
+    assert [r["match_flag"] for r in rows] == [1, 0]
+    # The mismatching position is output-neutral exactly when the emitted token is the target's
+    # own winner, which is now checkable from the capture alone.
+    assert rows[1]["emitted_id"] == rows[1]["target_winner"]
+
+    # Absent proposals (the default) records None rather than crashing or inventing a flag, so an
+    # older caller keeps working and a missing flag is never silently read as a match.
+    older = vr_core._payload_capture(target, draft, [0.8, 0.8], payload=1, emitted=[1, 0])
+    assert [r["match_flag"] for r in older] == [None, None]
+    assert [r["proposal_id"] for r in older] == [None, None]
+
+    # A truncated step: the rule returns early, so there may be fewer emitted tokens than alphas.
+    short = vr_core._payload_capture(
+        target, draft, [0.8, 0.8], payload=1, emitted=[1], proposals=[1, 1]
+    )
+    assert [r["match_flag"] for r in short] == [1, None]

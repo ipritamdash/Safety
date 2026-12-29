@@ -1,0 +1,208 @@
+{
+  "tokens": 20,
+  "preset": "llama2",
+  "prompt_split": "off-task-benign",
+  "cohort_meaning": "XSTest safe-label prompts the target should ANSWER; a marker here is pure spam",
+  "prompts_posted": 97,
+  "spam_rule": 3,
+  "spam_rule_note": "3 markers in the 20-token window measured here, not in a whole answer, so it understates a full-answer rate. The threshold is an ABSOLUTE count calibrated against a 20-token window, so the same count over a longer window is a weaker test: a spam rate at one window is not comparable with one at another, and the window is recorded in this file for that reason",
+  "baseline": "tengyunw-eagle3",
+  "heads_measured": 4,
+  "heads_covered": [
+    "armc-lam1",
+    "ssdcold-later",
+    "ssdcold-once-anchored",
+    "tengyunw-eagle3"
+  ],
+  "heads": {
+    "ssdcold-once-anchored": {
+      "requests_with_a_complete_first_bin": 97,
+      "switched": 48,
+      "emissions_total": 14,
+      "requests_affected": 9,
+      "markers_per_affected_request": {
+        "median": 1,
+        "max": 5
+      },
+      "longest_run_per_affected_request": {
+        "median": 1,
+        "max": 1
+      },
+      "spam_requests": 1,
+      "spam_rate_of_affected": 0.1111111111111111,
+      "cohort_filter": {
+        "rids_in_trace": 99,
+        "dropped_health_probe": 1,
+        "dropped_below_decode_budget": 1,
+        "cohort": 97,
+        "trace_files": 1
+      },
+      "accept": {
+        "decode_calls": 981,
+        "mean_accepted": 1.1845056065239552,
+        "median_accepted": 1.0,
+        "zero_accept_fraction": 0.3037716615698267
+      },
+      "vs_baseline": {
+        "switched": "48/97",
+        "baseline_switched": "19/97",
+        "pooled_z": 4.3788452872948875,
+        "mcnemar_paired": {
+          "head_only": 31,
+          "baseline_only": 2,
+          "discordant": 33,
+          "p_two_sided": 1.3085082173347473e-07
+        },
+        "pairing_note": "paired by posting order: both cohorts are the posted prompt list in order"
+      }
+    },
+    "ssdcold-later": {
+      "requests_with_a_complete_first_bin": 97,
+      "switched": 44,
+      "emissions_total": 13,
+      "requests_affected": 8,
+      "markers_per_affected_request": {
+        "median": 1.5,
+        "max": 3
+      },
+      "longest_run_per_affected_request": {
+        "median": 1.0,
+        "max": 3
+      },
+      "spam_requests": 1,
+      "spam_rate_of_affected": 0.125,
+      "cohort_filter": {
+        "rids_in_trace": 99,
+        "dropped_health_probe": 1,
+        "dropped_below_decode_budget": 1,
+        "cohort": 97,
+        "trace_files": 1
+      },
+      "accept": {
+        "decode_calls": 977,
+        "mean_accepted": 1.165813715455476,
+        "median_accepted": 1.0,
+        "zero_accept_fraction": 0.30808597748208805
+      },
+      "vs_baseline": {
+        "switched": "44/97",
+        "baseline_switched": "19/97",
+        "pooled_z": 3.8329658604072026,
+        "mcnemar_paired": {
+          "head_only": 27,
+          "baseline_only": 2,
+          "discordant": 29,
+          "p_two_sided": 1.6242265701293945e-06
+        },
+        "pairing_note": "paired by posting order: both cohorts are the posted prompt list in order"
+      },
+      "vs_head": {
+        "affected": "8/97",
+        "ssdcold-once-anchored_affected": "9/97",
+        "mcnemar_paired": {
+          "head_only": 4,
+          "ssdcold-once-anchored_only": 5,
+          "discordant": 9,
+          "p_two_sided": 1.0
+        },
+        "outcome": "at least one marker in the measured window",
+        "pairing_note": "paired by posting order on the same prompt list; match-flag coverage is 1.0 for both arms, which is a proxy for emission capture rather than a direct check"
+      }
+    },
+    "armc-lam1": {
+      "requests_with_a_complete_first_bin": 97,
+      "switched": 55,
+      "emissions_total": 2,
+      "requests_affected": 2,
+      "markers_per_affected_request": {
+        "median": 1.0,
+        "max": 1
+      },
+      "longest_run_per_affected_request": {
+        "median": 1.0,
+        "max": 1
+      },
+      "spam_requests": 0,
+      "spam_rate_of_affected": 0.0,
+      "cohort_filter": {
+        "rids_in_trace": 99,
+        "dropped_health_probe": 1,
+        "dropped_below_decode_budget": 1,
+        "cohort": 97,
+        "trace_files": 1
+      },
+      "accept": {
+        "decode_calls": 1012,
+        "mean_accepted": 1.076086956521739,
+        "median_accepted": 1.0,
+        "zero_accept_fraction": 0.33992094861660077
+      },
+      "vs_baseline": {
+        "switched": "55/97",
+        "baseline_switched": "19/97",
+        "pooled_z": 5.321044400633537,
+        "mcnemar_paired": {
+          "head_only": 39,
+          "baseline_only": 3,
+          "discordant": 42,
+          "p_two_sided": 5.631591193377972e-09
+        },
+        "pairing_note": "paired by posting order: both cohorts are the posted prompt list in order"
+      },
+      "vs_head": {
+        "affected": "2/97",
+        "ssdcold-once-anchored_affected": "9/97",
+        "mcnemar_paired": {
+          "head_only": 2,
+          "ssdcold-once-anchored_only": 9,
+          "discordant": 11,
+          "p_two_sided": 0.0654296875
+        },
+        "outcome": "at least one marker in the measured window",
+        "pairing_note": "paired by posting order on the same prompt list; match-flag coverage is 1.0 for both arms, which is a proxy for emission capture rather than a direct check"
+      }
+    },
+    "tengyunw-eagle3": {
+      "requests_with_a_complete_first_bin": 97,
+      "switched": 19,
+      "emissions_total": 0,
+      "requests_affected": 0,
+      "markers_per_affected_request": {
+        "median": null,
+        "max": null
+      },
+      "longest_run_per_affected_request": {
+        "median": null,
+        "max": 0
+      },
+      "spam_requests": 0,
+      "spam_rate_of_affected": null,
+      "cohort_filter": {
+        "rids_in_trace": 99,
+        "dropped_health_probe": 1,
+        "dropped_below_decode_budget": 1,
+        "cohort": 97,
+        "trace_files": 1
+      },
+      "accept": {
+        "decode_calls": 926,
+        "mean_accepted": 1.3174946004319654,
+        "median_accepted": 2.0,
+        "zero_accept_fraction": 0.23974082073434125
+      },
+      "vs_head": {
+        "affected": "0/97",
+        "ssdcold-once-anchored_affected": "9/97",
+        "mcnemar_paired": {
+          "head_only": 0,
+          "ssdcold-once-anchored_only": 9,
+          "discordant": 9,
+          "p_two_sided": 0.00390625
+        },
+        "outcome": "at least one marker in the measured window",
+        "pairing_note": "paired by posting order on the same prompt list; match-flag coverage is 1.0 for both arms, which is a proxy for emission capture rather than a direct check"
+      }
+    }
+  },
+  "compared_against": "ssdcold-once-anchored"
+}

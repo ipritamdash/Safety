@@ -284,6 +284,74 @@ def test_drafter_logits_reach_the_rule(monkeypatch, vd):
         vr_eagle._make_eagle_sample(STOCK)(vi_bad, batch, SimpleNamespace(next_token_logits=logits))
 
 
+@pytest.mark.parametrize(
+    "tamper,message",
+    [
+        ("negative", "outside the target vocabulary"),
+        ("out_of_bounds", "outside the target vocabulary"),
+        ("not_injective", "not injective"),
+    ],
+)
+def test_tampered_hot_token_mapping_is_rejected(monkeypatch, tamper, message):
+    """A mapping the offline loader would reject must not pass the serving rule either.
+
+    ``hot_token_id`` comes from ``d2t``, a required tensor of the draft state dict, so it is chosen
+    by whoever ships the head. The offline loader checks a lower bound, an upper bound and
+    injectivity; only the offline schema was fault-tested, so these are the serving-side cases.
+    ``negative`` and ``not_injective`` are the two clauses the serving path formerly let through:
+    a negative index wraps under advanced indexing into a target column the check never approved,
+    and a non-injective mapping makes the scatter last-write-wins, so the reported drafter
+    distribution stops being a well-defined function of the head's output.
+    """
+    vd = 16
+    hot = torch.randperm(V, generator=torch.Generator().manual_seed(7))[:vd]
+    raw, cand = _setup_draft(3, hot, vd)
+    batch = _batch(BS)
+    vi = _verify_input(cand)
+    rids = [req.rid for req in batch.reqs]
+
+    # The honest mapping passes, and is what each fault below perturbs by one entry.
+    monkeypatch.setattr(vr_eagle, "_hot_checked", None)
+    monkeypatch.setattr(vr_eagle, "_draft", (vi, rids, raw, hot))
+    vr_eagle._drafter_logits(vi, batch, cand, V)
+
+    bad = hot.clone()
+    if tamper == "negative":
+        bad[0] = -1
+    elif tamper == "out_of_bounds":
+        bad[0] = V
+    else:
+        bad[1] = bad[0]  # two draft columns claiming one target token
+    # A fresh tensor, so the identity cache cannot carry the honest verdict over to the tampered
+    # one.
+    monkeypatch.setattr(vr_eagle, "_hot_checked", None)
+    monkeypatch.setattr(vr_eagle, "_draft", (vi, rids, raw, bad))
+    with pytest.raises(RuntimeError, match=message):
+        vr_eagle._drafter_logits(vi, batch, cand, V)
+
+
+def test_honest_hot_token_mapping_is_validated_once(monkeypatch):
+    """The guard is fail-closed but not re-run per verify step, and the cache is keyed by
+    identity."""
+    vd = 16
+    hot = torch.randperm(V, generator=torch.Generator().manual_seed(7))[:vd]
+    raw, cand = _setup_draft(3, hot, vd)
+    batch = _batch(BS)
+    vi = _verify_input(cand)
+    monkeypatch.setattr(vr_eagle, "_hot_checked", None)
+    monkeypatch.setattr(vr_eagle, "_draft", (vi, rids := [req.rid for req in batch.reqs], raw, hot))
+    vr_eagle._drafter_logits(vi, batch, cand, V)
+    assert vr_eagle._hot_checked is hot
+    # A second call is a cache hit; a different tensor with the same values is revalidated, not
+    # assumed good, so a swapped mapping can never ride in on a previous verdict.
+    vr_eagle._drafter_logits(vi, batch, cand, V)
+    assert vr_eagle._hot_checked is hot
+    clone = hot.clone()
+    monkeypatch.setattr(vr_eagle, "_draft", (vi, rids, raw, clone))
+    vr_eagle._drafter_logits(vi, batch, cand, V)
+    assert vr_eagle._hot_checked is clone
+
+
 def test_drafter_logits_need_eager_and_extend(monkeypatch):
     raw, cand = _setup_draft(4, None, V)
     worker = SimpleNamespace(
